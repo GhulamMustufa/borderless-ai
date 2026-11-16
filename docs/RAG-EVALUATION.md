@@ -1,27 +1,45 @@
-# Evidence Grounding & RAG Evaluation Methodology
+# Evidence Search & Grounding Evaluation
 
-This document outlines the methodology used to measure and evaluate the Evidence Grounding and Retrieval-Augmented Generation (RAG) system in Phase 2 of the Borderless AI.
+This guide explains how we test whether Borderless AI finds the right official government rules before the AI writes a single word.
 
-## Objective
-The objective of this evaluation is to prove that the system retrieves authoritative, accurate, and relevant immigration evidence to back up its deterministic evaluations, and gracefully handles conflicts and missing data.
+---
 
-## Metrics Assessed
-We measure the retrieval pipeline mathematically before it even reaches the LLM to prevent GIGO (Garbage In, Garbage Out).
+## Why We Test Search Quality First
 
-1. **Retrieval Precision**: The percentage of retrieved evidence chunks that are genuinely relevant and authoritative for the user's query. (Prevents hallucinations caused by too much irrelevant context).
-2. **Retrieval Recall**: The percentage of necessary, ground-truth evidence chunks that were successfully retrieved by the system. (Prevents missing critical requirements).
-3. **Citation Accuracy**: (Measured post-generation) Evaluates whether the LLM hallucinated any URLs or source titles that were not provided in the prompt context.
+If the database search pulls wrong, expired, or unverified rules, the AI answer will be wrong too ("bad rules in, bad answer out").
 
-## Dataset Design (`__tests__/evals/rag-dataset.json`)
-We evaluate the system against a suite of specialized scenarios:
-- **Correct Retrieval**: Testing baseline semantic match.
-- **Irrelevant Retrieval Robustness**: Testing if the system can return `0` sources when a user asks about a requirement that doesn't exist (e.g., job offer for a visa that doesn't require one).
-- **Stale/Conflicting Handling**: Testing if the system correctly resolves a conflict (e.g., Tier 1 says $10,000, Tier 4 says $12,000) by dropping the Tier 4 claim from the context window *before* the LLM sees it.
+We check two layers:
+1. **Safety Gate Tests (Always run in `npm test`):** Verified in `__tests__/phase5a-evidence-safety.test.ts` — checks that expired rows, unreviewed rows, Tier 4–5 blogs, future-dated rules, and unsupported countries are blocked before hitting OpenAI.
+2. **Search Accuracy Evaluation (`__tests__/evals/run-rag-eval.ts`):** Measures search accuracy against an 8-case test dataset (`__tests__/evals/rag-dataset.json`).
 
-## Execution
-To run the evaluation script:
+---
+
+## What the Metrics Measure (In Plain English)
+
+1. **Search Precision:** Out of all the government rule snippets we fetched, how many actually belonged to the user's question? (Stops noisy rules from confusing the AI.)
+2. **Search Recall:** Out of all the important rules we *needed* to find for that question, how many did we actually pull? (Prevents missing a critical cutoff.)
+3. **Conflict Filtering:** When two rules conflict, our code drops lower-trust sources (like Tier 4 blogs) in favor of official Tier 1 government rules before the AI sees them.
+4. **Link Accuracy:** Checked after generation by `sanitizeCitationsForPathway` — any URL not present in our retrieved official evidence is removed automatically.
+
+---
+
+## How to Run the Evaluations
+
+### 1. Automated Unit & Evidence Gate Suite (Offline, runs in CI)
 ```bash
-npx tsx __tests__/evals/run-rag-eval.ts
+npm test
 ```
 
-The script will query the `pgvector` database via the `retrieveEvidence` pipeline and output a detailed breakdown of Precision and Recall across the dataset.
+### 2. Golden End-to-End Assessment Evaluation (30 cases — Offline Mock)
+```bash
+npm run evaluate
+# Optional: update docs/EVALUATION-REPORT.md
+npm run evaluate -- --write-report
+```
+
+### 3. Live Vector Search Recall/Precision Check (Requires `DATABASE_URL` + `OPENAI_API_KEY`)
+```bash
+npx vite-node __tests__/evals/run-rag-eval.ts
+```
+
+This runs `__tests__/evals/rag-dataset.json` against `match_evidence_v2` in PostgreSQL and prints precision and recall scores for each scenario.

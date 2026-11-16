@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const testUrl = process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3099';
+const portMatch = testUrl.match(/:(\d+)/);
+const PORT = process.env.PORT || (portMatch ? portMatch[1] : '3099');
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -9,7 +13,7 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'html',
   timeout: 60_000,
   use: {
-    baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3001',
+    baseURL: testUrl,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -19,14 +23,14 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  // Auto-start Next.js dev server in CI before running tests
+  // Auto-start Next.js dev server before running tests
   webServer: {
-    command: 'npx next dev -p 3001',
-    url: process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3001',
-    reuseExistingServer: !process.env.CI,
+    command: `npx next dev -p ${PORT}`,
+    url: testUrl,
+    reuseExistingServer: false,
     timeout: 120_000, // 2 min to allow Next.js to compile on cold start
     env: {
-      PORT: '3001',
+      PORT,
       ...(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
         ? { NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }
         : {}),

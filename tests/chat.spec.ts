@@ -191,4 +191,99 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
 
     await expect(firstBreakdownValue).not.toHaveText(initialText || '');
   });
+
+  test('Edge Case: /form stops safely and displays friendly warning when API returns 503 for uncertified country', async ({ page }) => {
+    await page.route('**/api/score', async (route) => {
+      await route.fulfill({
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          error: "Live scoring isn't ready for this country yet. We only score countries where our team has checked the official government rules, so you never get made-up answers.",
+          code: 'EVIDENCE_UNAVAILABLE',
+        }),
+      });
+    });
+
+    await page.goto('/form');
+
+    // Fill valid Step 1 with uncertified region
+    await page.locator('#targetRegion').selectOption('southern-europe');
+    await page.locator('#age').fill('30');
+    await page.getByRole('button', { name: 'Continue' }).click();
+
+    // Step 2
+    await page.getByRole('button', { name: 'Continue' }).click();
+
+    // Step 3 submit
+    await page.getByRole('button', { name: 'Check My Chances' }).click();
+
+    // Form stays on /form and surfaces the friendly 503 warning
+    await expect(page).toHaveURL(/\/form$/);
+    const errorNotice = page.getByTestId('form-error');
+    await expect(errorNotice).toBeVisible();
+    await expect(errorNotice).toContainText("Live scoring isn't ready for this country yet");
+  });
+
+  test('Edge Case: /results direct access without submission renders friendly empty state', async ({ page }) => {
+    await page.goto('/results');
+
+    await expect(page.locator('h1', { hasText: 'No visa results yet' })).toBeVisible();
+    await expect(page.getByText('Fill out the quick check form first')).toBeVisible();
+
+    const startBtn = page.getByRole('link', { name: 'Start Visa Check' });
+    await expect(startBtn).toBeVisible();
+    await startBtn.click();
+    await expect(page).toHaveURL(/\/form$/, { timeout: 25_000 });
+  });
+
+  test('Edge Case: What-If Simulator Reset button restores initial baseline values', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /See Full Sample Report/ }).click();
+    await expect(page).toHaveURL(/\/results$/, { timeout: 25_000 });
+
+    const simulatorCard = page.locator('div', { has: page.locator('h2', { hasText: 'What-If Simulator' }) }).first();
+    const firstBreakdownValue = page.locator('section', { hasText: 'Score Breakdown' }).first();
+    const baselineText = await firstBreakdownValue.textContent();
+
+    // Reset button should not be visible before edits
+    await expect(simulatorCard.getByRole('button', { name: 'Reset' })).toHaveCount(0);
+
+    // Change education to PhD
+    await simulatorCard.locator('select').nth(1).selectOption('phd');
+
+    // Reset button appears
+    const resetBtn = simulatorCard.getByRole('button', { name: 'Reset' });
+    await expect(resetBtn).toBeVisible();
+
+    // Click Reset
+    await resetBtn.click();
+
+    // Reset button disappears and breakdown returns to baseline
+    await expect(simulatorCard.getByRole('button', { name: 'Reset' })).toHaveCount(0);
+    await expect(firstBreakdownValue).toHaveText(baselineText || '');
+  });
+
+  test('Scenario: Header theme toggle switches between dark and light mode and persists choice', async ({ page }) => {
+    await page.goto('/');
+
+    const html = page.locator('html');
+    const initialTheme = await html.getAttribute('data-theme');
+
+    const toggleButton = page.locator('header button[aria-label*="mode"]');
+    await expect(toggleButton).toBeVisible();
+
+    // Click to toggle theme
+    await toggleButton.click();
+
+    const toggledTheme = await html.getAttribute('data-theme');
+    expect(toggledTheme).not.toBe(initialTheme);
+
+    const storedTheme = await page.evaluate(() => localStorage.getItem('visa-score-theme'));
+    expect(storedTheme).toBe(toggledTheme);
+
+    // Toggle back
+    await toggleButton.click();
+    const restoredTheme = await html.getAttribute('data-theme');
+    expect(restoredTheme).toBe(initialTheme);
+  });
 });

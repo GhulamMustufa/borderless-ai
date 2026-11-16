@@ -1,27 +1,34 @@
-# Frontend Context: Borderless AI
+# Frontend Guide
 
-## Architecture
-The frontend is built on Next.js 14 App Router. It embraces the paradigm of separating static/server-rendered content from highly interactive client-side logic.
+The user interface is built with Next.js 14 App Router, React 18, and Tailwind CSS, using simple everyday wording across all pages.
 
-## Routing Directory (`app/`)
-- `/` (Client Component): The high-converting platform showcase. Explains the 4 platform pillars, refusal calibration, 1-click interactive demos, and comparative value.
-- `/form` (Client Component): The core assessment experience. A multi-step wizard where users input profile data.
-- `/results` (Client Component): Renders scored pathways, points breakdown, score drivers, and provides a 1-click downloadable/printable executive PDF Action Plan.
-- `/chat` (Client Component): The conversational AI Immigration Copilot. Supports real-time streaming, suggestion chips, and cloud-synced persistent threads.
-- `/explore` (Client Component): Filter and search 1,454 verified visa pathways across 70+ nations by category (Nomad, Skilled, Founder, Investor, Study, Easy Entry), budget, and difficulty.
-- `/dashboard` (Client Component): Protected user portal with human capital percentile benchmarking against applicant cohorts.
-- `/history` (Client Component): History of past assessments.
-- `/sign-in` & `/sign-up`: Managed Clerk authentication flows.
+---
 
-## Authentication (Clerk)
-- The frontend uses Clerk (`@clerk/nextjs`) for secure session management and authentication.
-- The `Header.tsx` component checks Clerk's `isLoaded` and `isSignedIn` states to provide seamless login/logout and user profile controls without layout shift.
-- The `middleware.ts` runs on the edge, delegating route protection to Clerk while ensuring public routes and API endpoints remain accessible.
+## Pages (`app/`)
 
-## State Management
-- No heavy state managers (like Redux or Zustand) are explicitly required for the core flow. State is largely localized to the components that need it (e.g., React `useState` within the `/form` steps).
-- Results from the API are likely passed via route state or localized context.
+| Route | Who Can Use It | What It Does |
+|---|---|---|
+| `/` | Everyone | Landing page showing sample visa result cards, 1-click sample presets (which open `/results` immediately), and clear explanations of how Borderless AI works. |
+| `/form` | Everyone | 3-step **Visa Check** form (Basics -> Education & Work -> English, Savings & Goal). Supports `?region=` query pre-selection from `/explore`, includes a job-offer checkbox, and shows a clear notice if an uncertified preview region is picked. |
+| `/results` | Everyone | Displays **Your Visa Plan** loaded from `sessionStorage`: overall fit, individual `PathwayCard` scores, What Helps / Missing / Blockers, **View Official Sources** links, **Save / Print PDF** (`window.print()`), and the **What-If Simulator**. |
+| `/explore` | Everyone | Lets users compare **14 world regions** (`lib/regions.ts`) by goal (`Work`, `Study`, `Stay Long-Term`), moving budget, and difficulty, then jump straight into `/form?region=...`. |
+| `/chat` | Signed-in only | **AI Visa Assistant**. Guests see a Sign-In gate (`chat-signin-gate`); signed-in users get real-time streamed replies (`useChat`) and a sidebar of saved past conversations. |
+| `/dashboard` | Signed-in only | Shows current plan (`Free` with `X / 5` monthly checks meter, or `Pro Active`), Stripe **Upgrade to Pro — $9/mo** / **Manage billing** buttons, and recent saved visa checks. |
+| `/history` | Signed-in only | Lists saved past visa checks with Goal and Region filters, plus a checkbox mode to compare two past checks side by side. |
+| `/sign-in` & `/sign-up` | Everyone | Managed Clerk authentication screens. |
 
-## Styling
-- Tailwind CSS is the exclusive styling methodology.
-- The design system prioritizes a clean, authoritative, and trustworthy aesthetic suitable for a legal/immigration SaaS.
+---
+
+## Authentication (`Clerk` + `middleware.ts`)
+
+- `app/layout.tsx` wraps the app in `<ClerkProvider>`.
+- `components/Header.tsx` reads Clerk's `isLoaded` and `isSignedIn` hooks to show Sign In / Sign Up buttons for guests, or **Dashboard**, **History**, and the user profile menu for signed-in users, alongside light/dark mode toggle.
+- `middleware.ts` runs `clerkMiddleware()` when Clerk keys are set (and skips safely if env vars are absent in local/test builds). Route-level protection happens inside `/dashboard` (`currentUser()` redirect), `/chat` (sign-in gate UI + `401` API check), and `/api/history` (`401` API check).
+
+---
+
+## Browser State & Simulator
+
+- We do not use heavy external state libraries (like Redux or Zustand). Local React state (`useState`, `useMemo`) handles form steps, filters, and simulator sliders.
+- Completed assessments are stored in `sessionStorage` (`lib/storage.ts`) so `/results` opens immediately after `/form` submits, and recent local check summaries appear on `/` (`lib/submissions.ts`).
+- `components/WhatIfSimulator.tsx` lets users adjust English test/score, years of work, savings, and education on `/results`, and `app/results/page.tsx` recalculates score changes directly in the browser without extra server requests.

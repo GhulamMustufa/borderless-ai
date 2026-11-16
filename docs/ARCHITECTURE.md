@@ -1,52 +1,46 @@
-# Architecture Context: Borderless AI
+# System Architecture Overview
 
-## System Overview
-The application is a stateless Serverless Monolith built on Next.js 14. It couples frontend presentation and backend API logic within the same repository, deployed to Vercel's Edge/Serverless infrastructure. State and authentication are outsourced to managed cloud services (Supabase, Stripe).
+Borderless AI is built as a single Next.js 14 full-stack application hosted on Vercel, backed by Neon PostgreSQL, Clerk Auth, OpenAI, and Stripe.
 
-## Technology Stack
-- **Framework**: Next.js 14 (App Router)
-- **Language**: TypeScript (Strict Mode)
-- **Frontend**: React 18, Tailwind CSS
-- **Backend**: Next.js API Route Handlers (Node.js Serverless runtime)
-- **Database**: Neon Serverless PostgreSQL with `pgvector`
-- **Auth**: Clerk (`@clerk/nextjs`) with middleware verification
-- **Payments**: Stripe (Checkout & Customer Portal)
-- **AI/LLM**: OpenAI API (`gpt-4o-mini`, `text-embedding-3-small`), Vercel AI SDK
+---
 
-## Core Architecture Patterns
+## Tech Stack (In Plain Words)
 
-### 1. Stateless Serverless Execution
-All API endpoints (`/api/*`) are stateless. They read authentication from Clerk sessions (managed by Next.js middleware) and perform operations that fit within Vercel's serverless timeout limits.
+- **Website & API (`Next.js 14` + `TypeScript` + `Tailwind CSS`):** Both the pages users see and the `/api/*` backend routes live in one codebase.
+- **Database (`Neon PostgreSQL` + `pgvector`):** Stores verified government visa rules (with text embeddings for meaning-based search), past visa checks, saved chats, and plan status.
+- **User Accounts (`Clerk`):** Handles sign-in, sign-up, and user sessions.
+- **Payments (`Stripe`):** Handles upgrades to the `$9/month` Pro plan and billing management.
+- **AI (`OpenAI`):** Uses `text-embedding-3-small` to match user questions to official rules, and `gpt-4o-mini` to write plain-English guidance and checklists.
 
-### 2. Graceful Degradation
-The application is designed to function even if the database is temporarily unreachable. 
-- All database calls in `lib/persistence.ts` are wrapped in `try/catch` blocks.
-- If the DB fails during a scoring request, the result is still returned to the user, but the history is not saved (fire-and-forget).
-- Guest users can run assessments and chat without creating an account or requiring DB writes.
+---
 
-### 3. API-Level Rate Limiting and Quotas
-The `/api/score` endpoint implements a multi-layered defense:
-1. **IP Rate Limiting**: An in-memory Map tracks requests (20 req/min).
-2. **Quota Enforcement**: Authenticated users have their monthly `visa_submissions` counted. If `count >= 5` and the user is not subscribed to "Pro", a `402 Payment Required` is returned.
+## Key Design Decisions
 
-### 4. Semantic Search with pgvector
-The `/api/chat` and evidence matching modules use `text-embedding-3-small` (1536 dimensions) with Neon's `pgvector` cosine distance operator (`<=>`) to retrieve authoritative evidence from the `immigration_evidence` table before the LLM generates a response.
+### 1. Rules & Verified Evidence Before AI
+- Every assessment (`POST /api/score`) and visa question (`POST /api/chat`) searches our database for **human-reviewed official government rules** first (`lib/evidence.ts`).
+- If a country has not been verified yet (or the database cannot be reached), the app **stops safely** instead of letting the AI guess.
+- After the AI drafts a plain-English assessment, our fixed code (`lib/evaluator.ts`) enforces hard blockers (such as missing employer sponsorship) and strips any link that didn't come from our verified sources.
 
-### 5. Subscription State Synchronization
-Stripe holds the source of truth for payments. A webhook endpoint (`/api/webhooks/stripe`) listens for `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted` to upsert records into the `user_subscriptions` table.
+### 2. Guest Access vs Signed-In Features
+- **Guests (no account needed):** Can browse `/`, compare 14 regions on `/explore`, fill out `/form`, view `/results`, try the browser-based **What-If Simulator**, and print/save a PDF report.
+- **Signed-in Users (Clerk):** Unlock the **AI Visa Assistant** (`/chat`, saved chats in PostgreSQL), **Dashboard** (`/dashboard`, monthly check tracking & Pro upgrade), and **History** (`/history`, side-by-side comparison). Free signed-in users get `5` Visa Checks/month.
 
-## Deployment Topology
-- **Vercel**: Hosts the Next.js application, serverless routes, and edge middleware.
-- **Neon**: Hosts Serverless PostgreSQL with connection pooling and the `vector` extension.
-- **Clerk**: Manages secure user identity and session tokens.
+### 3. Best-Effort History Logging
+- Saving a finished Visa Check to `visa_submissions` runs after scoring completes (`lib/persistence.ts`). If saving history fails temporarily, the user still sees their results. (By contrast, reading verified rules from `immigration_evidence` never guesses if unavailable.)
 
-## Sequence Flow (Scoring Request)
-1. **Client** POSTs to `/api/score`.
-2. **Middleware** verifies session via Clerk.
-3. **Route Handler** validates IP rate limits and checks DB for free-tier quotas.
-4. **Route Handler** validates payload with Zod.
-5. **Deterministic Engine** calculates base score and eligibility.
-6. **RAG / Vector Module** retrieves matching official criteria.
-7. **OpenAI API** synthesizes qualitative analysis and score drivers.
-8. **Database** async insert (fire-and-forget) to `visa_submissions`.
-9. **Client** receives cleaned JSON response.
+### 4. Built-In Protections
+- **Rate Limits:** IP rate limiting (`20/min`) on `/api/score` and per-user rate limiting on `/api/chat`.
+- **Input Limits:** All API inputs are checked with Zod (`lib/validation.ts`) before calling OpenAI.
+- **Redirect Safety:** Stripe checkout and billing portal redirects only allow trusted origins (`resolveTrustedOrigin` in `lib/stripe.ts`).
+
+---
+
+## Step-by-Step Flow of a Visa Check (`POST /api/score`)
+
+1. **Client** submits `/form` answers to `POST /api/score`.
+2. **Checks:** Server checks IP rate limit, Clerk login status, monthly Free limit (`5/month`), and validates all inputs with Zod.
+3. **Clean Inputs:** `lib/profile.ts` converts job title and English test scores into standard formats.
+4. **Search Official Rules:** `lib/evidence.ts` maps the target region to canonical countries (`lib/countries.ts`) and loads human-reviewed rows from `immigration_evidence` via `match_evidence_v2`. If none are available, it returns `503` immediately.
+5. **AI Summary:** `lib/orchestrator.ts` sends the profile + official evidence to `gpt-4o-mini` (with timeout, retry, and circuit breaker protection).
+6. **Hard Rules & Link Check:** `lib/evaluator.ts` applies fixed rules from `data/pathways.json`, locks blocked statuses if hard rules fail, computes improvement ideas (`lib/marginal.ts`), and removes any unverified links.
+7. **Save & Return:** Saves a record to `visa_submissions` (if DB write succeeds) and returns the clean JSON response to `/results`.

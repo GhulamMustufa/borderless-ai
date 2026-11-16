@@ -1,64 +1,47 @@
-# Is Borderless AI Ready for Real Users?
+# Production Readiness Guide
 
-**Yes.** Here's what we've done to make sure it's safe, reliable, and honest.
-
----
-
-## Security
-
-### Preventing Bad Inputs
-- We check and limit what users can type into the form — too-long or unusual inputs are rejected before they reach the AI
-- This protects against attempts to confuse or manipulate the AI
-
-### Preventing AI Manipulation
-- All official documents we show to the AI are clearly marked as data-only
-- The AI is instructed to ignore any "trick" instructions that might be hidden inside user content
-- This is a known attack called "prompt injection" — we guard against it
+Here is an honest summary of what protects Borderless AI in production today, what it costs to run, and what limits remain.
 
 ---
 
-## Reliability
+## Security & Input Checks
 
-### What Happens If OpenAI Goes Down?
-The system has a **fallback mode**. If OpenAI is unavailable or slow:
-- The AI explanation step is skipped
-- You still get your full visa score (calculated by our own rules engine)
-- Your results come back quickly — just without the AI commentary
+### 1. Checking Form Inputs (`lib/validation.ts`)
+- Every field sent to `/api/score` is checked with Zod before reaching OpenAI.
+- Text fields like `nationality` and `fieldOfWork` have strict length caps (max `60` characters) and character rules so nobody can sneak long prompt tricks through the form.
+- `/api/chat` rejects empty messages, messages over `2,000` characters, or conversations over `50` messages.
 
-This means the app **always works**, even if the AI is having a bad day.
+### 2. Prompt-Trick Protection (`lib/ai.ts`)
+- Official evidence inserted into the AI prompt is wrapped inside `<evidence>` data tags, and the AI is explicitly instructed to treat that text purely as data — ignoring any instructions that might appear inside scraped text.
 
-### What If There Are Too Many Requests?
-The system automatically retries failed requests. If OpenAI returns a "too many requests" error, we wait the right amount of time before trying again, instead of spamming the server.
-
----
-
-## Observability (We Can See What's Happening)
-
-- Every request is logged with timing, model version, and cost
-- We track how much each assessment costs (currently ~$0.003 per assessment — very low)
-- Logs are structured so they can be sent to monitoring tools like Datadog
+### 3. Account & Origin Protections
+- `/api/chat`, `/api/history`, `/api/create-checkout`, and `/api/create-portal` require a signed-in Clerk session (`401` otherwise).
+- Stripe Checkout and Billing Portal return URLs only allow trusted site origins (`resolveTrustedOrigin` in `lib/stripe.ts`), stopping open-redirect spoofing.
+- Scraping scripts use `lib/safe-fetch.ts` to block private/local network addresses.
 
 ---
 
-## Cost Per User
+## Reliability & Safe Stops
 
-| Action | Cost |
-|---|---|
-| One visa assessment | ~$0.003 |
-| One AI chat message | ~$0.001 |
-
-These are very small costs, which means the Free tier is sustainable.
+### What Happens If OpenAI or the Database Goes Down?
+- **No fake answers:** Earlier prototypes skipped AI and returned rough guesses when OpenAI failed. Today, **Borderless AI stops safely (`503`)** if verified evidence from PostgreSQL is missing OR if OpenAI fails to synthesize safely (`SYNTHESIS_FAILED`). That way a user never receives an unverified visa score.
+- **Automatic retries:** Temporary rate limits or brief network blips are retried automatically with short waits (`lib/retry.ts`).
+- **Saving history stays non-blocking:** If saving a completed assessment to `visa_submissions` fails after scoring already succeeded, the user still receives their report.
 
 ---
 
-## Known Limitations (Honest About What's Not Perfect Yet)
+## Monitoring & Costs
 
-1. **The circuit breaker (fallback) is per-server instance** — If many users hit the site at the same time, each server instance tracks failures separately. In high-traffic scenarios, this could be improved by using a shared Redis store.
-
-2. **No hard monthly spend cap** — We track costs, but there's no automatic shutoff if the bill unexpectedly spikes. This is a future improvement.
+- Every assessment records timing, model name (`gpt-4o-mini`), token counts, and estimated API cost in structured JSON logs (`lib/logger.ts`, `lib/trace.ts`).
+- Typical OpenAI cost is very low:
+  - **One Visa Check:** roughly `$0.0006 – $0.003` depending on evidence length
+  - **One AI Chat message:** roughly `$0.001`
+- The Free plan (`5` checks/month when signed in) keeps AI spend predictable, with Pro (`$9/month`) covering heavy users.
 
 ---
 
-## Status: ✅ Ready for Production
+## Known Limitations (Honest List)
 
-The app is live and serving real users at [borderless.ghulam-mustafa.com](https://borderless.ghulam-mustafa.com).
+1. **In-Memory Rate Limit & Circuit Breaker (`lib/rate-limit.ts`, `lib/circuit-breaker.ts`):** Counts reset whenever a serverless instance restarts and are tracked per server instance, not shared globally across Redis yet.
+2. **Manual Evidence Certification:** Expanding beyond the `10` currently certified countries requires running scripts to ingest and human-review official government sources in `immigration_evidence`.
+3. **In-Browser Session Results:** `/results` reads the active report from `sessionStorage` right after form submission; signed-in users can also revisit summaries in `/dashboard` and `/history`.

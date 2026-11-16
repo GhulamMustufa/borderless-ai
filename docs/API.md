@@ -1,17 +1,21 @@
-# API Context: Borderless AI
+# API Guide
 
-This document outlines the core backend API routes located in `app/api/`.
+This document explains all backend endpoints under `app/api/` in simple terms.
 
-## 1. POST `/api/score`
-The primary engine of the application. Generates visa pathway recommendations.
+---
 
-- **Auth**: Optional. If authenticated, enforces a 5/month free limit.
-- **Rate Limit**: 20 requests per minute per IP.
-- **Request Body**: (Validated by Zod)
+## 1. `POST /api/score` — Run a Visa Check
+
+Checks a user's profile against verified government rules and returns scored visa options.
+
+- **Who can call it:** Anyone (guests and signed-in users).
+- **Rate limit:** `20` requests per minute per IP address (`429` if exceeded).
+- **Monthly free limit:** Signed-in Free users get `5` checks per month (`402 Payment Required` with `{ upgradeRequired: true }` when used up). Pro users have unlimited checks.
+- **Request Body** (validated with Zod in `lib/validation.ts`):
   ```json
   {
-    "nationality": "string",
-    "targetRegion": "canada | uk | usa | ...",
+    "nationality": "India",
+    "targetRegion": "canada",
     "age": 28,
     "education": "bachelor",
     "yearsExperience": 4,
@@ -19,68 +23,80 @@ The primary engine of the application. Generates visa pathway recommendations.
     "englishTest": "ielts",
     "testScore": 7.5,
     "savingsUsd": 15000,
-    "goal": "work"
+    "goal": "work",
+    "hasJobOffer": false
   }
   ```
-- **Responses**:
-  - `200 OK`: Returns the parsed JSON from OpenAI, containing 3 scored pathways. Note: The internal `_thinking` field is explicitly deleted before responding.
-  - `429 Too Many Requests`: If the IP rate limit is exceeded.
-  - `402 Payment Required`: If an authenticated user exceeds 5 assessments/month.
-  - `400 Bad Request`: If Zod validation fails.
-  - `502 Bad Gateway`: If OpenAI API fails or returns invalid JSON.
+- **Responses:**
+  - `200 OK`: Returns `{ overall_score, summary, pathways }`. Each pathway includes `pathwayId`, `name`, `country`, `status`, `baseScore`, `scoreBreakdown`, `satisfiedRequirements`, `missingRequirements`, `blockingRequirements`, `marginalImprovements`, `topWhatIfScenario`, `reason`, `weaknesses`, `documents`, `next_steps`, verified `citations`, `estimated_timeline`, `top_improvement`, and `source_freshness`.
+  - `400 Bad Request`: Invalid or missing form input.
+  - `402 Payment Required`: Signed-in Free user hit the `5`/month limit.
+  - `429 Too Many Requests`: Too many requests from the same IP in one minute.
+  - `503 Service Unavailable`: Returned when the chosen region/country has no human-checked official evidence yet (`UNSUPPORTED_COUNTRY` / `NO_VERIFIED_EVIDENCE`), or when OpenAI synthesis fails safely (`SYNTHESIS_FAILED`). The app stops instead of guessing.
+  - `500 Internal Server Error`: Missing server setup (e.g., `OPENAI_API_KEY`) or unexpected failure.
 
-## 2. GET & POST `/api/chat`
-The interactive AI Immigration Copilot route.
+---
+
+## 2. `GET` & `POST /api/chat` — AI Visa Assistant
+
+Powers the conversational assistant on `/chat` and saves conversation history.
 
 ### `GET /api/chat`
-Fetches user chat history.
-- **Auth**: Optional. Unauthenticated users receive `{ threads: [], messages: [] }`.
-- **Query Params**:
-  - `threadId` (optional): If provided, returns all messages associated with the specified thread ID.
-  - If omitted, returns an array of the user's active threads (`{ id, title, updatedAt }`).
+Loads saved chat conversations for the signed-in user.
+- **Sign-in required:** Yes. Guests receive **`401 Unauthorized`**.
+- **Query Params:**
+  - `threadId` (optional): Returns `{ messages }` for that saved chat thread (owned by the signed-in user).
+  - Omitted: Returns `{ threads }` listing the user's past chats (`id`, `title`, `updatedAt`).
 
 ### `POST /api/chat`
-Conversational RAG endpoint strictly bound to official legal evidence.
-- **Auth**: Optional. If authenticated, links conversation to a persistent `threadId` in Neon PostgreSQL.
-- **Payload**:
-  ```json
-  {
-    "messages": [{ "role": "user", "content": "What are the requirements for Germany's Opportunity Card?" }],
-    "threadId": "optional-uuid"
-  }
-  ```
-- **Pipeline Execution**:
-  1. Computes vector embedding using `text-embedding-3-small`.
-  2. Queries `immigration_evidence` using pgvector cosine distance (`<=>`).
-  3. Formulates system prompt with strict citation and anti-hallucination rules.
-  4. Streams completion tokens using the Vercel AI SDK UI Message Stream protocol (`x-vercel-ai-ui-message-stream: v1`).
-  5. In `onFinish`, asynchronously persists conversation messages to `chat_messages` in PostgreSQL.
+Streams an answer using verified government rules for the country being discussed.
+- **Sign-in required:** Yes. Guests receive **`401 Unauthorized`**.
+- **Rate limit:** Per-user request limit (`429` if too many messages are sent too quickly).
+- **Request Limits:** `1–50` messages per request; latest message up to `2,000` characters (`400` otherwise).
+- **How it handles countries safely (`lib/countries.ts`):**
+  1. Checks which country the user is asking about (including earlier messages in the same chat).
+  2. If it's a visa question about an **unsupported country** (outside the 10 certified countries), it returns a clear refusal explaining that official sources are not checked yet.
+  3. If it's a visa question with **no country named**, it politely asks which country the user means instead of mixing countries together.
+  4. If it's a **certified country**, it searches `immigration_evidence` strictly for that country (`match_evidence_v2`). If no verified rows match, it declines instead of guessing.
+  5. Otherwise, OpenAI (`gpt-4o-mini`) streams a plain-English reply with official links and saves both user and assistant messages to PostgreSQL, returning `X-Thread-Id`.
 
-## 3. GET `/api/history`
-Retrieves past assessments for the logged-in user.
+---
 
-- **Auth**: Required.
-- **Query Params**: `limit`, `region`, `goal`.
-- **Response**: Array of `HistoryItem` objects sourced from the `visa_submissions` table.
+## 3. `GET /api/history` — Saved Visa Checks
 
-## 4. POST `/api/create-checkout`
-Initiates a Stripe Checkout session for the Pro plan upgrade.
+Loads past visa checks for the signed-in user (`/history` page).
 
-- **Auth**: Required.
-- **Behavior**: Retrieves the user's ID, creates a Stripe Checkout session with `STRIPE_PRO_PRICE_ID`, and returns a `url` for client-side redirection.
+- **Sign-in required:** Yes (`401 Unauthorized` for guests).
+- **Query Params:** `limit` (`1–100`, default `20`), optional `goal` (`work`, `study`, `pr`), optional `region` (one of the 14 region slugs).
+- **Response:** `200 OK` with `{ items }` sourced from `visa_submissions` for that user.
 
-## 5. POST `/api/create-portal`
-Initiates a Stripe Billing Portal session for users to manage their active subscription.
+---
 
-- **Auth**: Required (User must have an active `stripe_customer_id` in DB).
-- **Behavior**: Creates a Stripe Billing Portal session and returns a `url`.
+## 4. `POST /api/create-checkout` — Upgrade to Pro
 
-## 6. POST `/api/webhooks/stripe`
-Handles asynchronous events from Stripe to sync subscription state.
+Starts a Stripe payment page for the `$9/month` Pro plan.
 
-- **Auth**: Signature validation using `STRIPE_WEBHOOK_SECRET`.
-- **Handled Events**:
-  - `checkout.session.completed`
-  - `customer.subscription.updated`
-  - `customer.subscription.deleted`
-- **Behavior**: Parses the event, extracts customer and subscription IDs, and updates the `user_subscriptions` table in PostgreSQL.
+- **Sign-in required:** Yes (`401` if guest).
+- **Behavior:** Finds or creates a Stripe customer for the signed-in user, stores `stripe_customer_id` in `user_subscriptions`, picks a safe return domain via `resolveTrustedOrigin(req)` (never trusting arbitrary `Origin` headers), and returns a `303` redirect to Stripe Checkout.
+
+---
+
+## 5. `POST /api/create-portal` — Manage Billing
+
+Opens Stripe's self-serve billing portal so Pro users can update their card or cancel.
+
+- **Sign-in required:** Yes (`401` if guest; `404` if the user has no Stripe customer record yet).
+- **Behavior:** Uses `resolveTrustedOrigin(req)` for the return URL and sends a `303` redirect to the Stripe Billing Portal.
+
+---
+
+## 6. `POST /api/webhooks/stripe` — Sync Billing Status
+
+Listens for Stripe payment updates so plans stay accurate in PostgreSQL.
+
+- **Verification:** Checks `stripe-signature` against `STRIPE_WEBHOOK_SECRET` (`400` if missing or invalid).
+- **Events handled:**
+  - `checkout.session.completed` -> marks user `pro` / `active`
+  - `customer.subscription.updated` -> updates `pro` or `free` and `status` (`active`, `canceled`, `past_due`), falling back to customer ID lookup if metadata is missing
+  - `customer.subscription.deleted` -> reverts user to `free` / `canceled`
+- **Reliability:** Returns `500` if writing to PostgreSQL fails so Stripe automatically retries the event instead of silently dropping an upgrade.

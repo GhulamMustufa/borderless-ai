@@ -1,90 +1,83 @@
 # How Scores Are Calculated
 
-This page explains exactly how Borderless AI gives you a visa score — so you can trust the number and understand what it means.
+This guide explains how Borderless AI gives you a visa score (0–100) and why hard blockers are never hidden.
 
 ---
 
-## The Big Rule: No Made-Up Scores
+## The Core Idea: Real Rules + Verified Evidence
 
-The AI **never invents a score.** Every point in your score comes from a real, fixed visa rule — the same way a government immigration officer would check it.
+Borderless AI never lets the AI freely invent rules from thin air:
+1. First, the server retrieves **human-reviewed government rules** for your target country (`Canada`, `UK`, `USA`, `Germany/Northern Europe`, or `Australia/New Zealand`).
+2. Next, OpenAI reads your profile alongside those official rules to score each visa option (`0–100`) and write plain-English guidance.
+3. Then our deterministic rule checker (`lib/evaluator.ts` + `data/pathways.json`) checks fixed requirements and **overrides** optimistic results if a hard requirement is missing.
 
-The AI only explains the score in plain English. It cannot change it.
+If a country does not have verified government evidence in our database yet, Borderless AI stops safely instead of showing a fake score.
 
 ---
 
-## Three Things That Make Up Your Score
+## What Makes Up Your Score Breakdown
 
-### 1. Eligibility Fit
-This measures whether you meet the hard requirements.
+Each visa card on `/results` shows four clear parts:
 
-**Example:** Canada Express Entry requires you to have at least 1 year of work experience. If you don't have it, you don't qualify — it doesn't matter how high your English score is.
-
-### 2. Profile Strength
-This measures how competitive you are compared to other applicants.
-
-**Example:** Having a PhD gives you more points than a Bachelor's degree. Having a job offer is worth more than not having one. These are points you can earn — the higher, the better.
-
-### 3. Evidence Quality
-This measures how reliable the sources are behind the result. If we found official government documents that directly confirm your case, the confidence is high. If the rules are unclear or the data is old, we'll say so.
+1. **Eligibility Fit** — Overall fit for that specific visa (`0–100`), capped or marked Blocked if a hard rule is missing.
+2. **Profile Strength** — How strong your education and years of work experience are on paper.
+3. **Competitiveness** — How well your English test score, work experience, and savings stack up overall.
+4. **Evidence Quality** — How solid and verified the official government documents are for this visa.
 
 ---
 
 ## Hard Blockers vs Soft Points
 
-Some rules are absolute — we call these **hard requirements**. If you fail one, you're marked as **BLOCKED** for that visa. Soft points cannot override a hard blocker.
+Some visa rules are **absolute**. Missing one blocks the visa even if the rest of your profile is great.
 
-**Example — BLOCKED:**
-> You want to apply for the US H-1B visa but you don't have a job offer from a US employer. No matter how high your English score or education, you're blocked. We'll tell you this clearly instead of giving you a false high score.
+- **Example — Blocked by a Hard Rule:**
+  The **UK Skilled Worker** visa or **US H-1B** visa requires an employer job offer/sponsorship. If you do not check **"I have a job offer or employer sponsorship"**, our rule checker detects the missing sponsor requirement and sets the status to **Blocked** (or **Conditionally Eligible** only if everything else is very strong and only sponsorship is missing).
 
-**Example — POINTS-BASED:**
-> You want to apply for Canada Express Entry. You have a Bachelor's degree (+21 pts), 3 years of experience (+21 pts), IELTS 7 (+16 pts), and you're 28 years old (+110 pts). Total = eligible.
-
----
-
-## The What-If Simulator
-
-After your assessment, you can try changing your inputs to see how your score improves.
-
-Here's how it works behind the scenes:
-1. We look at what's missing from your profile
-2. We calculate the ROI of fixing each gap — which improvement gives you the biggest score jump for the least time and money
-3. We pick the best action and show you: *"If you do X, your score goes from 68 → 83"*
-
-**Example:** "If you improve your French to CLB 7, you'd gain +15 points in Canada Express Entry."
+- **Example — Points-Based Visa:**
+  For **Canada Express Entry**, higher education, more years of work, stronger English (like IELTS 8.0), and ideal age add points together. Each met rule and missing rule is listed clearly on your card so you can see exactly why you got that number.
 
 ---
 
-## Score Meanings
+## What Status Labels Mean
+
+| Status | Meaning |
+|---|---|
+| **Eligible** | You appear to meet the core requirements shown in current rules. |
+| **Likely Eligible** | Strong match; most rules met. |
+| **Conditionally Eligible** | You look solid overall, but still need one major step (such as a job offer or higher test score). |
+| **Blocked** | At least one required hard rule is not met right now. |
+| **Insufficient Evidence** | Our team does not have enough verified official rules yet to give a clear answer. |
+
+---
+
+## Score Ranges (0 – 100)
 
 | Score | What It Means |
 |---|---|
-| **86–100** | Exceptional — very rare. Only the strongest profiles reach here (usually with a job offer or nomination). |
-| **70–85** | Strong — realistic. You have a good shot under current immigration rules. |
-| **50–69** | Possible — but competitive. You meet most criteria but may face waiting or extra conditions. |
-| **30–49** | Weak — consider improving your profile before applying. |
-| **0–29** | Very unlikely — major changes needed to qualify. |
+| **86 – 100** | **Very strong match.** Rarely reached without strong language, experience, and degree (or job offer). |
+| **70 – 85** | **Strong match.** Realistic option under current rules. |
+| **50 – 69** | **Possible match.** Competitive; improving a weak spot could make a big difference. |
+| **30 – 49** | **Weak match.** Missing major criteria right now. |
+| **0 – 29** | **Very unlikely / Blocked.** A key rule blocks this path today. |
 
 ---
 
-## Why Is My Score Honest?
+## How "Best Way to Improve" & the What-If Simulator Work
 
-Many immigration advisors give optimistic scores to win business. We do the opposite:
+### 1. Best Way to Improve (`lib/marginal.ts`)
+For every rule you haven't met yet, our code estimates four practical factors:
+- **Points gained** if you fix it
+- **Money cost**
+- **Time required**
+- **Difficulty** and **certainty**
 
-- We use **refusal-calibrated** scoring — scores are set to reflect what actually happens in real immigration decisions
-- We **block** you if a hard requirement is not met, instead of hiding it in fine print
-- We show you **exactly which rule** gave you which points
-- We show **confidence levels** — if we're not sure, we say so
+We rank the missing actions by return on effort so your top tip highlights the change that gives you the biggest boost for the least hassle.
 
----
+### 2. What-If Simulator (on `/results`)
+When you change sliders on `/results`:
+- **English test** (`None`, `IELTS`, `TOEFL` + score)
+- **Work Experience** (`0–20` years)
+- **Savings** (`$0–$100,000` USD)
+- **Education** (`High School` to `PhD`)
 
-## Full Transparency
-
-Every point in your score is traceable. If you ask "why did I get 68 points?", the system can show you:
-- Age: +25 pts
-- Education (Bachelor's): +21 pts
-- Work Experience (3 yrs): +21 pts
-- English (IELTS 7): +16 pts
-- No job offer: 0 pts (not penalized, but no bonus)
-- **Total: 83 pts**
-
-Nothing is hidden.
+Your browser calculates the score difference immediately using simple point bands so you can preview how much improving English or savings helps before taking another assessment.

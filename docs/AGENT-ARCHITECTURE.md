@@ -1,69 +1,69 @@
-# Agentic Workflow & Orchestration Architecture (Phase 4)
+# How the Assessment Pipeline Works
 
-This document outlines the architecture for the Borderless AI's agentic workflow and the rationale behind the technology choices.
+This document explains how `lib/orchestrator.ts` runs a Visa Check step by step — and why we chose a fixed, easy-to-follow flow over an open-ended AI agent.
 
-## Objective
-To wrap strict deterministic engines and AI synthesis into a bounded, highly observable pipeline, ensuring the final output is accurate, grounded, and free of hallucinations.
+---
 
-## Technology Decision: Plain TypeScript Orchestration
+## Why a Fixed Step-by-Step Flow?
 
-We evaluated LangGraph, OpenAI Agents SDK, and AutoGen. We chose **Plain TypeScript Orchestration** for the following reasons:
+When someone asks an open-ended AI agent to browse the web and invent immigration answers, it can loop slowly, burn tokens, or guess rules from unreliable blogs.
 
-1. **Determinism over Autonomy**: In immigration law, autonomy is dangerous. We do not want an AI agent recursively searching the web or inventing rules. We want a strict Directed Acyclic Graph (DAG) pipeline.
-2. **Observability**: Managing state in memory via TypeScript allows us to capture an exact `DecisionTrace` at every step, without relying on third-party opaque cloud state.
-3. **Cost and Latency**: Complex agent frameworks introduce massive token overhead and latency. Our bounded pipeline is significantly faster and cheaper.
+Instead, Borderless AI uses **plain TypeScript steps** in `lib/orchestrator.ts`:
+- Every step runs in a known order
+- Every step is timed and logged (`lib/trace.ts`)
+- The AI never gets to pick random websites or skip verified rules
 
-## The Bounded Workflow
+---
 
-The system is designed as a sequence of specialized, narrowly scoped components:
+## The 5 Steps of a Visa Check (`runVisaAssessment`)
 
-1. **Profile Normalizer (Deterministic)**: Cleans and canonicalizes raw user input.
-2. **Pathway Discovery (Deterministic)**: Filters the domain registry for candidate pathways.
-3. **Eligibility Analyst (Deterministic)**: Evaluates pathways against hard rules, returning explicit score breakdowns and status blockers.
-4. **Evidence Analyst (Hybrid)**: Retrieves authoritative evidence via semantic search and performs conflict resolution based on Authority Tiers.
-5. **Final Synthesizer (LLM Agent)**: Translates the deterministic math and retrieved evidence into a human-readable explanation.
-6. **Critic / Validator (LLM Agent)**: Acts as a safeguard. Reviews the Synthesizer's output against the ground-truth deterministic output to catch hallucinations.
+1. **Clean the User Profile (`lib/profile.ts`)**
+   Turns job titles and test scores into standard values (for example, `"backend dev"` -> `"Software Engineer"`, `IELTS 7.0` -> `C1` English).
 
-### Sequence Diagram
+2. **Load Verified Official Rules (`lib/evidence.ts`)**
+   Expands the chosen region into exact country names (`lib/countries.ts`) and searches `immigration_evidence` in PostgreSQL via `match_evidence_v2`.
+   - Only rules marked `VERIFIED`, checked by a human reviewer, from trusted sources (tiers 1–3), and within valid dates are allowed.
+   - **Safety Stop:** If no verified evidence exists for that region (for example, an uncertified preview region), the pipeline stops right here with `EvidenceUnavailableError` (`503`).
+
+3. **Check for Conflicting Rules (`lib/validation.ts`)**
+   Logs if two sources disagree and relies on higher-authority official sources first.
+
+4. **Single-Pass AI Explanation (`OpenAI gpt-4o-mini`)**
+   Sends your profile, regional visa paths (`data/pathways.json`), and the verified `<evidence>` block to OpenAI using a strict JSON response format (`temperature: 0.2`, `25s` timeout, `withRetry`, and `openAiCircuitBreaker`).
+   - **Safety Stop:** If OpenAI is down, the circuit breaker is open, or valid JSON fails, the check stops safely (`SYNTHESIS_FAILED` -> `503`) rather than inventing a fallback score. *(An older separate critic helper exists in `lib/critic.ts`, but the live pipeline now enforces safety directly through strict JSON schema + Step 5 below.)*
+
+5. **Fixed Rule Check & Link Filter (`lib/evaluator.ts`, `lib/marginal.ts`)**
+   - Checks hard rules and points requirements from `data/pathways.json`.
+   - Locks status to `BLOCKED` (or `CONDITIONALLY_ELIGIBLE` when only sponsorship is missing and other criteria are strong) if a required job offer or salary threshold fails.
+   - Deletes any website URL that was not in our verified `<evidence>` list (`sanitizeCitationsForPathway`).
+   - Ranks missing improvements by best impact for effort.
+
+---
+
+## Step Flow Diagram
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant Orchestrator as Bounded Orchestrator
-    participant Engine as Deterministic Engines
-    participant Synth as Synthesizer Agent
-    participant Critic as Critic Agent
+    participant API as Assessment Pipeline
+    participant DB as Verified Gov Rules
+    participant AI as OpenAI Summary
+    participant Rules as Fixed Rule & Link Checker
 
-    User->>Orchestrator: Submit Profile
-    
-    rect rgb(30, 41, 59)
-    note right of Orchestrator: Internal Decision Trace Started
-    Orchestrator->>Engine: Normalize & Evaluate
-    Engine-->>Orchestrator: Eligibility Scores & Status
-    Orchestrator->>Engine: Retrieve & Resolve Evidence
-    Engine-->>Orchestrator: Grounding Evidence
-    end
-
-    loop Max Iterations (2)
-        Orchestrator->>Synth: Generate Explanation
-        Synth-->>Orchestrator: Proposed Output
-        
-        Orchestrator->>Critic: Validate Output vs Deterministic Ground Truth
-        Critic-->>Orchestrator: { approved: boolean, feedback: string[] }
-        
-        opt is approved
-            break
+    User->>API: Submit Visa Check form
+    API->>DB: Search human-checked rules for region
+    alt No verified rules found
+        DB-->>API: Empty result
+        API-->>User: Stop safely (503 - country not covered yet)
+    else Verified rules found
+        DB-->>API: Official government evidence
+        API->>AI: Summarize profile fit from evidence only
+        alt OpenAI down or failed
+            AI-->>API: Error
+            API-->>User: Stop safely (503 - try again later)
+        else Valid response
+            AI-->>Rules: Draft scores, reasons & citations
+            Rules-->>User: Enforced blockers + verified links only
         end
     end
-    
-    alt Output Rejected after retries
-        Orchestrator-->>User: Safe Fallback Message
-    else Output Approved
-        Orchestrator-->>User: Verified Final Response
-    end
 ```
-
-## Failure Handling Strategy
-- **Timeouts**: The orchestrator wraps LLM calls in a 25-second timeout using `AbortController`.
-- **Validation**: If the Critic rejects the output (e.g., detects a hallucination like "78% chance of approval"), the Orchestrator retries the Synthesizer with the Critic's feedback appended.
-- **Fallback**: If the maximum iterations (`MAX_ITERATIONS = 2`) are exhausted without approval, the Orchestrator intercepts the payload and returns a sanitized, deterministic fallback response to prevent legal liability from a hallucinated claim.

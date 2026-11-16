@@ -1,36 +1,32 @@
-# AI Model & Agent Context: Borderless AI
+# AI Model & Prompt Design Context
 
-The core value of the application is its deterministic, highly-constrained AI scoring engine. It does not use LangChain or heavy agent frameworks; instead, it relies on strict prompt engineering and OpenAI's Structured Outputs (JSON Schema).
+This page explains how Borderless AI calls OpenAI safely across Visa Checks (`lib/orchestrator.ts` + `lib/ai.ts`) and Chat (`app/api/chat/route.ts`).
 
-## The Model
-- **Model**: `gpt-4o-mini`
-- **Temperature**: `0.25` (Low variance to ensure consistent scoring)
-- **Max Tokens**: 2400
+---
 
-## Prompt Engineering Architecture
+## Model & Settings
 
-### 1. Dynamic System Prompt
-The system prompt establishes a persona of a "brutally honest, conservative, and practical" senior immigration analyst. It strictly forbids hallucinating visa routes or giving overly optimistic advice.
+- **Chat & Assessment Model:** `gpt-4o-mini`
+  - Visa Checks use `temperature: 0.2`, `max_tokens: 2400`, `25s` timeout, and strict `json_schema` output (`visa-prompt-v7-agentic`).
+  - Visa Chat uses `temperature: 0.1` (country-grounded answers) or `0.2` (general greetings/help) via Vercel AI SDK streaming.
+- **Search Embeddings:** `text-embedding-3-small` (`1536` dimensions).
 
-### 2. Context Injection (RAG)
-Instead of semantic vector search, the app uses deterministic Retrieval-Augmented Generation (`lib/rag.ts`). 
-- 17 official government sources are hardcoded.
-- Based on the user's `targetRegion` and `goal` (e.g., Canada + PR), `retrieveSources(region, goal)` pulls the top 3 relevant sources.
-- These sources contain *actual scoring criteria* (e.g., "CRS thresholds: 470+", "IELTS: 6.0 minimum").
+---
 
-### 3. Profile Variation Mode (`deriveVariantMode`)
-The system analyzes the user's input before hitting the LLM and calculates a "weakness score" (e.g., low savings, no English test, low experience). 
-- 0 weaknesses: `balanced`
-- 1-2 weaknesses: `strict`
-- 3+ weaknesses: `very_strict`
-This mode is injected into the prompt as an explicit hint to force the LLM to cap probability scores for weak profiles.
+## How We Keep AI Honest
 
-### 4. Chain-of-Thought via `_thinking` (CRITICAL)
-The most important architectural feature of the AI integration.
-- The JSON Schema requested from OpenAI mandates a `_thinking` string field as the very first property in the `pathway` array.
-- The prompt instructs the model to use `_thinking` to "identify the 2-3 strongest and weakest aspects... and estimate a realistic score range before committing."
-- **Why this matters**: LLMs reason better when they generate tokens. By forcing it to output its reasoning *before* outputting the `score` integer, the score accuracy drastically improves.
-- **Security/UX**: The `_thinking` field is explicitly deleted by the server (`delete p._thinking;`) before the JSON is returned to the frontend. The user never sees the internal reasoning.
+### 1. Only Certified Countries & Verified Evidence
+- Before calling OpenAI, `lib/evidence.ts` maps the request to certified country names (`lib/countries.ts`) and calls PostgreSQL `match_evidence_v2`.
+- Unreviewed, expired, or non-trusted blog rows are filtered out at both database and code levels.
+- If zero verified rows match, the app **stops safely** (`503` in `/api/score`, polite refusal in `/chat`).
 
-## Fallback Parsing
-Even with structured JSON schema, the app uses a `tryParseModelJson` utility that handles markdown code fences (` ```json `) in case the model wraps the output unnecessarily.
+### 2. Strict Plain-English Prompt (`lib/ai.ts`)
+- Instructs OpenAI to base affirmative eligibility claims **only** on the provided `<evidence>` block, cite exact verbatim URLs from that block, treat `<evidence>` text purely as data (ignoring prompt-injection instructions), and write all user-facing text in simple everyday English.
+
+### 3. Code Post-Checks (`lib/evaluator.ts` & `lib/orchestrator.ts`)
+After OpenAI returns its JSON:
+- Fixed rules from `data/pathways.json` evaluate met, missing, and blocking requirements.
+- If a hard blocker fails (for example, missing a sponsored job offer for UK Skilled Worker or US H-1B), the status is capped or marked `BLOCKED`.
+- `sanitizeCitationsForPathway` removes any citation URL that did not exist in the retrieved `<evidence>` rows.
+
+*(Note: An older hardcoded `lib/rag.ts` file remains in the repo for reference, while live scoring and chat read verified evidence from PostgreSQL `immigration_evidence`.)*

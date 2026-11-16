@@ -1,75 +1,95 @@
 # What is Borderless AI?
 
-Borderless AI is a tool that helps people figure out which visa options they qualify for — before spending money on a lawyer.
+Borderless AI helps you figure out which visas fit your background — before you spend money on agents or lawyers.
 
-You enter your details (age, job, education, English level, savings), and the system checks them against real government visa rules from 70+ countries. It then gives you an honest score and tells you exactly what's matching, what's missing, and how to improve.
+You answer a short form (age, education, job, whether you have a job offer, English level, and savings). The app checks verified government rules and gives you an honest score, shows what you meet, what is blocking you, and what steps to take next.
 
 ---
 
-## Who is it for?
+## Who Is It For?
 
 Anyone who wants to:
-- Move to another country to work
-- Apply for permanent residency
-- Work remotely as a digital nomad
-- Start a business abroad
-- Study overseas and stay after
+- Move abroad for work
+- Study overseas
+- Plan a long-term move / permanent residency (PR)
+- Compare regions before picking where to apply
 
 ---
 
 ## Main Features
 
-### ✅ Visa Assessment
-Fill out a short form (about 2 minutes). The system checks your profile against real visa rules and shows you which visas you qualify for, ranked from best to worst fit.
+### 📋 Free Visa Check (`/form`)
+A simple 3-step form that takes about 2 minutes and works even before you sign up. It checks:
+1. Where you are from, where you want to move, and your age
+2. Your education, years of work, occupation, and whether you have a job offer
+3. Your English test score, available savings, and main goal (`Work`, `Study`, or `Permanent Stay`)
 
-### 💬 AI Copilot
-Ask immigration questions in plain English. The AI answers using real government documents and shows you which sources it used. You get 3 free questions per day, or unlimited with a Pro plan.
+### 📊 Your Visa Plan (`/results`)
+Shows your best-matching visa options with:
+- A score from **0 to 100** and clear status (`Eligible`, `Conditionally Eligible`, or `Blocked`)
+- Simple bullet lists of what you already meet and what is missing
+- Direct links to official government pages (**View Official Sources**)
+- A **Save / Print PDF** button for a clean printable plan
 
-### 🌍 Visa Explorer
-Browse all 1,454+ visa routes we cover. Filter by country, goal, budget, and difficulty. Each result links to the official government page.
+### 🔢 What-If Simulator (on `/results`)
+Move sliders for your **English test score**, **years of work**, **savings**, or **education** to immediately test how improving your profile affects your scores — right in your browser without re-submitting the form.
 
-### 📊 What-If Simulator
-After your assessment, adjust things like your English test score or savings — and instantly see how your total score changes. No need to re-submit.
+### 💬 AI Visa Assistant (`/chat`)
+Sign in to ask visa questions in everyday English:
+- Only answers using official rules checked by our team
+- Saves your past conversations so you can return later
+- Always asks which country you mean if it isn't clear, and clearly tells you when a country isn't covered yet instead of guessing
 
-### 📄 PDF Report
-Download a personal immigration plan with your top visa options, required documents, and next steps.
+### 🌍 Explore Countries (`/explore`)
+Compare **14 world regions** by goal, moving budget, and difficulty, with honest pros and cons for each region before you start your visa check.
 
-### 📈 Dashboard
-Track your past assessments and see how your profile compares to other applicants.
+### 📈 Personal Dashboard (`/dashboard`) & History (`/history`)
+Once signed in:
+- See your active plan (`Free` or `Pro`) and how many of your `5` monthly checks you have used
+- Re-open saved past checks or compare two past checks side by side on `/history`
+
+---
+
+## Certified Countries vs Preview Regions
+
+You can explore **14 world regions** on `/explore`. However, live Visa Checks and AI Visa Assistant answers only run for **5 certified regions (10 countries)** where official rules have been checked and approved by our team:
+
+- **Canada**
+- **United Kingdom**
+- **United States**
+- **Germany & Northern Europe** (Germany, Sweden, Denmark, Norway, Finland)
+- **Australia & New Zealand**
+
+If you select an uncertified region in `/form`, you see a clear notice upfront, and the server refuses to score it (`503`) rather than making up numbers.
 
 ---
 
 ## Scoring System
 
-Every visa is scored from **0 to 100**:
+Every visa option is scored from **0 to 100**:
 
-| Score | What it means |
+| Score | What It Means |
 |---|---|
-| **86–100** | Exceptional. Very few applicants score here. |
-| **70–85** | Strong profile. Very realistic under current immigration rules. |
-| **50–69** | Possible, but you'll face competition or need to meet extra conditions. |
-| **30–49** | Weak match. Consider improving your profile first. |
-| **0–29** | Very unlikely. Major changes needed. |
-
----
-
-## Countries Covered (70+)
-
-Canada, UK, Germany, Australia, New Zealand, Portugal, Spain, Italy, Netherlands, UAE, Saudi Arabia, Singapore, Malaysia, Japan, South Korea, USA, Mexico, Colombia, and many more.
+| **86–100** | **Very strong match.** Strong fit with almost every rule met. |
+| **70–85** | **Strong match.** Realistic under current government rules. |
+| **50–69** | **Possible match.** Competitive or missing a key item (like a job offer or higher test score). |
+| **30–49** | **Weak match.** Missing major criteria today. |
+| **0–29** | **Very unlikely / Blocked.** A hard rule prevents this visa right now. |
 
 ---
 
 ## Pricing
 
-- **Free**: 5 assessments per month + 3 AI chats + unlimited Explorer
-- **Pro ($9/month)**: Unlimited assessments + unlimited AI chats
+- **Guests (no account):** Free Visa Check form, sample reports, What-If Simulator, and Explore Countries.
+- **Free Account:** Everything above + **5 signed-in Visa Checks per month**, saved History, Dashboard, and **AI Visa Assistant**.
+- **Pro ($9/month):** Everything in Free + **unlimited Visa Checks**.
 
 ---
 
-## What This Tool Is NOT
+## What Borderless AI Is NOT
 
 - ❌ Not a law firm
 - ❌ Not legal advice
-- ❌ Not a guarantee of visa approval
+- ❌ Not a guarantee that a government will approve your visa
 
-Always verify results with a licensed immigration lawyer before submitting any real application.
+Always verify final details on official government websites or with a licensed immigration lawyer before applying.

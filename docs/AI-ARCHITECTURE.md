@@ -1,93 +1,74 @@
 # How the AI Works
 
-This page explains how Borderless AI calculates visa scores and why you can trust the results.
+This page explains in simple terms how Borderless AI uses AI safely — and why it does not make up fake visa answers.
 
 ---
 
-## The Short Version
+## The Main Idea
 
-The AI **does not make up scores.** Visa points are always calculated using fixed, real government rules — the same ones immigration officers use. The AI's job is only to **explain** the results in simple language.
+Standard chatbots guess answers from memory. That is risky for visas because rules, salary minimums, and points cutoffs change often.
 
----
+Borderless AI uses a strict two-part system:
+1. **Verified government facts + hard rules come first.** The system checks real rule limits (like needing a job offer or minimum education) and only reads official documents that our team has already checked and approved.
+2. **The AI explains things in plain English.** OpenAI (`gpt-4o-mini`) reads those verified documents together with your profile and writes clear reasons, checklists, and next steps — and any link it cites must match our approved source list.
 
-## Step-by-Step: What Happens When You Submit the Form
-
-### Step 1 — We Clean Up Your Input
-When you fill out the form, we convert your answers into a standard format. For example:
-- "Full stack developer" → "Software Engineer"
-- "IELTS 7" → "English Level C1"
-- "5 years experience" → "Senior level"
-
-This makes sure your answers can be compared fairly against visa rules.
-
-### Step 2 — We Check the Rules
-We have the real visa requirements for each country hardcoded in the system. For example, Canada's Express Entry has a points table — your age, education, experience, and language scores each earn specific points. We calculate this mathematically, no AI guessing involved.
-
-### Step 3 — We Check for Hard Blockers
-Some requirements are absolute. If you fail one, you're blocked — no matter how good the rest of your profile is.
-
-**Example:** The US H-1B visa requires an employer to sponsor you. If you don't have a job offer, you're blocked. A high English score won't help.
-
-### Step 4 — We Search for Real Sources
-We search a database of 1,454+ official government documents to find the most relevant rules, exceptions, and current processing times for your situation.
-
-### Step 5 — The AI Reads and Explains
-The AI reads the official documents and your calculation results, then writes a plain-English explanation of:
-- Why you got this score
-- What's holding you back
-- What you can do to improve
-
-The AI **cannot change your score.** It can only explain it.
-
-### Step 6 — You See Your Results
-You get a ranked list of your best visa options, each with:
-- A score (0–100)
-- What requirements you meet ✅ and what's missing ❌
-- How to improve your score
-- Links to official government pages
+If our database does not have approved official rules for a country yet, **the app stops and tells you honestly instead of guessing.**
 
 ---
 
-## Why This Is More Reliable Than Just Using ChatGPT
+## Step-by-Step: What Happens When You Click "Check My Chances"
 
-| Problem with plain ChatGPT | How Borderless AI solves it |
-|---|---|
-| Makes up visa rules | We use hardcoded, fixed rules from real governments |
-| Has outdated information | We search a live database of official documents |
-| Gives yes/no answers | We give exact scores and explain every point |
-| No sources | Every answer is linked to official government pages |
-| Overconfident | We show confidence levels and flag uncertain areas |
+### Step 1 — We Clean Up Your Details
+We organize your form answers into a standard shape (`lib/profile.ts`) so they match official visa rules cleanly. For example:
+- `"Full stack developer"` -> `"Software Engineer"` (flagged as a tech role)
+- `"IELTS 7.0"` -> English level `C1`
+- Job offer checked -> `hasJobOffer: true`
+
+### Step 2 — We Search Verified Government Rules
+Before any AI runs, we search our PostgreSQL database (`immigration_evidence`) for the country or region you picked.
+
+A rule is only allowed into the check if:
+- It has `VERIFIED` status
+- A human reviewer checked it (`human_reviewed_by` and `human_reviewed_at`)
+- It came from an official government or accredited legal source (tiers 1–3; blogs and unverified websites are rejected)
+- It has not expired
+
+**Safety stop:** If a country is not yet covered (currently only **5 certified regions / 10 countries** are live), the check stops immediately and returns a clear message instead of guessing.
+
+### Step 3 — OpenAI Summarizes Your Fit
+We send your cleaned profile, known pathway options, and the approved official evidence to OpenAI (`gpt-4o-mini`) with clear instructions:
+- Stick strictly to the provided official evidence
+- Be honest if a rule is not met
+- Write everything in everyday, easy-to-understand English
+
+If OpenAI is down or fails to return valid structured results, **the check stops safely** rather than inventing a fallback score.
+
+### Step 4 — Fixed Rule Check & Link Safety Filter
+After the AI responds, our own code (`lib/evaluator.ts`) runs a final safety check on top:
+- Evaluates fixed rule checks from `data/pathways.json` (like age, English score, savings, and job offer sponsorship)
+- Locks status to **Blocked** or **Conditionally Eligible** if a hard rule (such as a required UK/US/German sponsored job offer) is missing
+- Removes any source link that did not come directly from our verified evidence list (`sanitizeCitationsForPathway`)
+- Picks the single highest-value next action for you (`lib/marginal.ts`)
+
+### Step 5 — You See Your Results & Can Test "What-If" Changes
+On `/results`, you can see each visa score, why you got it, official links, a printable PDF layout, and the **What-If Simulator**.
+
+When you adjust your English score, experience, savings, or education in the What-If Simulator, the browser recalculates score changes instantly using simple point rules — no extra waiting or AI calls needed.
 
 ---
 
-## The What-If Simulator
+## How the AI Visa Assistant (`/chat`) Works
 
-On your results page, you can adjust your inputs (like your English score or savings) and see how your score changes **instantly** — no need to resubmit the form.
-
-This works because the scoring rules run directly in your browser. When you move a slider, the math recalculates in milliseconds.
-
-**Example:** "If I improve my IELTS from 7 to 8, I'd gain +15 points in Canada Express Entry and move from 68 → 83."
-
----
-
-## Data Sources
-
-All visa data comes from official government websites:
-- 🇨🇦 canada.ca
-- 🇬🇧 gov.uk
-- 🇩🇪 make-it-in-germany.com / bmi.bund.de
-- 🇦🇺 homeaffairs.gov.au
-- 🇺🇸 uscis.gov
-- 🇵🇹 sef.pt
-- ...and 65+ more official country portals
-
-We only use sources rated as "official government" or "licensed legal." We do not use blog posts, Reddit threads, or social media.
+When signed-in users ask a question in `/chat`:
+1. The system checks which country your question is about (including earlier messages in the same chat).
+2. If you ask about visa rules without naming a country, it asks which country you mean instead of mixing rules from different places.
+3. If you ask about an unsupported country, it declines clearly instead of guessing.
+4. Otherwise, it searches only verified evidence for that specific country and asks `gpt-4o-mini` to answer with official source links in simple English.
 
 ---
 
-## Honesty & Limitations
+## Honesty & Safety Limits
 
-- We always show a confidence level with each result
-- If we're not sure about something, we say "Needs Verification"
-- Scores are estimates — real immigration decisions depend on many factors
-- Always verify with a licensed immigration lawyer before applying
+- **Not legal advice:** Real visa decisions involve personal details we cannot check here (such as medical checks, background history, or employer paperwork).
+- **10 certified countries live right now:** Canada, UK, USA, Germany, Sweden, Denmark, Norway, Finland, Australia, and New Zealand. Other regions in `/explore` are preview-only until verified rules are added.
+- **No made-up links:** Any website link not found in our approved evidence is automatically removed before you see it.
