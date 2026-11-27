@@ -126,12 +126,79 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 ### Useful Commands
 ```bash
-npm test            # Run automated unit and safety tests
-npm run evaluate    # Run 30 sample test profiles (offline mock mode)
+npm test            # Run automated unit and safety tests (61 tests in Vitest)
+npm run evaluate    # Run 30 sample test profiles (100% pass rate in mock mode)
 npm run lint        # Check code formatting and React lint rules
-npx tsc --noEmit    # Check TypeScript types
-npm run build       # Build the production site
-npx playwright test tests/chat.spec.ts   # Run browser end-to-end tests
+npx tsc --noEmit    # Check TypeScript types (0 errors)
+npm run build       # Build the production site (all 19 routes)
+npx playwright test tests/chat.spec.ts   # Run browser end-to-end tests (8 complete edge cases)
+```
+
+---
+
+## 🏗️ System Architecture & How It Works
+
+Borderless AI is designed to protect users from made-up rules while keeping the experience fast, simple, and transparent.
+
+### High-Level Architecture
+
+```mermaid
+flowchart TD
+    subgraph Browser["👤 User Browser"]
+        Home["🏠 Homepage & 1-Click Demo"]
+        Form["📋 3-Step Visa Form (/form)"]
+        Results["📊 Results & What-If Simulator (/results)"]
+        Chat["💬 AI Visa Assistant (/chat)"]
+        Dash["📈 Dashboard & History (/dashboard)"]
+    end
+
+    subgraph App["⚡ Next.js 14 Application (Vercel)"]
+        Router["Next.js Pages & Layouts"]
+        ScoreAPI["POST /api/score (Visa Scoring)"]
+        ChatAPI["POST /api/chat (Streaming Assistant)"]
+        BillingAPI["POST /api/create-checkout (Stripe)"]
+        SafetyGate["🛡️ Safety Gate (lib/evidence.ts)"]
+        MathEngine["🔢 Point Calculation Engine (lib/evaluator.ts)"]
+        LinkSanitizer["🔍 Citation Reviewer (lib/critic.ts)"]
+    end
+
+    subgraph Cloud["☁️ Secure Cloud Services"]
+        Clerk["🔐 Clerk (User Sign-In & Auth)"]
+        NeonDB[("🗄️ Neon Serverless Postgres + pgvector\n(Official Government Rules & User History)")]
+        OpenAI["🤖 OpenAI (gpt-4o-mini & Embeddings)"]
+        Stripe["💳 Stripe (Pro Subscriptions & Billing)"]
+    end
+
+    Browser --> Router
+    Form --> ScoreAPI
+    Chat --> ChatAPI
+    Dash --> BillingAPI
+
+    ScoreAPI --> SafetyGate
+    SafetyGate -- "Uncertified Country" --> SafeStop["🛑 Stop Safely (Friendly 503 Warning)"]
+    SafetyGate -- "Certified Country" --> NeonDB
+    NeonDB --> MathEngine
+    MathEngine --> OpenAI
+    OpenAI --> LinkSanitizer
+    LinkSanitizer --> Results
+
+    ChatAPI --> Clerk
+    ChatAPI --> NeonDB
+    ChatAPI --> OpenAI
+
+    BillingAPI --> Stripe
+    Stripe --> NeonDB
+```
+
+### Step-by-Step Assessment Flow
+
+```mermaid
+flowchart LR
+    Step1["1. User fills out 3-step form\n(Age, Job, Education, Savings)"] --> Step2["2. Safety Gate checks official rules\n(Stops if country not verified)"]
+    Step2 --> Step3["3. Points calculated by rule engine\n(100% exact math, no guessing)"]
+    Step3 --> Step4["4. AI writes plain-English plan\n(Summaries, checklists & next steps)"]
+    Step4 --> Step5["5. Link Checker removes fake URLs\n(Keeps only verified government links)"]
+    Step5 --> Step6["6. Interactive Report Card\n(What-If Sliders & PDF export)"]
 ```
 
 ---

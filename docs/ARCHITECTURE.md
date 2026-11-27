@@ -35,7 +35,71 @@ Borderless AI is built as a single Next.js 14 full-stack application hosted on V
 
 ---
 
+## Visual System Architecture
+
+```mermaid
+flowchart TD
+    subgraph Browser["👤 User Browser"]
+        Home["🏠 Homepage & Sample Demo"]
+        Form["📋 Visa Check Wizard (/form)"]
+        Results["📊 Results & Simulator (/results)"]
+        Chat["💬 AI Visa Assistant (/chat)"]
+        Dash["📈 Dashboard & History (/dashboard)"]
+    end
+
+    subgraph Server["⚡ Next.js 14 Full-Stack Server"]
+        ScoreRoute["POST /api/score"]
+        ChatRoute["POST /api/chat"]
+        StripeRoute["POST /api/create-checkout"]
+        Gate["🛡️ Evidence Safety Gate (lib/evidence.ts)"]
+        RuleEngine["🔢 Deterministic Rule Evaluator (lib/evaluator.ts)"]
+        CitationFilter["🔍 Citation Sanitizer (lib/evaluator.ts)"]
+    end
+
+    subgraph Database["🗄️ Neon Serverless Postgres + pgvector"]
+        RulesTable[("immigration_evidence (Certified Laws)")]
+        SubmissionsTable[("visa_submissions (User Check History)")]
+        ChatsTable[("chat_threads & chat_messages")]
+        BillingTable[("user_subscriptions (Stripe Sync)")]
+    end
+
+    subgraph AI["🤖 OpenAI API"]
+        Embedding["text-embedding-3-small (Vector Search)"]
+        LLM["gpt-4o-mini (Plain English Summaries)"]
+    end
+
+    Browser --> Server
+    Form --> ScoreRoute
+    ScoreRoute --> Gate
+    Gate -- "Uncertified" --> Refuse["🛑 Safe 503 Refusal (No Guessing)"]
+    Gate -- "Certified" --> RulesTable
+    RulesTable --> RuleEngine
+    RuleEngine --> LLM
+    LLM --> CitationFilter
+    CitationFilter --> Results
+
+    Chat --> ChatRoute
+    ChatRoute --> RulesTable
+    ChatRoute --> LLM
+    ChatRoute --> ChatsTable
+
+    Dash --> StripeRoute
+    StripeRoute --> BillingTable
+```
+
+---
+
 ## Step-by-Step Flow of a Visa Check (`POST /api/score`)
+
+```mermaid
+flowchart LR
+    Step1["1. User Submits Form\n(Age, Job, Degree, Savings)"] --> Step2["2. Validation & Gate\n(Zod check & certified country)"]
+    Step2 --> Step3["3. Postgres Rule Match\n(match_evidence_v2)"]
+    Step3 --> Step4["4. Exact Math Points\n(Hard blockers evaluated)"]
+    Step4 --> Step5["5. AI Plain Summary\n(gpt-4o-mini with schema)"]
+    Step5 --> Step6["6. Link Sanitization\n(Strip unverified links)"]
+    Step6 --> Step7["7. User Results Page\n(What-If Sliders & PDF)"]
+```
 
 1. **Client** submits `/form` answers to `POST /api/score`.
 2. **Checks:** Server checks IP rate limit, Clerk login status, monthly Free limit (`5/month`), and validates all inputs with Zod.
