@@ -1,4 +1,6 @@
-import type { VisaProfile, ScoreResponse, RankedPathway, Evidence, EligibilityStatus } from "./types";
+import { z } from "zod";
+import { normalizeCountry, resolveRegionCountries } from "./countries";
+import type { VisaProfile, ScoreResponse, RankedPathway, Evidence } from "./types";
 import { normalizeProfile } from "./profile";
 import { getPathwaysForRegion } from "./domain";
 import { buildAIOrchestratorPrompt } from "./ai";
@@ -8,16 +10,44 @@ import { TraceContext } from "./trace";
 import { log } from "./logger";
 import { withRetry, RetryableError } from "./retry";
 import { openAiCircuitBreaker } from "./circuit-breaker";
-import { evaluatePathwayForProfile, sanitizeCitationsForPathway } from "./evaluator";
+import { evaluatePathwayForProfile, findMatchingDomainPathway, sanitizeCitationsForPathway } from "./evaluator";
 
-function safeJsonParse(input: string): { pathways: any[], summary: string } | null {
+const eligibilityStatuses = [
+  "ELIGIBLE", "LIKELY_ELIGIBLE", "CONDITIONALLY_ELIGIBLE", "BLOCKED", "INSUFFICIENT_EVIDENCE",
+] as const;
+const freshnessStatuses = ["VERIFIED", "STALE", "UNKNOWN"] as const;
+
+const modelAssessmentSchema = z.object({
+  summary: z.string().trim().min(1),
+  pathways: z.array(z.unknown()).nonempty(),
+});
+
+const modelPathwaySchema = z.object({
+  name: z.string().trim().min(1),
+  country: z.string().trim().min(1),
+  baseScore: z.number().finite(),
+  reason: z.string().trim().min(1),
+  weaknesses: z.array(z.string()),
+  documents: z.array(z.string()),
+  next_steps: z.array(z.string()),
+  citations: z.array(z.object({ title: z.string(), url: z.string() })),
+  estimated_timeline: z.string(),
+  top_improvement: z.string(),
+  eligibilityStatus: z.enum(eligibilityStatuses),
+  source_freshness: z.enum(freshnessStatuses),
+});
+
+function parseAssessment(input: string): z.infer<typeof modelAssessmentSchema> | null {
   try {
-    const parsed = JSON.parse(input);
-    if (!parsed || typeof parsed !== "object") return null;
-    return parsed;
+    const parsed = modelAssessmentSchema.safeParse(JSON.parse(input));
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }
+}
+
+function normalizePathwayName(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 export async function runVisaAssessment(profile: VisaProfile, requestId: string): Promise<{ response: ScoreResponse, trace: TraceContext, evidenceList: Evidence[] }> {
@@ -25,8 +55,7 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error("Missing OPENAI_API_KEY");
 
-  let finalResponse: ScoreResponse | null = null;
-  let modelUsed = "gpt-4o-mini";
+  const modelUsed = "gpt-4o-mini";
   
   try {
     const normalizedProfile = normalizeProfile(profile);
@@ -63,8 +92,7 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
     
     // Phase 2: AI Synthesizer (Single Pass, Strict JSON)
     const currentPrompt = buildAIOrchestratorPrompt(normalizedProfile, pathways, evidenceList);
-    let parsedAIResponse: any = null;
-    let approved = false;
+    let parsedAIResponse: ReturnType<typeof parseAssessment> = null;
     
     // Check Circuit Breaker before starting AI loop
     if (await openAiCircuitBreaker.isOpen()) {
@@ -83,16 +111,16 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
                 model: modelUsed,
                 temperature: 0.2,
                 max_tokens: 2400,
-                response_format: { type: "json_schema", json_schema: { name: "visa_analysis", schema: {
+                response_format: { type: "json_schema", json_schema: { name: "visa_analysis", strict: true, schema: {
                   type: "object", additionalProperties: false, required: ["summary", "pathways"],
                   properties: {
                     summary: { type: "string" },
                     pathways: {
-                      type: "array", minItems: 1, items: {
+                      type: "array", items: {
                         type: "object", additionalProperties: false, required: [
                           "name", "country", "baseScore", "reason", "weaknesses", "documents", "next_steps", "citations", "estimated_timeline", "top_improvement", "eligibilityStatus", "source_freshness"
                         ], properties: {
-                          name: { type: "string" }, country: { type: "string" }, baseScore: { type: "number" }, reason: { type: "string" }, weaknesses: { type: "array", items: { type: "string" } }, documents: { type: "array", items: { type: "string" } }, next_steps: { type: "array", items: { type: "string" } }, citations: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" } } } }, estimated_timeline: { type: "string" }, top_improvement: { type: "string" }, eligibilityStatus: { type: "string" }, source_freshness: { type: "string", enum: ["VERIFIED", "STALE", "UNKNOWN"] }
+                          name: { type: "string" }, country: { type: "string" }, baseScore: { type: "number" }, reason: { type: "string" }, weaknesses: { type: "array", items: { type: "string" } }, documents: { type: "array", items: { type: "string" } }, next_steps: { type: "array", items: { type: "string" } }, citations: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" } } } }, estimated_timeline: { type: "string" }, top_improvement: { type: "string" }, eligibilityStatus: { type: "string", enum: eligibilityStatuses }, source_freshness: { type: "string", enum: freshnessStatuses }
                         }
                       }
                     }
@@ -125,13 +153,10 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
         }, { attempts: 3, baseDelayMs: 1000 });
       });
 
-      parsedAIResponse = safeJsonParse(text);
-      if (parsedAIResponse) {
-        approved = true;
-      }
+      parsedAIResponse = parseAssessment(text);
     }
 
-    if (!approved) {
+    if (!parsedAIResponse) {
       log("warn", "agent_exhausted_retries", { requestId });
       throw new EvidenceUnavailableError(
         "Assessment unavailable: AI evaluation could not safely verify eligibility against official evidence.",
@@ -148,28 +173,46 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
     const profileStrength = Math.min(100, Math.round(((eduScore + expScore) / 52) * 100));
     const competitiveness = Math.min(100, Math.round(((langScore + expScore + savingsScore) / 68) * 100));
 
-    const VALID_STATUSES = new Set<EligibilityStatus>([
-      "ELIGIBLE",
-      "LIKELY_ELIGIBLE",
-      "CONDITIONALLY_ELIGIBLE",
-      "BLOCKED",
-      "INSUFFICIENT_EVIDENCE",
-    ]);
+    const targetCountries = resolveRegionCountries(profile.targetRegion);
+    const finalPathways = parsedAIResponse.pathways.flatMap((candidate, index): RankedPathway[] => {
+      const parsed = modelPathwaySchema.safeParse(candidate);
+      if (!parsed.success) {
+        trace.recordValidationFailure(`Pathway ${index + 1} has invalid required fields`);
+        return [];
+      }
 
-    const finalPathways: RankedPathway[] = parsedAIResponse.pathways.map((aiData: any) => {
+      const aiData = parsed.data;
+      const country = normalizeCountry(aiData.country);
+      if (!country || !targetCountries.includes(country)) {
+        trace.recordValidationFailure(`Pathway ${index + 1} is outside the selected destination`);
+        return [];
+      }
+
+      const domain = findMatchingDomainPathway(aiData.name, country, pathways);
+      const name = normalizePathwayName(aiData.name);
+      const usesRegisteredName = domain &&
+        [domain.name, domain.id].some(label => normalizePathwayName(label) === name);
+      const pathwayEvidence = evidenceList.filter(e => {
+        if (normalizeCountry(e.country) !== country || !e.pathway || !/^https?:\/\//i.test(e.source_url)) return false;
+        return normalizePathwayName(e.pathway) === name ||
+          (usesRegisteredName && findMatchingDomainPathway(e.pathway, country, pathways)?.id === domain.id);
+      });
+      if (!pathwayEvidence.length) {
+        trace.recordValidationFailure(`Pathway ${index + 1} has no matching evidence and source link`);
+        return [];
+      }
+
+      const pathwayName = domain?.name ?? aiData.name;
       const detEval = evaluatePathwayForProfile({
-        aiName: String(aiData.name || ""),
-        aiCountry: String(aiData.country || ""),
+        aiName: pathwayName,
+        aiCountry: country,
         regionPathways: pathways,
         profile: normalizedProfile,
-        evidenceList,
+        evidenceList: pathwayEvidence,
       });
 
       const { citations, invalidUrls } = sanitizeCitationsForPathway(
-        Array.isArray(aiData.citations) ? aiData.citations : [],
-        evidenceList,
-        String(aiData.country || ""),
-        String(aiData.name || "")
+        aiData.citations, pathwayEvidence, country, pathwayName
       );
 
       if (invalidUrls.length > 0) {
@@ -183,16 +226,8 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
         });
       }
 
-      const effectiveBaseScore = typeof aiData.baseScore === "number" && Number.isFinite(aiData.baseScore)
-        ? Math.min(100, Math.max(0, Math.round(aiData.baseScore)))
-        : 0;
-
-      const rawStatus = typeof aiData.eligibilityStatus === "string"
-        ? aiData.eligibilityStatus.trim().toUpperCase()
-        : "";
-      let resolvedStatus: EligibilityStatus = VALID_STATUSES.has(rawStatus as EligibilityStatus)
-        ? (rawStatus as EligibilityStatus)
-        : (effectiveBaseScore >= 70 ? "ELIGIBLE" : effectiveBaseScore >= 45 ? "CONDITIONALLY_ELIGIBLE" : "BLOCKED");
+      const effectiveBaseScore = Math.min(100, Math.max(0, Math.round(aiData.baseScore)));
+      let resolvedStatus = aiData.eligibilityStatus;
 
       if (detEval.matchedDomain && detEval.blockingRequirements.length > 0) {
         const onlySponsorshipBlocker = detEval.blockingRequirements.every((b) =>
@@ -208,10 +243,10 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
         }
       }
 
-      return {
+      return [{
         pathwayId: detEval.pathwayId,
-        name: aiData.name,
-        country: aiData.country,
+        name: pathwayName,
+        country,
         status: resolvedStatus,
         baseScore: effectiveBaseScore,
         maxScore: 100,
@@ -227,23 +262,28 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
         marginalImprovements: detEval.marginalImprovements,
         topWhatIfScenario: detEval.topWhatIfScenario,
         reason: aiData.reason, 
-        weaknesses: Array.isArray(aiData.weaknesses) ? aiData.weaknesses : [], 
-        documents: Array.isArray(aiData.documents) ? aiData.documents : [],
-        next_steps: Array.isArray(aiData.next_steps) ? aiData.next_steps : [], 
+        weaknesses: aiData.weaknesses,
+        documents: aiData.documents,
+        next_steps: aiData.next_steps,
         citations, 
         estimated_timeline: aiData.estimated_timeline,
         top_improvement: aiData.top_improvement || detEval.marginalImprovements[0]?.actionName || "",
-        source_freshness: (aiData.source_freshness || "VERIFIED") as RankedPathway["source_freshness"],
-      };
+        source_freshness: aiData.source_freshness,
+      }];
     }).sort((a: RankedPathway, b: RankedPathway) => b.baseScore - a.baseScore);
 
-    const overallScore = finalPathways.length > 0 
-      ? Math.round(finalPathways.reduce((sum: number, e: RankedPathway) => sum + e.baseScore, 0) / finalPathways.length)
-      : 0;
+    if (!finalPathways.length) {
+      throw new EvidenceUnavailableError(
+        "Assessment unavailable: No complete pathway matched the reviewed evidence.",
+        "SYNTHESIS_FAILED"
+      );
+    }
 
-    finalResponse = {
-      overall_score: overallScore,
-      summary: parsedAIResponse.summary,
+    const finalResponse: ScoreResponse = {
+      overall_score: Math.round(finalPathways.reduce((sum, p) => sum + p.baseScore, 0) / finalPathways.length),
+      summary: finalPathways.length === parsedAIResponse.pathways.length
+        ? parsedAIResponse.summary
+        : "This report includes the pathways that could be matched to reviewed sources.",
       pathways: finalPathways
     };
 

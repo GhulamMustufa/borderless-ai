@@ -176,54 +176,36 @@ describe("POST /api/score — evidence grounding, citation sanitization & determ
     expect(json.code).toBe("NO_VERIFIED_EVIDENCE");
   });
 
+  const validPathway = {
+    name: "Express Entry (FSW / CEC)",
+    country: "Canada",
+    baseScore: 84,
+    reason: "Strong software engineering background and IELTS 7.5.",
+    weaknesses: ["No Canadian work experience"],
+    documents: ["IELTS TRF", "WES ECA"],
+    next_steps: ["Review the Express Entry checklist"],
+    citations: [
+      { title: "IRCC Express Entry Guidelines", url: VERIFIED_IRCC_EVIDENCE[0].source_url },
+      { title: "Hallucinated Visa Blog", url: "https://fake-hallucinated.example/canada-visa" },
+    ],
+    estimated_timeline: "12-18 months",
+    top_improvement: "Obtain a Canadian job offer",
+    eligibilityStatus: "ELIGIBLE",
+    source_freshness: "VERIFIED",
+  };
+
+  function mockModelPathways(pathways: unknown[]) {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
+      usage: { prompt_tokens: 400, completion_tokens: 200 },
+      choices: [{
+        message: { content: JSON.stringify({ summary: "Strong skilled worker profile for Canada.", pathways }) },
+      }],
+    })));
+  }
+
   it("returns 200 with deterministic requirements populated and strips hallucinated citations", async () => {
     mockRetrieveEvidence.mockResolvedValue(VERIFIED_IRCC_EVIDENCE);
-
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            usage: { prompt_tokens: 400, completion_tokens: 200 },
-            choices: [
-              {
-                message: {
-                  content: JSON.stringify({
-                    summary: "Strong skilled worker profile for Canada.",
-                    pathways: [
-                      {
-                        name: "Express Entry (FSW / CEC)",
-                        country: "Canada",
-                        baseScore: 84,
-                        reason: "Strong software engineering background with Master's degree and IELTS 7.5.",
-                        weaknesses: ["No Canadian work experience"],
-                        documents: ["IELTS TRF", "WES ECA", "Passport copy"],
-                        next_steps: ["Submit Express Entry profile"],
-                        citations: [
-                          {
-                            title: "IRCC Express Entry Guidelines",
-                            url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry.html",
-                          },
-                          {
-                            title: "Hallucinated Visa Blog",
-                            url: "https://fake-hallucinated.example/canada-visa",
-                          },
-                        ],
-                        estimated_timeline: "12-18 months",
-                        top_improvement: "Obtain a Canadian job offer",
-                        eligibilityStatus: "ELIGIBLE",
-                        source_freshness: "VERIFIED",
-                      },
-                    ],
-                  }),
-                },
-              },
-            ],
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
-        )
-      )
-    );
+    mockModelPathways([validPathway]);
 
     const res = await POST(makeRequest(VALID_PROFILE, `mock-ip-${Date.now()}`));
     expect(res.status).toBe(200);
@@ -267,4 +249,44 @@ describe("POST /api/score — evidence grounding, citation sanitization & determ
       })
     );
   });
+
+  it("returns and saves only complete pathways backed by evidence for the selected destination", async () => {
+    const studyEvidence = {
+      ...VERIFIED_IRCC_EVIDENCE[0], id: "ev-study", source_id: "ircc-study", pathway: "Study Permit",
+      source_url: "https://www.canada.ca/en/study-permit.html",
+    };
+    mockRetrieveEvidence.mockResolvedValue([...VERIFIED_IRCC_EVIDENCE, studyEvidence]);
+    mockModelPathways([
+      { ...validPathway, country: undefined, baseScore: 100 },
+      { ...validPathway, country: "UK", baseScore: 100 },
+      { ...validPathway, name: "Express Entry Fast Track Bonus", baseScore: 100 },
+      { ...validPathway, eligibilityStatus: "GUARANTEED", baseScore: 100 },
+      { ...validPathway, citations: [{ title: "Study Permit", url: studyEvidence.source_url }] },
+      { ...validPathway, name: "Study Permit", baseScore: 40 },
+    ]);
+
+    const res = await POST(makeRequest(VALID_PROFILE, "test-pathway-grounding"));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.overall_score).toBe(62);
+    expect(json.summary).not.toBe("Strong skilled worker profile for Canada.");
+    expect(json.pathways.map((p: { name: string }) => p.name)).toEqual(["Express Entry (FSW / CEC)", "Study Permit"]);
+    expect(json.pathways[0].citations.map((c: { url: string }) => c.url)).toEqual([VERIFIED_IRCC_EVIDENCE[0].source_url]);
+    expect(json.pathways[1].citations.map((c: { url: string }) => c.url)).toEqual([studyEvidence.source_url]);
+    expect(mockPersistSubmission).toHaveBeenCalledWith(expect.objectContaining({
+      result: expect.objectContaining({ pathways: expect.arrayContaining([expect.objectContaining({ country: "Canada" })]) }),
+    }));
+    expect(mockPersistSubmission.mock.calls[0][0].result.pathways).toHaveLength(2);
+  });
+
+  it("returns a controlled 503 and saves nothing when every pathway is incomplete", async () => {
+    mockRetrieveEvidence.mockResolvedValue(VERIFIED_IRCC_EVIDENCE);
+    mockModelPathways([{ ...validPathway, country: undefined }, null]);
+
+    const res = await POST(makeRequest(VALID_PROFILE, "test-pathway-all-invalid"));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ code: "SYNTHESIS_FAILED" });
+    expect(mockPersistSubmission).not.toHaveBeenCalled();
+  });
+
 });

@@ -67,13 +67,14 @@ if (!isLive) {
     const rows: Evidence[] = countries.map((country, idx) => {
       const meta = MOCK_COUNTRY_SOURCES[country] || MOCK_COUNTRY_SOURCES.Canada;
       const pathwayMeta = PATHWAY_REGISTRY.find((p) => p.id === activeMockCase?.expected_pathway);
+      const pathway = pathwayMeta?.name ?? activeMockCase?.expected_pathway ?? meta.pathway;
       return {
         id: `mock-ev-${country.toLowerCase().replace(/\s+/g, "-")}-${idx}`,
         source_id: `mock-src-${idx + 1}`,
         country,
-        pathway: pathwayMeta?.name || meta.pathway,
+        pathway,
         claim_type: "threshold",
-        content: `Official verified eligibility criteria for ${pathwayMeta?.name || meta.pathway} in ${country}.`,
+        content: `Official verified eligibility criteria for ${pathway} in ${country}.`,
         content_hash: `mock-hash-${idx + 1}`,
         retrieved_at: nowIso,
         source_url: meta.url,

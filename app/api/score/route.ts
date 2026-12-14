@@ -87,7 +87,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing OPENAI_API_KEY" }, { status: 500 });
   }
 
-  const promptVersion = "visa-prompt-v7-agentic";
+  const promptVersion = "visa-prompt-v8-validated";
   const modelUsed = "gpt-4o-mini";
 
   try {
@@ -144,14 +144,11 @@ export async function POST(req: Request) {
         code: error.code,
         message: error.message,
       });
-      return NextResponse.json(
-        {
-          error: "Live scoring isn't ready for this country yet. We only score countries where our team has checked the official government rules, so you never get made-up answers.",
-          code: error.code,
-          details: error.message,
-        },
-        { status: 503 }
-      );
+      const unavailableRegion = error.code === "UNSUPPORTED_COUNTRY" || error.code === "NO_VERIFIED_EVIDENCE";
+      const message = unavailableRegion
+        ? "Live scoring isn't ready for this country yet. We need reviewed official rules before we can assess it."
+        : "We couldn't prepare a report from the available sources. Please try again later.";
+      return NextResponse.json({ error: message, code: error.code }, { status: 503 });
     }
     log("error", "score_request_pipeline_failure", { requestId, ip, error: (error as Error).message });
     return NextResponse.json({ error: "Something went wrong while checking your visa options. Please try again." }, { status: 500 });

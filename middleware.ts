@@ -1,12 +1,23 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
-export default function middleware(req: any, evt: any) {
-  // If Clerk keys are not configured in Vercel environment variables, don't crash
-  if (!process.env.CLERK_SECRET_KEY || !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+const authenticate = clerkMiddleware();
+const accountApi = /^\/api\/(chat|history|score|create-checkout|create-portal)(\/|$)/;
+
+export default function middleware(req: NextRequest, evt: NextFetchEvent) {
+  if (!process.env.CLERK_SECRET_KEY?.trim() || !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim()) {
+    const path = req.nextUrl.pathname;
+    const message = "This service is temporarily unavailable. Please try again later.";
+    if (accountApi.test(path) || path === "/dashboard") {
+      console.error("Clerk configuration is missing for", path);
+      if (path === "/dashboard") {
+        return new NextResponse(message, { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      }
+      return NextResponse.json({ error: message, code: "AUTH_UNAVAILABLE" }, { status: 503 });
+    }
     return NextResponse.next();
   }
-  return clerkMiddleware()(req, evt);
+  return authenticate(req, evt);
 }
 
 export const config = {

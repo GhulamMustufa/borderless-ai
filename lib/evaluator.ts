@@ -61,11 +61,6 @@ export function findMatchingDomainPathway(
   const nameLower = aiName.trim().toLowerCase();
   if (!nameLower) return undefined;
 
-  const exact = regionPathways.find(
-    (p) => p.id.toLowerCase() === nameLower || p.name.toLowerCase() === nameLower
-  );
-  if (exact) return exact;
-
   const targetCountry = normalizeCountry(aiCountry) ?? aiCountry.trim().toLowerCase();
   const sameCountry = regionPathways.filter((p) => {
     const pCountry = normalizeCountry(p.country) ?? p.country.trim().toLowerCase();
@@ -73,6 +68,11 @@ export function findMatchingDomainPathway(
   });
 
   if (sameCountry.length === 0) return undefined;
+
+  const exact = sameCountry.find(
+    (p) => p.id.toLowerCase() === nameLower || p.name.toLowerCase() === nameLower
+  );
+  if (exact) return exact;
 
   // Match canonical domain pathways only when the name clearly refers to that pathway
   if (/\b(express entry|federal skilled worker|fsw|cec|ca-express-entry)\b/i.test(nameLower)) {
