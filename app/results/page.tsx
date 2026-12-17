@@ -12,6 +12,7 @@ import { PATHWAY_REGISTRY } from "@/lib/domain";
 import { useRouter } from "next/navigation";
 import { buildResultContext, CHAT_CONTEXT_STORAGE_KEY } from "@/lib/result-context";
 import { trackEvent } from "@/lib/analytics";
+import { CompareCountries } from "@/components/CompareCountries";
 
 function getProfileHeuristicScore(p: VisaProfile) {
   // Education points (0 - 28)
@@ -316,6 +317,8 @@ export default function ResultsPage() {
             </div>
           ) : null}
         </section>
+
+        <CompareCountries profile={data.profileSummary} isSample={isSample} />
 
         <div className="grid gap-8 lg:grid-cols-12 items-start">
           
