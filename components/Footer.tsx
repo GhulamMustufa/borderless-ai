@@ -6,6 +6,8 @@ const LINKS = [
   { href: "/canada-visa-eligibility-checker", label: "Canada Checker" },
   { href: "/uk-work-visa-eligibility-checker", label: "UK Checker" },
   { href: "/germany-work-visa-eligibility-checker", label: "Germany Checker" },
+  { href: "/usa-work-visa-eligibility-checker", label: "USA Checker" },
+  { href: "/australia-visa-eligibility-checker", label: "Australia Checker" },
   { href: "/chat", label: "AI Chat (free account)" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },

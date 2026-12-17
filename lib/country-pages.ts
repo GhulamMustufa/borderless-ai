@@ -326,6 +326,155 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       },
     ],
   },
+  {
+    slug: "usa-work-visa-eligibility-checker",
+    country: "USA",
+    flag: "🇺🇸",
+    regionParam: "usa",
+    h1: "USA Work Visa Eligibility Checker for Skilled Workers",
+    title: "USA Work Visa Eligibility Checker — Free H-1B Check",
+    description:
+      "Free USA work visa eligibility checker for skilled workers. See if you fit the H-1B route, what holds you back, documents to prepare, and official USCIS links. No account needed.",
+    intro:
+      "The USA has top salaries, but strict yearly visa limits and tough rules. This free check scores your profile for the USA in about 2 minutes — no account, no card.",
+    whoFor:
+      "Best for specialists with a US employer sponsor, a company transfer option, or standout achievements. Our checker currently scores the H-1B route below.",
+    routes: [
+      {
+        name: "H-1B Specialty Occupation",
+        whoFits:
+          "Work visa where a US employer sponsors you for a specialized job needing a degree.",
+        requirements: [
+          "A job offer from a US employer willing to sponsor your visa",
+          "At least a Bachelor's degree in a matching field",
+        ],
+        blockers: [
+          "Most work visas require a US company to sponsor you",
+          "The H-1B work visa relies on a yearly lottery",
+          "Long wait times and legal costs are common",
+        ],
+        documents: [
+          "Signed US job offer from the sponsoring employer",
+          "Degree certificate and transcripts in a matching field",
+          "Updated resume / CV showing your specialized work",
+          "Valid passport",
+        ],
+        official: {
+          title: "H-1B Specialty Occupations — USCIS (uscis.gov)",
+          url: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations",
+        },
+      },
+    ],
+    lowersScore: [
+      "No US employer willing to sponsor you yet",
+      "No Bachelor's degree in a matching field",
+      "Job that does not clearly need a degree in a specific field",
+      "Low savings for moving and legal costs",
+    ],
+    improve: [
+      "Get a job offer from a US company willing to sponsor H-1B",
+      "Complete a Bachelor's degree in a matching field, if you do not have one",
+      "Document your specialized skills and work impact clearly",
+      "Also compare Canada, UK, and Germany — they may not need a lottery",
+    ],
+    faqs: [
+      {
+        q: "Can I check my USA work visa chances for free?",
+        a: "Yes. The Borderless AI check is free, takes about 2 minutes, and needs no account or card. You get a strength score out of 100, what holds you back, and your best next step.",
+      },
+      {
+        q: "Do I need a job offer for the H-1B visa?",
+        a: "Yes, in our checker data you need a job offer from a US employer willing to sponsor your visa, plus at least a Bachelor's degree in a matching field. Check the official USCIS page for current rules.",
+      },
+      {
+        q: "What does the USA strength score mean?",
+        a: "It is profile strength, not your approval chance and not your lottery chance. A strict score shows weak spots early, before you spend money on fees.",
+      },
+      {
+        q: "What documents should I prepare first?",
+        a: "Start with a signed US job offer from the sponsoring employer, your degree certificate and transcripts, an updated resume, and a valid passport.",
+      },
+      {
+        q: "Where do these USA rules come from?",
+        a: "From the official USCIS page linked on this page. Rules change, so always check the linked government page before you apply or pay any fees.",
+      },
+    ],
+  },
+  {
+    slug: "australia-visa-eligibility-checker",
+    country: "Australia",
+    flag: "🇦🇺",
+    regionParam: "australia-new-zealand",
+    h1: "Australia Visa Eligibility Checker for Skilled Workers",
+    title: "Australia Visa Eligibility Checker — Free Skilled Check",
+    description:
+      "Free Australia visa eligibility checker for skilled workers. See if you fit the Skilled Independent (Subclass 189) route, what holds you back, documents to prepare, and official Home Affairs links. No account needed.",
+    intro:
+      "Australia has points-based visas focused on jobs that are in high demand. This free check scores your profile in about 2 minutes — no account, no card. In our checker this region is labelled Australia / New Zealand, and the route scored below is the Australia route.",
+    whoFor:
+      "Best for degree holders working in shortage jobs with strong English test scores. This page covers the Australia route in our checker — it does not promise a separate New Zealand score.",
+    routes: [
+      {
+        name: "Skilled Independent Visa (Subclass 189)",
+        whoFits:
+          "Points-based permanent visa for invited workers whose skills Australia needs.",
+        requirements: [
+          "Strong English score (IELTS 6.0+ or TOEFL 72+ in our checker data)",
+          "Age under 45 years helps your points in our checker data",
+          "A job and skills Australia needs — many jobs require an official skills check before you can apply",
+        ],
+        blockers: [
+          "Many jobs require an official skills check before you can apply",
+          "Wait times can be long and minimum scores change often",
+          "Moving and visa costs are high",
+        ],
+        documents: [
+          "English test result sheet (IELTS or TOEFL)",
+          "Official skills assessment for your job, if your job requires one",
+          "Degree certificate and transcripts",
+          "Valid passport",
+        ],
+        official: {
+          title: "Skilled Independent Visa (Subclass 189) — Home Affairs (homeaffairs.gov.au)",
+          url: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-independent-189",
+        },
+      },
+    ],
+    lowersScore: [
+      "No English test yet, or a low English score",
+      "Age 45 or over — fewer points in our checker data",
+      "Job not on Australia's in-demand skills lists",
+      "No official skills check yet, if your job requires one",
+    ],
+    improve: [
+      "Pass IELTS with 6.0+ (or TOEFL 72+) — higher scores help more",
+      "Check if your job is in demand and get the official skills check done early",
+      "Document your degree and skilled work experience clearly",
+      "Save towards moving and visa costs before you apply",
+    ],
+    faqs: [
+      {
+        q: "Can I check my Australia visa chances for free?",
+        a: "Yes. The Borderless AI check is free, takes about 2 minutes, and needs no account or card. You get a strength score out of 100, what holds you back, and your best next step.",
+      },
+      {
+        q: "Does this page also score New Zealand?",
+        a: "Our checker region is labelled Australia / New Zealand, but the route scored on this page is Australia's Skilled Independent Visa (Subclass 189). We do not promise a separate New Zealand score here.",
+      },
+      {
+        q: "What does the Australia strength score mean?",
+        a: "It is profile strength, not your approval chance. A strict score shows weak spots early, before you spend money on government fees.",
+      },
+      {
+        q: "What documents should I prepare first?",
+        a: "Start with your English test result, an official skills assessment if your job requires one, your degree certificate and transcripts, and a valid passport.",
+      },
+      {
+        q: "Where do these Australia rules come from?",
+        a: "From the official Australian Home Affairs page linked on this page. Rules and minimum scores change, so always check the linked government page before you apply or pay any fees.",
+      },
+    ],
+  },
 ];
 
 export function getCountryPage(slug: string): CountryPageData {

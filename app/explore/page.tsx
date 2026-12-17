@@ -265,6 +265,16 @@ export default function ExplorePage() {
                     Germany guide →
                   </Link>
                 )}
+                {region.id === "usa" && (
+                  <Link href="/usa-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    USA guide →
+                  </Link>
+                )}
+                {region.id === "anz" && (
+                  <Link href="/australia-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    Australia guide →
+                  </Link>
+                )}
                 </>
               ) : (
                 <span
