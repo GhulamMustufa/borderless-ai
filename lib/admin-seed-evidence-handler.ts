@@ -9,7 +9,7 @@ import { seedEvidenceCountry } from "./evidence-seed";
 /**
  * Shared owner-only evidence seeding handler.
  *
- * Runs server-side where DATABASE_URL and OPENAI_API_KEY already exist, so
+ * Runs server-side where DATABASE_URL and the AI key already exist, so
  * the owner never handles production keys. Signed out -> 401, signed in as
  * anyone else -> 403, unknown country -> 400 (checked only after the owner
  * gate, so signed-out callers cannot probe the registry). POST only; there

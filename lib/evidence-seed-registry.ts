@@ -2,6 +2,14 @@ import {
   NETHERLANDS_EVIDENCE,
   NETHERLANDS_EVIDENCE_REVIEWED_BY,
 } from "./netherlands-evidence-data";
+import {
+  AUSTRALIA_EVIDENCE,
+  CANADA_EVIDENCE,
+  GERMANY_EVIDENCE,
+  LIVE_COUNTRIES_EVIDENCE_REVIEWED_BY,
+  UK_EVIDENCE,
+  USA_EVIDENCE,
+} from "./live-countries-evidence-data";
 
 /**
  * Registry of countries whose official evidence rows can be seeded from the
@@ -51,7 +59,55 @@ export type EvidenceSeedCountry = {
   evidence: EvidenceSeedRow[];
 };
 
+const RESEED_NOTE =
+  "Official government summary row. After switching AI provider, click once to re-seed so search matches the new AI. Safe to click again.";
+
 export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
+  {
+    id: "canada",
+    name: "Canada",
+    note: RESEED_NOTE,
+    checkHref: "/form?region=canada",
+    checkLabel: "Check Canada chances",
+    reviewedBy: LIVE_COUNTRIES_EVIDENCE_REVIEWED_BY,
+    evidence: CANADA_EVIDENCE,
+  },
+  {
+    id: "uk",
+    name: "UK",
+    note: RESEED_NOTE,
+    checkHref: "/form?region=uk",
+    checkLabel: "Check UK chances",
+    reviewedBy: LIVE_COUNTRIES_EVIDENCE_REVIEWED_BY,
+    evidence: UK_EVIDENCE,
+  },
+  {
+    id: "germany",
+    name: "Germany",
+    note: RESEED_NOTE,
+    checkHref: "/form?region=germany-nordics",
+    checkLabel: "Check Germany chances",
+    reviewedBy: LIVE_COUNTRIES_EVIDENCE_REVIEWED_BY,
+    evidence: GERMANY_EVIDENCE,
+  },
+  {
+    id: "usa",
+    name: "USA",
+    note: RESEED_NOTE,
+    checkHref: "/form?region=usa",
+    checkLabel: "Check USA chances",
+    reviewedBy: LIVE_COUNTRIES_EVIDENCE_REVIEWED_BY,
+    evidence: USA_EVIDENCE,
+  },
+  {
+    id: "australia",
+    name: "Australia",
+    note: RESEED_NOTE,
+    checkHref: "/form?region=australia-new-zealand",
+    checkLabel: "Check Australia chances",
+    reviewedBy: LIVE_COUNTRIES_EVIDENCE_REVIEWED_BY,
+    evidence: AUSTRALIA_EVIDENCE,
+  },
   {
     id: "netherlands",
     name: "Netherlands",

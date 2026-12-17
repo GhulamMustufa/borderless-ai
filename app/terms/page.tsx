@@ -37,7 +37,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Your data",
     body: [
-      "What we store is explained on the Privacy page. By using the checker or chat, you agree to that storage and to your answers and messages being sent to OpenAI to produce results and replies.",
+      "What we store is explained on the Privacy page. By using the checker or chat, you agree to that storage and to your answers and messages being sent to Google Gemini (our AI provider) to produce results and replies.",
     ],
   },
   {

@@ -10,6 +10,7 @@ import { TraceContext } from "./trace";
 import { log } from "./logger";
 import { withRetry, RetryableError } from "./retry";
 import { openAiCircuitBreaker } from "./circuit-breaker";
+import { generateAiText, aiModelName, hasAiProvider, AI_UNAVAILABLE_MESSAGE } from "./ai-provider";
 import { evaluatePathwayForProfile, findMatchingDomainPathway, sanitizeCitationsForPathway } from "./evaluator";
 
 const eligibilityStatuses = [
@@ -52,10 +53,11 @@ function normalizePathwayName(name: string): string {
 
 export async function runVisaAssessment(profile: VisaProfile, requestId: string): Promise<{ response: ScoreResponse, trace: TraceContext, evidenceList: Evidence[] }> {
   const trace = new TraceContext(requestId);
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error("Missing OPENAI_API_KEY");
+  if (!hasAiProvider()) {
+    throw new EvidenceUnavailableError(AI_UNAVAILABLE_MESSAGE, "MISSING_API_KEY");
+  }
 
-  const modelUsed = "gpt-4o-mini";
+  const modelUsed = aiModelName();
   
   try {
     const normalizedProfile = normalizeProfile(profile);
@@ -103,15 +105,13 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 25_000);
           try {
-            const openaiRes = await fetch("https://api.openai.com/v1/chat/completions", {
+            const result = await generateAiText({
+              prompt: currentPrompt,
+              temperature: 0.2,
+              maxOutputTokens: 2400,
               signal: controller.signal,
-              method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-              body: JSON.stringify({
-                model: modelUsed,
-                temperature: 0.2,
-                max_tokens: 2400,
-                response_format: { type: "json_schema", json_schema: { name: "visa_analysis", strict: true, schema: {
+              jsonSchemaName: "visa_analysis",
+              jsonSchema: {
                   type: "object", additionalProperties: false, required: ["summary", "pathways"],
                   properties: {
                     summary: { type: "string" },
@@ -120,28 +120,16 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
                         type: "object", additionalProperties: false, required: [
                           "name", "country", "baseScore", "reason", "weaknesses", "documents", "next_steps", "citations", "estimated_timeline", "top_improvement", "eligibilityStatus", "source_freshness"
                         ], properties: {
-                          name: { type: "string" }, country: { type: "string" }, baseScore: { type: "number" }, reason: { type: "string" }, weaknesses: { type: "array", items: { type: "string" } }, documents: { type: "array", items: { type: "string" } }, next_steps: { type: "array", items: { type: "string" } }, citations: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" } } } }, estimated_timeline: { type: "string" }, top_improvement: { type: "string" }, eligibilityStatus: { type: "string", enum: eligibilityStatuses }, source_freshness: { type: "string", enum: freshnessStatuses }
+                          name: { type: "string" }, country: { type: "string" }, baseScore: { type: "number" }, reason: { type: "string" }, weaknesses: { type: "array", items: { type: "string" } }, documents: { type: "array", items: { type: "string" } }, next_steps: { type: "array", items: { type: "string" } }, citations: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" } } } }, estimated_timeline: { type: "string" }, top_improvement: { type: "string" }, eligibilityStatus: { type: "string", enum: [...eligibilityStatuses] }, source_freshness: { type: "string", enum: [...freshnessStatuses] }
                         }
                       }
                     }
                   }
-                }}},
-                messages: [{ role: "user", content: currentPrompt }],
-              }),
+                },
             });
-            
-            if (!openaiRes.ok) {
-              if (openaiRes.status === 429) {
-                const retryAfter = openaiRes.headers.get("Retry-After");
-                const ms = retryAfter ? parseInt(retryAfter) * 1000 : 2000;
-                throw new RetryableError("Rate limited by OpenAI", ms);
-              }
-              throw new Error(await openaiRes.text());
-            }
-            const resJson = await openaiRes.json();
-            trace.recordModelInfo(modelUsed, resJson.usage?.prompt_tokens || 0, resJson.usage?.completion_tokens || 0);
+            trace.recordModelInfo(result.model, result.promptTokens, result.completionTokens);
             await openAiCircuitBreaker.recordSuccess();
-            return resJson.choices?.[0]?.message?.content?.trim() ?? "";
+            return result.text;
           } catch (err: any) {
             if (err.name !== "RetryableError" && err.name !== "AbortError") {
               await openAiCircuitBreaker.recordFailure();

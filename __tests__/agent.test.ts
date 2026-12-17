@@ -41,19 +41,24 @@ describe("AI Critic Agent", () => {
   });
 
   it("returns critic rejection when mocked LLM output violates rules", async () => {
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY = "test-gemini";
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
         new Response(
           JSON.stringify({
-            choices: [
+            candidates: [
               {
-                message: {
-                  content: JSON.stringify({
-                    approved: false,
-                    feedback: ["Hallucinated URL https://fake.ca and contradicts BLOCKED status"],
-                    hallucinated_claims: ["https://fake.ca", "85% chance of approval"],
-                  }),
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        approved: false,
+                        feedback: ["Hallucinated URL https://fake.ca and contradicts BLOCKED status"],
+                        hallucinated_claims: ["https://fake.ca", "85% chance of approval"],
+                      }),
+                    },
+                  ],
                 },
               },
             ],

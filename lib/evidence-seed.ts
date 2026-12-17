@@ -15,7 +15,7 @@ export async function seedEvidenceCountry(
   const sourceIds: string[] = [];
   for (const item of country.evidence) {
     const contentHash = crypto.createHash("sha256").update(item.content).digest("hex");
-    const embedding = await getEmbedding(item.content);
+    const embedding = await getEmbedding(item.content, "RETRIEVAL_DOCUMENT");
     await db.query(
       `INSERT INTO immigration_evidence
         (source_id, authority_tier, country, jurisdiction, pathway, claim_type,
