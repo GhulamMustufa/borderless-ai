@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { vi } from "vitest";
 import {
+  getSeedableCountry,
   isOwnerEmail,
-  NETHERLANDS_EVIDENCE,
   OWNER_EMAIL,
-} from "@/lib/netherlands-evidence-data";
+  SEEDABLE_COUNTRIES,
+} from "@/lib/evidence-seed-registry";
+import { NETHERLANDS_EVIDENCE } from "@/lib/netherlands-evidence-data";
 
-describe("owner gate for Netherlands evidence seeding", () => {
+describe("owner gate for country evidence seeding", () => {
   it("allows only the owner email", () => {
     expect(isOwnerEmail(OWNER_EMAIL)).toBe(true);
     expect(isOwnerEmail("  GhulamMustafa.MF@gmail.com ")).toBe(true);
@@ -49,5 +52,52 @@ describe("Netherlands evidence rows", () => {
     expect(salary?.content).toContain("5,942");
     expect(salary?.content).toContain("4,357");
     expect(salary?.content).toContain("3,122");
+  });
+});
+
+describe("evidence seed registry", () => {
+  it("lists Netherlands with its 5 IND rows", () => {
+    const netherlands = getSeedableCountry("netherlands");
+    expect(netherlands?.name).toBe("Netherlands");
+    expect(netherlands?.evidence).toHaveLength(5);
+    expect(netherlands?.evidence).toBe(NETHERLANDS_EVIDENCE);
+    expect(netherlands?.reviewedBy).toBe("Ghulam Mustafa");
+    expect(SEEDABLE_COUNTRIES.map((c) => c.id)).toContain("netherlands");
+  });
+
+  it("rejects unknown or missing countries", () => {
+    expect(getSeedableCountry("atlantis")).toBeUndefined();
+    expect(getSeedableCountry("")).toBeUndefined();
+    expect(getSeedableCountry(undefined)).toBeUndefined();
+    expect(getSeedableCountry(null)).toBeUndefined();
+    expect(getSeedableCountry(42)).toBeUndefined();
+    expect(getSeedableCountry({ country: "netherlands" })).toBeUndefined();
+  });
+
+  it("every registered country has unique ids and source ids", () => {
+    const countryIds = SEEDABLE_COUNTRIES.map((c) => c.id);
+    expect(new Set(countryIds).size).toBe(countryIds.length);
+    for (const country of SEEDABLE_COUNTRIES) {
+      expect(country.evidence.length).toBeGreaterThan(0);
+      const sourceIds = country.evidence.map((r) => r.source_id);
+      expect(new Set(sourceIds).size).toBe(sourceIds.length);
+      for (const row of country.evidence) {
+        expect(row.source_url.startsWith("https://")).toBe(true);
+      }
+    }
+  });
+});
+
+describe("old Netherlands admin link", () => {
+  it("redirects to the all-countries seed page", async () => {
+    vi.resetModules();
+    vi.doMock("next/navigation", () => ({
+      redirect: (url: string) => {
+        throw new Error(`REDIRECT:${url}`);
+      },
+    }));
+    const page = await import("@/app/admin/seed-netherlands/page");
+    expect(() => page.default()).toThrow("REDIRECT:/admin/seed-evidence");
+    vi.doUnmock("next/navigation");
   });
 });

@@ -1,32 +1,15 @@
+import type { EvidenceSeedRow } from "./evidence-seed-registry";
+
 /**
- * Netherlands evidence rows (official IND sources), pure data (no server imports) shared by the
- * owner-only admin seed endpoint, the admin page, and
- * scripts/seed-netherlands-evidence.ts so they can never drift apart.
+ * Netherlands evidence rows (official IND sources), pure data (no server
+ * imports). Registered in lib/evidence-seed-registry.ts, which the
+ * owner-only admin page (/admin/seed-evidence), API route, CLI script and
+ * tests all read, so they can never drift apart.
  *
  * Amounts are the 2026 IND amounts; re-seed after 1 January 2027.
  */
 
-export const OWNER_EMAIL = "ghulammustafa.mf@gmail.com";
 export const NETHERLANDS_EVIDENCE_REVIEWED_BY = "Ghulam Mustafa";
-
-/** Pure owner check so the auth gate is unit-testable without Clerk. */
-export function isOwnerEmail(email: string | null | undefined): boolean {
-  return typeof email === "string" && email.trim().toLowerCase() === OWNER_EMAIL;
-}
-
-export type EvidenceSeedRow = {
-  source_id: string;
-  authority_tier: number;
-  country: string;
-  jurisdiction: string;
-  pathway: string;
-  claim_type: string;
-  effective_from: string | null;
-  effective_until: string | null;
-  source_url: string;
-  source_title: string;
-  content: string;
-};
 
 export const NETHERLANDS_EVIDENCE: EvidenceSeedRow[] = [
   {

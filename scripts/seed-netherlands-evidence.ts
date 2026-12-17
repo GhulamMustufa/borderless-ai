@@ -2,7 +2,7 @@
  * Seed reviewed Netherlands evidence rows (official IND sources) from the CLI.
  *
  * Preferred path: sign in on the site as the owner and use
- * /admin/seed-netherlands — no production keys needed on your computer.
+ * /admin/seed-evidence — no production keys needed on your computer.
  * This script remains as a fallback and uses the exact same shared rows
  * and upsert (lib/netherlands-evidence.ts), so the two cannot drift.
  *
