@@ -92,8 +92,13 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
               <span>{pathway.estimated_timeline || "Timeline unknown"}</span>
             </p>
           </div>
-          <div className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold tracking-wide uppercase ${statusStyle}`}>
-            {statusLabel}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200">
+              Strength: {Math.round(safeScore)} / 100
+            </span>
+            <div className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold tracking-wide uppercase ${statusStyle}`}>
+              {statusLabel}
+            </div>
           </div>
         </div>
       </div>
@@ -177,7 +182,8 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
           
           {/* Score Breakdown */}
           <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">Score Breakdown</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Score Breakdown</h3>
+            <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Each part is scored out of 100. This is profile strength, not your approval chance.</p>
             <div className="space-y-3">
               {[
                 { label: "Meets Basic Rules", value: breakdown.eligibilityFit, color: "bg-blue-500" },
@@ -190,7 +196,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
                   <div key={metric.label}>
                     <div className="flex justify-between text-xs mb-1.5 font-medium text-slate-700 dark:text-slate-300">
                       <span>{metric.label}</span>
-                      <span>{displayPct}%</span>
+                      <span>{displayPct} / 100</span>
                     </div>
                     <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                       <div className={`h-full ${metric.color} transition-all duration-500`} style={{ width: `${displayPct}%` }} />

@@ -57,10 +57,11 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 dark:border-slate-800 bg-card/85 backdrop-blur-md print:hidden">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2.5 group"
+          aria-label="Borderless AI home"
+          className="flex shrink-0 items-center gap-2.5 group"
         >
           {/* V2 Gradient Portal Icon */}
           <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -74,12 +75,12 @@ export function Header() {
             <circle cx="19" cy="16" r="9" stroke="url(#headerGrad)" strokeWidth="3" fill="none"/>
             <path d="M14.5 12.5 L18.5 16 L14.5 19.5" stroke="url(#headerGrad)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-          <span className="text-sm font-bold tracking-tight text-foreground group-hover:opacity-80 transition-opacity">
+          <span className="hidden text-sm font-bold tracking-tight text-foreground group-hover:opacity-80 transition-opacity min-[400px]:inline">
             Borderless AI
           </span>
         </Link>
 
-        <nav className="flex items-center gap-5 text-sm">
+        <nav className="flex items-center gap-2.5 text-[13px] sm:gap-5 sm:text-sm">
           <Link 
             href="/form" 
             className={`transition-colors ${
@@ -108,7 +109,7 @@ export function Header() {
                 : "text-muted hover:text-foreground"
             }`}
           >
-            AI Chat
+            AI Chat<span className="hidden sm:inline"> (free account)</span>
           </Link>
 
           {!isLoaded ? (

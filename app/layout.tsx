@@ -47,21 +47,14 @@ export const metadata: Metadata = {
     description:
       "Check your visa chances in minutes using real government rules, clear checklists, and our AI Visa Assistant.",
     url: BASE_URL,
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Borderless AI — Simple Visa Eligibility & Planning",
-      },
-    ],
+    // og:image comes from app/opengraph-image.tsx (code-generated).
   },
   twitter: {
     card: "summary_large_image",
     title: "Borderless AI — Free Visa Eligibility Checker",
     description:
       "Check your visa chances in minutes using real government rules, clear checklists, and our AI Visa Assistant.",
-    images: ["/og-image.png"],
+    // twitter:image comes from app/twitter-image.tsx (code-generated).
   },
   alternates: {
     canonical: BASE_URL,

@@ -54,10 +54,10 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(page).toHaveURL(/\/form\?region=anz$/, { timeout: 25_000 });
     await expect(page.getByText('Selected region: Australia/New Zealand')).toBeVisible();
     await expect(page.locator('#targetRegion')).toHaveValue('australia-new-zealand');
-    await expect(page.getByTestId('uncertified-region-notice')).toHaveCount(0);
+    await expect(page.getByTestId('coming-soon-region-notice')).toHaveCount(0);
   });
 
-  test('/form validates inputs, shows uncertified preview notice, submits hasJobOffer, and renders /results', async ({ page }) => {
+  test('/form starts empty, disables coming-soon regions, validates, submits hasJobOffer, and renders /results', async ({ page }) => {
     const captured = { payload: null as Record<string, unknown> | null };
 
     await page.route('**/api/score', async (route) => {
@@ -124,13 +124,15 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
 
     await page.goto('/form');
 
-    // Selecting an uncertified region surfaces an explicit preview notice
-    await page.locator('#targetRegion').selectOption('southern-europe');
-    await expect(page.getByTestId('uncertified-region-notice')).toBeVisible();
+    // No stranger pre-fills; coming-soon regions cannot be selected
+    await expect(page.locator('#nationality')).toHaveValue('');
+    await expect(page.locator('#targetRegion')).toHaveValue('');
+    await expect(page.locator('#age')).toHaveValue('');
+    await expect(page.locator('#targetRegion option[value="southern-europe"]')).toBeDisabled();
+    await expect(page.locator('#targetRegion option[value="southern-europe"]')).toContainText('Coming soon');
 
-    // Switching to certified UK hides the notice
+    await page.locator('#nationality').selectOption('Pakistan');
     await page.locator('#targetRegion').selectOption('uk');
-    await expect(page.getByTestId('uncertified-region-notice')).toHaveCount(0);
 
     // Step 1 validation error renders in [data-testid="form-error"]
     await page.locator('#age').fill('15');
@@ -140,11 +142,22 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await page.locator('#age').fill('29');
     await page.getByRole('button', { name: 'Continue' }).click();
 
-    // Step 2 includes hasJobOffer toggle
+    // Step 2 includes hasJobOffer toggle; fields start empty
     await expect(page.locator('#education')).toBeVisible();
+    await expect(page.locator('#education')).toHaveValue('');
+    await page.locator('#education').selectOption('bachelor');
+    await page.locator('#yearsExperience').fill('4');
+    await page.locator('#fieldOfWork').selectOption('Software & IT');
     await expect(page.locator('#hasJobOffer')).toBeVisible();
     await page.locator('#hasJobOffer').check();
     await page.getByRole('button', { name: 'Continue' }).click();
+
+    // Step 3: empty savings must not silently become $0
+    await page.locator('#savingsUsd').fill('');
+    await page.getByRole('button', { name: 'Check My Chances' }).click();
+    await expect(page.getByTestId('form-error')).toContainText('Please enter your savings in USD');
+    await page.locator('#savingsUsd').fill('12000');
+    await page.locator('input[name="goal"][value="work"]').check();
 
     // Step 3 validation check for IELTS out-of-bounds score
     await page.locator('#englishTest').selectOption('ielts');
@@ -162,6 +175,9 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     expect(captured.payload?.testScore).toBe(7.5);
 
     await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible();
+    await expect(page.getByText('Strength: 76 / 100')).toBeVisible();
+    await expect(page.getByText('not your approval chance').first()).toBeVisible();
+    await expect(page.getByText('Mocked assessment grounded in verified UK and Canadian guidance.')).toBeVisible();
     await expect(page.getByText('Skilled Worker Visa')).toBeVisible();
     await expect(page.getByText('Must hold a Certificate of Sponsorship from a licensed UK employer.')).toBeVisible();
     await expect(page.getByText('No key strengths listed yet.')).toHaveCount(0);
@@ -177,8 +193,10 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(page.locator('text=3 free consultation questions')).toHaveCount(0);
 
     await page.getByRole('button', { name: /See Full Sample Report/ }).click();
-    await expect(page).toHaveURL(/\/results$/, { timeout: 25_000 });
+    await expect(page).toHaveURL(/\/results\?sample=1$/, { timeout: 25_000 });
     await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible();
+    await expect(page.getByText('SAMPLE report')).toBeVisible();
+    await expect(page.getByText('Strength: 88 / 100')).toBeVisible();
     await expect(page.getByText('What-If Simulator')).toBeVisible();
 
     const firstBreakdownValue = page.locator('section', { hasText: 'Score Breakdown' }).first();
@@ -192,7 +210,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(firstBreakdownValue).not.toHaveText(initialText || '');
   });
 
-  test('Edge Case: /form stops safely and displays friendly warning when API returns 503 for uncertified country', async ({ page }) => {
+  test('Edge Case: /form?region= coming-soon guard, and friendly warning when API returns 503', async ({ page }) => {
     await page.route('**/api/score', async (route) => {
       await route.fulfill({
         status: 503,
@@ -204,21 +222,30 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
       });
     });
 
-    await page.goto('/form');
+    // Direct link to a coming-soon region is guarded up front
+    await page.goto('/form?region=southern-europe');
+    await expect(page.getByTestId('coming-soon-region-notice')).toBeVisible();
+    await expect(page.locator('#targetRegion')).toHaveValue('');
 
-    // Fill valid Step 1 with uncertified region
-    await page.locator('#targetRegion').selectOption('southern-europe');
+    // Fill valid form with a certified region; API still fails closed with 503
+    await page.locator('#nationality').selectOption('Pakistan');
+    await page.locator('#targetRegion').selectOption('canada');
     await page.locator('#age').fill('30');
     await page.getByRole('button', { name: 'Continue' }).click();
 
     // Step 2
+    await page.locator('#education').selectOption('bachelor');
+    await page.locator('#yearsExperience').fill('4');
+    await page.locator('#fieldOfWork').selectOption('Software & IT');
     await page.getByRole('button', { name: 'Continue' }).click();
 
     // Step 3 submit
+    await page.locator('#savingsUsd').fill('12000');
+    await page.locator('input[name="goal"][value="pr"]').check();
     await page.getByRole('button', { name: 'Check My Chances' }).click();
 
     // Form stays on /form and surfaces the friendly 503 warning
-    await expect(page).toHaveURL(/\/form$/);
+    await expect(page).toHaveURL(/\/form\?region=southern-europe$/);
     const errorNotice = page.getByTestId('form-error');
     await expect(errorNotice).toBeVisible();
     await expect(errorNotice).toContainText("Live scoring isn't ready for this country yet");
@@ -239,7 +266,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
   test('Edge Case: What-If Simulator Reset button restores initial baseline values', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /See Full Sample Report/ }).click();
-    await expect(page).toHaveURL(/\/results$/, { timeout: 25_000 });
+    await expect(page).toHaveURL(/\/results\?sample=1$/, { timeout: 25_000 });
 
     const simulatorCard = page.locator('div', { has: page.locator('h2', { hasText: 'What-If Simulator' }) }).first();
     const firstBreakdownValue = page.locator('section', { hasText: 'Score Breakdown' }).first();

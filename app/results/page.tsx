@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
-import { parseStoredResult, RESULT_STORAGE_KEY } from "@/lib/storage";
+import { parseStoredResult, RESULT_STORAGE_KEY, SAMPLE_RESULT_STORAGE_KEY } from "@/lib/storage";
 import type { StoredResult } from "@/lib/storage";
 import type { VisaProfile, RankedPathway } from "@/lib/types";
 import { PathwayCard } from "@/components/PathwayCard";
@@ -146,10 +146,13 @@ function simulatePathway(
 
 export default function ResultsPage() {
   const [data, setData] = useState<StoredResult | null | undefined>(undefined);
+  const [isSample, setIsSample] = useState(false);
   const [simulatedProfile, setSimulatedProfile] = useState<VisaProfile | null>(null);
 
   useEffect(() => {
-    const raw = sessionStorage.getItem(RESULT_STORAGE_KEY);
+    const sample = new URLSearchParams(window.location.search).get("sample") === "1";
+    setIsSample(sample);
+    const raw = sessionStorage.getItem(sample ? SAMPLE_RESULT_STORAGE_KEY : RESULT_STORAGE_KEY);
     const parsed = parseStoredResult(raw);
     setData(parsed);
     if (parsed?.profileSummary) {
@@ -260,6 +263,36 @@ export default function ResultsPage() {
             </Link>
           </div>
         </div>
+
+        {isSample && (
+          <div className="mb-6 rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50 dark:bg-indigo-950/40 px-4 py-3 text-sm text-indigo-900 dark:text-indigo-200" role="status">
+            <strong>SAMPLE report</strong> — this is an example profile, not your result. Your own saved result (if any) is unchanged.
+          </div>
+        )}
+
+        <section className="mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm">
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Strength: {Math.round(data.overall_score)} / 100
+            </p>
+            <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+              Profile strength — not your approval chance
+            </span>
+          </div>
+          {data.summary ? (
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{data.summary}</p>
+          ) : null}
+          {simulatedPathways[0]?.next_steps?.length ? (
+            <div className="mt-4">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Your next steps</h2>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600 dark:text-slate-300">
+                {simulatedPathways[0].next_steps.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+        </section>
 
         <div className="grid gap-8 lg:grid-cols-12 items-start">
           

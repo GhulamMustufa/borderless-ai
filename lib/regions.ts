@@ -335,3 +335,9 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "germany-nordics",
   "australia-new-zealand",
 ]);
+
+/** True only for Explore region ids whose target region can actually be scored. */
+export function isCertifiedExploreRegion(regionId: string): boolean {
+  const mapped = EXPLORE_TO_FORM_REGION_MAP[regionId];
+  return !!mapped && CERTIFIED_TARGET_REGIONS.has(mapped.targetRegion);
+}

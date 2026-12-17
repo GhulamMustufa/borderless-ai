@@ -8,13 +8,49 @@ import {
   type RecentSubmission,
 } from "@/lib/submissions";
 import { DEMO_RESULT, DEMO_PRESETS } from "@/lib/demo";
-import { RESULT_STORAGE_KEY } from "@/lib/storage";
+import { SAMPLE_RESULT_STORAGE_KEY } from "@/lib/storage";
+import { CERTIFIED_TARGET_REGIONS } from "@/lib/regions";
+import type { TargetRegion } from "@/lib/types";
 
 function fmtTime(iso: string) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "Unknown time";
   return d.toLocaleString();
 }
+
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://borderless.ghulam-mustafa.com";
+
+const homeJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Borderless AI",
+    url: BASE_URL,
+    description:
+      "Free visa eligibility checker and AI Visa Assistant backed by official government websites. Live scoring for 5 regions, 9 more coming soon.",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Borderless AI",
+    url: BASE_URL,
+    logo: `${BASE_URL}/favicon.svg`,
+    sameAs: ["https://ghulam-mustafa.com", "https://github.com/GhulamMustufa"],
+    description:
+      "Simple visa eligibility checker and AI assistant helping people compare work, study, and long-term move options abroad.",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Borderless AI",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    description:
+      "Check your visa chances in 2 minutes using verified government rules, rejection risk alerts, and a printable checklist.",
+  },
+];
 
 const REGIONS: Record<string, string> = {
   canada: "🇨🇦 Canada",
@@ -42,12 +78,19 @@ export default function Home() {
   }, []);
 
   const handleTryDemo = () => {
-    sessionStorage.setItem(RESULT_STORAGE_KEY, JSON.stringify(DEMO_RESULT));
-    router.push("/results");
+    sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(DEMO_RESULT));
+    router.push("/results?sample=1");
   };
 
   return (
     <main className="relative overflow-hidden">
+      {homeJsonLd.map((item) => (
+        <script
+          key={item["@type"]}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(item) }}
+        />
+      ))}
       {/* Background radial glow */}
       <div className="pointer-events-none absolute inset-x-0 -top-40 h-[650px] bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.18),transparent_70%)]" />
 
@@ -94,7 +137,7 @@ export default function Home() {
                 <svg className="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                 </svg>
-                <span>Ask AI Assistant</span>
+                <span>Ask AI Assistant (free account)</span>
               </Link>
 
               <Link
@@ -118,8 +161,8 @@ export default function Home() {
                   <button
                     key={preset.id}
                     onClick={() => {
-                      sessionStorage.setItem(RESULT_STORAGE_KEY, JSON.stringify(preset.result));
-                      router.push("/results");
+                      sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(preset.result));
+                      router.push("/results?sample=1");
                     }}
                     className="flex flex-col items-start rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 text-left transition hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 group"
                   >
@@ -151,8 +194,9 @@ export default function Home() {
               ))}
             </div>
 
-            <p className="mt-4 text-xs text-slate-400">
-              🔒 Private &amp; free. No card or account needed for your first visa check.
+            <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              🔒 Pricing in plain words: your first visa check is free — no card, no account.
+              AI chat needs a free account. Pro is $9/mo; details are shown after sign-in.
             </p>
           </div>
 
@@ -162,21 +206,21 @@ export default function Home() {
               <div className="flex items-center gap-2">
                 <span className="text-xl">🇨🇦</span>
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Sample Result
+                  Sample Result — not a real person
                 </span>
               </div>
               <span className="rounded-full bg-amber-50 dark:bg-amber-950/50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 ring-1 ring-amber-200 dark:ring-amber-800">
-                Score: 64 / 100
+                Strength: {DEMO_RESULT.overall_score} / 100
               </span>
             </div>
 
             <p className="font-bold text-lg text-slate-900 dark:text-white">Canada Express Entry (Skilled Worker)</p>
             <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-              <div className="h-full w-[64%] rounded-full bg-amber-500 transition-all duration-1000" />
+              <div className="h-full rounded-full bg-amber-500 transition-all duration-1000" style={{ width: `${DEMO_RESULT.overall_score}%` }} />
             </div>
 
             <p className="mt-3.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              You meet the basic rules to apply, but your estimated points (~440) are below recent cut-offs (~480). A provincial job nomination or Canadian job offer would boost your score for an invitation.
+              Sample profile: age 29, Master&apos;s, 6 years in tech, IELTS 8.0. Estimated ranking points (~478) are strong for tech selection rounds. Strength is profile strength, not your approval chance.
             </p>
 
             <div className="mt-4 space-y-2.5">
@@ -185,15 +229,15 @@ export default function Home() {
                 <ul className="space-y-1.5 text-slate-600 dark:text-slate-300">
                   <li className="flex justify-between">
                     <span>Master&apos;s degree</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">+12 pts</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Helps</span>
                   </li>
                   <li className="flex justify-between">
-                    <span>High English score (IELTS 8.0+)</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">+10 pts</span>
+                    <span>High English score (IELTS 8.0)</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Helps</span>
                   </li>
                   <li className="flex justify-between">
-                    <span>No Canadian work experience</span>
-                    <span className="text-rose-500 dark:text-rose-400 font-semibold">−18 pts</span>
+                    <span>No Canadian work or study yet</span>
+                    <span className="text-rose-500 dark:text-rose-400 font-semibold">Holds back</span>
                   </li>
                 </ul>
               </div>
@@ -201,13 +245,13 @@ export default function Home() {
               <div className="rounded-xl bg-indigo-50 dark:bg-indigo-950/40 p-3.5 text-xs border border-indigo-100 dark:border-indigo-900/50">
                 <p className="font-semibold text-indigo-900 dark:text-indigo-200">Best Way to Boost Your Score</p>
                 <p className="mt-1 text-indigo-700 dark:text-indigo-300 leading-relaxed">
-                  Apply through provincial tech programs (like Ontario or BC) — adds 600 points and makes an invite far more likely.
+                  Watch for tech-focused rounds, or apply for a provincial tech nomination.
                 </p>
               </div>
 
               <div className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-slate-800/60 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">
                 <span className="flex items-center gap-1.5">
-                  <span>⏱</span> Typical Wait Time: <strong>12–18 mos</strong>
+                  <span>⏱</span> Typical Wait Time: <strong>6–9 months (after invitation)</strong>
                 </span>
                 <span className="font-semibold text-indigo-600 dark:text-indigo-400">
                   📄 Printable Plan Ready
@@ -264,7 +308,7 @@ export default function Home() {
                 <tr>
                   <td className="p-4 font-semibold text-slate-800 dark:text-slate-200">Honest Scores</td>
                   <td className="p-4 text-rose-500">Often promise easy approval to win clients</td>
-                  <td className="p-4 text-rose-500">Unrealistic 90%+ scores for anyone</td>
+                  <td className="p-4 text-rose-500">Unrealistic 90+/100 scores for anyone</td>
                   <td className="p-4 font-bold text-emerald-600 dark:text-emerald-400 bg-indigo-50/30 dark:bg-indigo-950/20">
                     Strict &amp; Honest (Spots Rejection Risks)
                   </td>
@@ -298,7 +342,7 @@ export default function Home() {
                   <td className="p-4 text-slate-500">Only 1 or 2 countries they specialize in</td>
                   <td className="p-4 text-slate-500">Few basic suggestions</td>
                   <td className="p-4 font-bold text-emerald-600 dark:text-emerald-400 bg-indigo-50/30 dark:bg-indigo-950/20">
-                    14 Global Regions &amp; Live Top-Country Rules
+                    5 live scoring regions, 9 more coming soon
                   </td>
                 </tr>
               </tbody>
@@ -375,7 +419,7 @@ export default function Home() {
             </ul>
             <div className="mt-6">
               <Link href="/chat" className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline">
-                Ask AI Assistant →
+                Ask AI Assistant (free account) →
               </Link>
             </div>
           </div>
@@ -399,7 +443,7 @@ export default function Home() {
                 <span className="text-emerald-500 font-bold">✓</span> Speed, cost, and difficulty badges at a glance
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-emerald-500 font-bold">✓</span> Jump straight into an eligibility check for any region
+                <span className="text-emerald-500 font-bold">✓</span> Jump straight into a check for live regions; others are coming soon
               </li>
             </ul>
             <div className="mt-6">
@@ -450,7 +494,7 @@ export default function Home() {
             Included in Every Visa Check
           </h3>
           <p className="mx-auto mt-2 max-w-xl text-center text-sm text-slate-500 dark:text-slate-400">
-            Not just a random percentage — a clear checklist and action plan you can follow today.
+            Not just a random number — a clear checklist and action plan you can follow today.
           </p>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -458,7 +502,7 @@ export default function Home() {
               {
                 icon: "🎯",
                 title: "Honest Visa Chances",
-                text: "Based on real visa rejection reasons. A 64% score tells you the truth and shows what could block your approval.",
+                text: "Based on real visa rejection reasons. A strength score of 64 / 100 tells you the truth and shows what could block your approval.",
               },
               {
                 icon: "📋",
@@ -505,10 +549,10 @@ export default function Home() {
               We score like a strict visa officer — not a salesperson
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Many free visa quizzes give everyone 90%+ scores just to collect emails. We do the opposite. Our checker penalizes low savings, missing English tests, and limited work history — because <strong>those are the real reasons visas get rejected</strong>.
+              Many free visa quizzes give everyone 90+/100 scores just to collect emails. We do the opposite. Our checker penalizes low savings, missing English tests, and limited work history — because <strong>those are the real reasons visas get rejected</strong>.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Seeing a 45% score today can save you <strong>thousands in non-refundable visa fees</strong> and months of wasted waiting time.
+              Seeing a strength score of 45 / 100 today can save you <strong>thousands in non-refundable visa fees</strong> and months of wasted waiting time.
             </p>
           </div>
 
@@ -542,17 +586,25 @@ export default function Home() {
             Compare Options Across 14 World Regions
           </h3>
           <p className="mx-auto mt-2 max-w-lg text-xs text-slate-500 dark:text-slate-400">
-            Live scoring covers top English &amp; European destinations, with regional guides across the globe:
+            Live scoring is ready for 5 regions. The other 9 are coming soon — guides only for now:
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            {Object.values(REGIONS).map((label) => (
-              <span
-                key={label}
-                className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs"
-              >
-                {label}
-              </span>
-            ))}
+            {Object.entries(REGIONS).map(([id, label]) => {
+              const live = CERTIFIED_TARGET_REGIONS.has(id as TargetRegion);
+              return (
+                <span
+                  key={id}
+                  className={
+                    live
+                      ? "rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs"
+                      : "rounded-full border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"
+                  }
+                >
+                  {label}
+                  {live ? "" : " · Coming soon"}
+                </span>
+              );
+            })}
           </div>
           <div className="mt-6">
             <Link
@@ -659,7 +711,7 @@ export default function Home() {
                 href="/chat"
                 className="w-full sm:w-auto inline-flex h-12 items-center justify-center rounded-xl border border-indigo-400/40 bg-indigo-950/60 px-6 text-sm font-semibold text-white hover:bg-indigo-900/60 transition active:scale-98"
               >
-                Ask AI Assistant
+                Ask AI Assistant (free account)
               </Link>
             </div>
 
