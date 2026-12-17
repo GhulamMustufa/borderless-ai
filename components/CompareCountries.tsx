@@ -42,7 +42,7 @@ function Card({
       <p className="text-xs text-slate-500 dark:text-slate-400">{card.pathwayName}</p>
 
       <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-        Basic fit: {card.basicFit} / 100
+        {card.basicFit == null ? "Basic fit: needs salary" : `Basic fit: ${card.basicFit} / 100`}
       </p>
       <p className="text-xs text-slate-500 dark:text-slate-400">
         {card.rulesMet} of {card.rulesTotal} basic rules met · not your approval chance
@@ -137,7 +137,7 @@ export function CompareCountries({
         Compare my best countries
       </h2>
       <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-        Same answers, checked against the basic fixed rules for all 5 live countries.
+        Same answers, checked against the basic fixed rules for all 6 live countries.
         {isSample ? " This uses the sample profile." : ""} Basic fit is a quick guide only —
         it can differ from your full Strength score above, and it is not your approval chance.
         A job offer only counts for the country you checked.
@@ -169,7 +169,7 @@ export function CompareCountries({
               />
             ))}
           </div>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
             {cards.slice(3).map((card) => (
               <Card
                 key={card.region}

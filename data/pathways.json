@@ -234,6 +234,78 @@
     ]
   },
   {
+    "id": "nl-highly-skilled-migrant",
+    "region": "netherlands",
+    "country": "Netherlands",
+    "name": "Highly Skilled Migrant",
+    "shortDescription": "Dutch work residence permit: a recognised-sponsor employer hires you at or above the 2026 IND salary minimum. No degree or language test for this route.",
+    "requirements": [
+      {
+        "id": "req-nl-job",
+        "type": "hard",
+        "description": "A Dutch job offer — this route needs an employer in the Netherlands.",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Get a job offer in the Netherlands",
+        "actionMetrics": { "cost": 1, "time": 5, "difficulty": 4, "certainty": 2 },
+        "condition": { "operator": "===", "field": "hasJobOffer", "value": true }
+      },
+      {
+        "id": "req-nl-sponsor",
+        "type": "hard",
+        "description": "Employer (or payroll company) is an IND recognised sponsor.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Apply to IND recognised sponsors",
+        "actionMetrics": { "cost": 1, "time": 4, "difficulty": 3, "certainty": 3 },
+        "condition": { "operator": "===", "field": "nlSponsorOk", "value": true }
+      },
+      {
+        "id": "req-nl-salary",
+        "type": "hard",
+        "description": "Offered salary meets the 2026 IND minimum for your age (\u20ac5,942/month age 30+, \u20ac4,357 under 30, \u20ac3,122 reduced — gross, without holiday allowance).",
+        "pointsAwarded": 40,
+        "resolutionActionName": "Check the offered salary against the 2026 IND minimum, without holiday allowance",
+        "actionMetrics": { "cost": 1, "time": 2, "difficulty": 3, "certainty": 4 },
+        "condition": { "operator": "===", "field": "nlSalaryMeetsThreshold", "value": true }
+      }
+    ]
+  },
+  {
+    "id": "nl-orientation-year",
+    "region": "netherlands",
+    "country": "Netherlands",
+    "name": "Orientation Year for Graduates",
+    "shortDescription": "One year to live and work freely in the Netherlands after a qualifying Dutch, Erasmus Mundus, or foreign top-200 master's/PhD.",
+    "requirements": [
+      {
+        "id": "req-nl-orient-degree",
+        "type": "hard",
+        "description": "Qualifying degree: Dutch bachelor's/master's/PhD, Erasmus Mundus, or foreign top-200 master's/PhD.",
+        "pointsAwarded": 50,
+        "resolutionActionName": "Check if your university is top 200 and your degree qualifies",
+        "actionMetrics": { "cost": 1, "time": 2, "difficulty": 3, "certainty": 4 },
+        "condition": { "operator": "===", "field": "nlOrientationDegreeOk", "value": true }
+      },
+      {
+        "id": "req-nl-orient-window",
+        "type": "hard",
+        "description": "Degree finished within the last 3 years — apply before the window closes.",
+        "pointsAwarded": 30,
+        "resolutionActionName": "Apply within 3 years of graduating",
+        "actionMetrics": { "cost": 1, "time": 1, "difficulty": 2, "certainty": 5 },
+        "condition": { "operator": "===", "field": "nlOrientationWithin3Years", "value": true }
+      },
+      {
+        "id": "req-nl-orient-english",
+        "type": "hard",
+        "description": "English proof for foreign degrees: IELTS 6.0+ or degree taught in English/Dutch.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Pass IELTS 6.0 or get proof your degree was taught in English",
+        "actionMetrics": { "cost": 2, "time": 3, "difficulty": 3, "certainty": 4 },
+        "condition": { "operator": "===", "field": "nlOrientationEnglishOk", "value": true }
+      }
+    ]
+  },
+  {
     "id": "es-digital-nomad",
     "region": "southern-europe",
     "country": "Spain",

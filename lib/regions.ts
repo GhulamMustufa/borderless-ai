@@ -80,7 +80,7 @@ export const REGIONS: RegionMeta[] = [
   {
     id: "germany-nordics",
     name: "Germany / Northern Europe",
-    countries: ["Germany", "Netherlands", "Sweden", "Denmark", "Norway", "Finland"],
+    countries: ["Germany", "Sweden", "Denmark", "Norway", "Finland"],
     shortDescription: "Job-offer visas and job-seeker options for skilled professionals.",
     cost: "Medium",
     difficulty: "Medium",
@@ -96,6 +96,27 @@ export const REGIONS: RegionMeta[] = [
       "Most routes still require a local job offer",
       "Not speaking the local language makes daily life and some renewals harder",
       "Checking foreign degrees or licenses can slow things down",
+    ],
+  },
+  {
+    id: "netherlands",
+    name: "Netherlands",
+    countries: ["Netherlands"],
+    shortDescription: "Salary-based work route with a recognised Dutch sponsor, plus a graduate orientation year.",
+    cost: "Medium",
+    difficulty: "Medium",
+    speed: "Fast",
+    bestFor:
+      "Skilled workers with a Dutch job offer at or above the 2026 salary minimum, and recent graduates from Dutch or top-200 universities.",
+    pros: [
+      "No degree or language test for the Highly Skilled Migrant route — salary and a recognised sponsor are the gate",
+      "Orientation Year lets qualifying recent graduates live and work freely for 1 year",
+      "Permanent residence possible after 5 years (Dutch A2 civic integration needed)",
+    ],
+    cons: [
+      "Main route needs a Dutch job offer from an IND recognised sponsor",
+      "2026 salary minimum is high: \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance",
+      "Salary amounts change every 1 January — always check IND",
     ],
   },
   {
@@ -315,6 +336,7 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   anz: { targetRegion: "australia-new-zealand", label: "Australia/New Zealand" },
   "australia-new-zealand": { targetRegion: "australia-new-zealand", label: "Australia/New Zealand" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany/Northern Europe" },
+  netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
   "middle-east": { targetRegion: "middle-east", label: "Middle East" },
   usa: { targetRegion: "usa", label: "USA" },
@@ -334,6 +356,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "usa",
   "germany-nordics",
   "australia-new-zealand",
+  "netherlands",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */

@@ -15,6 +15,7 @@ const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "uk", value: "uk", label: "UK" },
   { id: "australia-new-zealand", value: "australia-new-zealand", label: "Australia/New Zealand" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany/Northern Europe" },
+  { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
   { id: "middle-east", value: "middle-east", label: "Middle East" },
   { id: "usa", value: "usa", label: "USA" },
@@ -103,7 +104,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany/Northern Europe, or Australia/New Zealand." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany/Northern Europe, the Netherlands, or Australia/New Zealand." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -120,6 +121,20 @@ export default function FormPage() {
       return { field: "yearsExperience", message: "Please enter work experience between 0 and 60 years." };
     if (!String(fd.get("fieldOfWork") ?? "").trim())
       return { field: "fieldOfWork", message: "Please choose your kind of work." };
+    if (String(fd.get("targetRegion") ?? "") === "netherlands") {
+      const salaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
+      if (salaryRaw) {
+        const salary = Number(salaryRaw);
+        if (!Number.isFinite(salary) || salary < 0)
+          return { field: "nlSalaryEurMonthly", message: "Please enter the offered salary in euros per month, without holiday allowance (or leave it blank if you have no offer yet)." };
+      }
+      const gradRaw = String(fd.get("graduationYear") ?? "").trim();
+      if (gradRaw) {
+        const grad = Number(gradRaw);
+        if (!Number.isInteger(grad) || grad < 1950 || grad > new Date().getFullYear())
+          return { field: "graduationYear", message: "Please enter the year you finished your highest degree, for example 2024." };
+      }
+    }
     return null;
   }
 
@@ -237,6 +252,18 @@ export default function FormPage() {
     const savingsUsd = Number(fd.get("savingsUsd"));
     const goal = fd.get("goal") as Goal;
     const hasJobOffer = fd.get("hasJobOffer") === "on";
+    const isNetherlands = targetRegion === "netherlands";
+    const nlSalaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
+    const gradYearRaw = String(fd.get("graduationYear") ?? "").trim();
+    const netherlandsAnswers = isNetherlands
+      ? {
+          nlSalaryEurMonthly: nlSalaryRaw === "" ? null : Number(nlSalaryRaw),
+          nlRecognisedSponsor: (String(fd.get("nlRecognisedSponsor") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+          graduationYear: gradYearRaw === "" ? null : Number(gradYearRaw),
+          graduationPlace: (String(fd.get("graduationPlace") ?? "other") || "other") as "netherlands" | "foreign_top200" | "erasmus_mundus" | "other",
+          degreeEnglishTaught: fd.get("degreeEnglishTaught") === "on",
+        }
+      : {};
 
     setSubmitting(true);
     trackEvent("check_started", targetRegion);
@@ -256,6 +283,7 @@ export default function FormPage() {
           savingsUsd,
           goal,
           hasJobOffer,
+          ...netherlandsAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -287,6 +315,7 @@ export default function FormPage() {
             savingsUsd,
             goal,
             hasJobOffer,
+            ...netherlandsAnswers,
           },
         }),
       );
@@ -358,7 +387,7 @@ export default function FormPage() {
             role="status"
           >
             Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
-            Please pick Canada, the UK, the USA, Germany/Northern Europe, or Australia/New Zealand below.
+            Please pick Canada, the UK, the USA, Germany/Northern Europe, the Netherlands, or Australia/New Zealand below.
           </div>
         ) : null}
         {selectedRegionLabel ? (
@@ -452,7 +481,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany/Northern Europe, Australia/New Zealand. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany/Northern Europe, Netherlands, Australia/New Zealand. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -539,6 +568,81 @@ export default function FormPage() {
               />
               <span>I already have a job offer in that country</span>
             </label>
+            {targetRegionValue === "netherlands" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Netherlands questions
+                </p>
+                <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  The Netherlands score depends mainly on salary. 2026 IND minimum, gross per
+                  month <strong>without holiday allowance</strong>: €5,942 age 30+, €4,357 under
+                  30, €3,122 for qualifying recent graduates. Amounts change every 1 January.
+                </p>
+                <div>
+                  <label htmlFor="nlSalaryEurMonthly" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Offered salary (euros per month, without holiday allowance)
+                  </label>
+                  <input
+                    id="nlSalaryEurMonthly"
+                    name="nlSalaryEurMonthly"
+                    type="number"
+                    min={0}
+                    step={50}
+                    placeholder="Example: 6000 — leave blank if no offer yet"
+                    className={inputClass}
+                  />
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Warning: Dutch offers often include 8% holiday allowance. IND does not count
+                    it, so enter the amount without it.
+                  </p>
+                  {fieldError("nlSalaryEurMonthly")}
+                </div>
+                <div>
+                  <label htmlFor="nlRecognisedSponsor" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Is the employer an IND recognised sponsor?
+                  </label>
+                  <select id="nlRecognisedSponsor" name="nlRecognisedSponsor" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know</option>
+                    <option value="yes">Yes, recognised sponsor</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="graduationYear" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Year you finished your highest degree
+                  </label>
+                  <input
+                    id="graduationYear"
+                    name="graduationYear"
+                    type="number"
+                    min={1950}
+                    placeholder="Example: 2024"
+                    className={inputClass}
+                  />
+                  {fieldError("graduationYear")}
+                </div>
+                <div>
+                  <label htmlFor="graduationPlace" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Where did you graduate?
+                  </label>
+                  <select id="graduationPlace" name="graduationPlace" defaultValue="other" className={inputClass}>
+                    <option value="other">Other university</option>
+                    <option value="netherlands">Netherlands</option>
+                    <option value="foreign_top200">Foreign top-200 university (master&apos;s/PhD)</option>
+                    <option value="erasmus_mundus">Erasmus Mundus master</option>
+                  </select>
+                </div>
+                <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200">
+                  <input
+                    type="checkbox"
+                    id="degreeEnglishTaught"
+                    name="degreeEnglishTaught"
+                    className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-accent focus:ring-accent"
+                  />
+                  <span>My degree was taught in English or Dutch</span>
+                </label>
+              </div>
+            ) : null}
           </div>
 
           <div className={step === 3 ? "space-y-5" : "hidden"} aria-hidden={step !== 3}>

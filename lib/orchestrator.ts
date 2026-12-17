@@ -234,7 +234,10 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
           b.id === "req-uk-sponsor" ||
           b.id === "req-uk-salary" ||
           b.id === "req-us-sponsor" ||
-          b.id === "req-de-job"
+          b.id === "req-de-job" ||
+          b.id === "req-nl-job" ||
+          b.id === "req-nl-sponsor" ||
+          b.id === "req-nl-salary"
         );
         if (!onlySponsorshipBlocker || effectiveBaseScore < 50) {
           resolvedStatus = "BLOCKED";

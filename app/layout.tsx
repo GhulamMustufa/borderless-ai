@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | Borderless AI",
   },
   description:
-    "Check your chances for work, study, and long-term visas across 14 global regions. Backed by official government websites—simple language, honest scores, and clear next steps.",
+    "Check your chances for work, study, and long-term visas across 15 global regions. Backed by official government websites—simple language, honest scores, and clear next steps.",
   keywords: [
     "visa eligibility checker",
     "immigration AI",

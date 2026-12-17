@@ -8,8 +8,8 @@ import type { TargetRegion, VisaProfile } from "./types";
  * Compare-my-best-countries, honest by design.
  *
  * The full check score comes from one AI assessment per country, grounded in
- * reviewed evidence. Running that for all 5 live countries would mean 4 extra
- * paid AI calls (plus evidence lookups) for every compare tap.
+ * reviewed evidence. Running that for all 6 live countries would mean 5 extra
+ * paid AI calls (plus evidence lookups) for every compare tap (6 live countries).
  *
  * Instead this reuses the checker's own fixed-rules engine
  * (evaluateDomainRequirements over data/pathways.json) in the browser:
@@ -27,8 +27,11 @@ export type CompareCard = {
   flag: string;
   countryPageSlug: string;
   pathwayName: string;
-  /** Fixed-rules fit 0-100. Not the full-check Strength score. */
-  basicFit: number;
+  /** Fixed-rules fit 0-100, or null when a key answer is unknown (Netherlands salary).
+      Not the full-check Strength score. */
+  basicFit: number | null;
+  /** Set when we cannot judge fairly yet, e.g. Netherlands salary not given. */
+  needsInfo?: string;
   rulesMet: number;
   rulesTotal: number;
   blockerCount: number;
@@ -50,6 +53,10 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
       ...profile,
       targetRegion: region,
       hasJobOffer: region === profile.targetRegion ? profile.hasJobOffer : false,
+      // Netherlands salary/sponsor answers only exist if Netherlands was checked.
+      ...(region !== profile.targetRegion
+        ? { nlSalaryEurMonthly: null, nlRecognisedSponsor: "unknown" as const }
+        : {}),
     };
     const normalized = normalizeProfile(adjusted);
 
@@ -63,15 +70,46 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
           a.result.blockingRequirements.length - b.result.blockingRequirements.length ||
           b.result.deterministicScore - a.result.deterministicScore,
       );
-    const best = evaluated[0];
+    let best = evaluated[0];
+    // Netherlands: without a salary answer the Highly Skilled Migrant route is
+    // unknown, not failed. Unless Orientation Year fully fits, show that route
+    // as "needs salary" instead of a weaker orientation card.
+    if (
+      region === "netherlands" &&
+      (adjusted.nlSalaryEurMonthly == null ||
+        !Number.isFinite(adjusted.nlSalaryEurMonthly))
+    ) {
+      const orientation = evaluated.find(
+        (e) => e.pathway.id === "nl-orientation-year",
+      );
+      const hsm = evaluated.find(
+        (e) => e.pathway.id === "nl-highly-skilled-migrant",
+      );
+      if (hsm && orientation && orientation.result.blockingRequirements.length > 0) {
+        best = hsm;
+      }
+    }
     const { result } = best;
 
-    const blocker =
-      result.blockingRequirements[0]?.description ??
+    // Netherlands main route is salary-gated. Without a salary answer we must
+    // not fake a pass or a fail — say what is needed instead of a number.
+    const nlSalaryUnknown =
+      region === "netherlands" &&
+      best.pathway.id === "nl-highly-skilled-migrant" &&
+      (adjusted.nlSalaryEurMonthly == null ||
+        !Number.isFinite(adjusted.nlSalaryEurMonthly));
+    const needsInfo = nlSalaryUnknown
+      ? "Salary needed: the Netherlands score depends on the offered salary (2026 minimum \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance). Run the Netherlands check with a salary to judge it fairly."
+      : undefined;
+
+    const blocker = needsInfo
+      ? needsInfo
+      : result.blockingRequirements[0]?.description ??
       result.missingRequirements.find((r) => r.type === "conditional")?.description ??
       null;
-    const nextStep =
-      result.marginalImprovements[0]?.actionName ??
+    const nextStep = needsInfo
+      ? "Run the Netherlands check and enter the offered salary (without holiday allowance)."
+      : result.marginalImprovements[0]?.actionName ??
       (blocker
         ? "Run the full check for this country to see the exact next step."
         : "Run the full check for this country for your real score and plan.");
@@ -84,7 +122,8 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
         flag: page.flag,
         countryPageSlug: page.slug,
         pathwayName: best.pathway.name,
-        basicFit: result.deterministicScore,
+        basicFit: needsInfo ? null : result.deterministicScore,
+        needsInfo,
         rulesMet: result.satisfiedRequirements.length,
         rulesTotal: best.pathway.requirements.length,
         blockerCount: result.blockingRequirements.length,
@@ -100,7 +139,7 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
   cards.sort(
     (a, b) =>
       a.blockerCount - b.blockerCount ||
-      b.basicFit - a.basicFit ||
+      (b.basicFit ?? -1) - (a.basicFit ?? -1) ||
       b.rulesTotal - a.rulesTotal ||
       a.country.localeCompare(b.country),
   );

@@ -36,7 +36,18 @@ ${JSON.stringify({
   testScore: profile.original.testScore,
   languageLevelCEFR: profile.languageLevelCEFR,
   savingsUsd: profile.original.savingsUsd,
-  hasJobOffer: profile.hasJobOffer
+  hasJobOffer: profile.hasJobOffer,
+  // Netherlands-only answers, present only when Netherlands was checked.
+  ...(profile.original.targetRegion === "netherlands"
+    ? {
+        nlSalaryEurMonthlyExclHolidayAllowance: profile.original.nlSalaryEurMonthly ?? null,
+        nlRecognisedSponsor: profile.original.nlRecognisedSponsor ?? "unknown",
+        nlSalaryThreshold2026: profile.nlSalaryThreshold2026,
+        graduationYear: profile.original.graduationYear ?? null,
+        graduationPlace: profile.original.graduationPlace ?? null,
+        degreeEnglishTaught: profile.original.degreeEnglishTaught ?? null,
+      }
+    : {})
 }, null, 2)}
 
 Reference Regional Pathways (also evaluate any directly goal-relevant pathways present in <evidence>):

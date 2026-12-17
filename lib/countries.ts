@@ -17,6 +17,7 @@ export const CANONICAL_COUNTRIES = {
   DENMARK: "Denmark",
   NORWAY: "Norway",
   FINLAND: "Finland",
+  NETHERLANDS: "Netherlands",
 } as const;
 
 export type CanonicalCountry = typeof CANONICAL_COUNTRIES[keyof typeof CANONICAL_COUNTRIES];
@@ -86,6 +87,12 @@ const SINGLE_COUNTRY_MAP: Record<string, CanonicalCountry> = {
   "no": "Norway",
   "finland": "Finland",
   "fi": "Finland",
+
+  // Netherlands
+  "netherlands": "Netherlands",
+  "the netherlands": "Netherlands",
+  "holland": "Netherlands",
+  "nl": "Netherlands",
 };
 
 // Multi-country regional groupings (explicitly maps regional slugs to discrete countries)
@@ -186,6 +193,7 @@ const ALIAS_TO_COUNTRY: Array<[RegExp, CanonicalCountry]> = [
   [/\b(?:denmark|danish)\b/i, "Denmark"],
   [/\b(?:norway|norwegian)\b/i, "Norway"],
   [/\b(?:finland|finnish)\b/i, "Finland"],
+  [/\b(?:netherlands|dutch|holland)\b/i, "Netherlands"],
 ];
 
 function extractCountriesFromText(text: string): Set<CanonicalCountry> {
@@ -219,7 +227,7 @@ export function detectCountriesFromQuery(query: string): CanonicalCountry[] {
   const originCountries = new Set<CanonicalCountry>();
   const originPatterns = [
     /\b(?:from|citizen\s+of|citizenship\s+(?:in|of)|national\s+of|nationality\s+is|living\s+in|live\s+in|currently\s+in|currently\s+living\s+in|based\s+in|resident\s+of|passport\s+from)\s+([a-z\s\-]+?)(?=\s+(?:(?:and|but)\s+want|(?:and|but)\s+would|(?:and|but)\s+need|how\s+can|how\s+do|want\s+to|moving\s+to|move\s+to|relocating\s+to|immigrating\s+to|looking\s+to|to\b)|\.|\?|,|$)/gi,
-    /\b(us|american|uk|british|canadian|australian|german|swedish|danish|norwegian|finnish|pakistani|indian|nigerian|malaysian|singaporean)\s+(?:citizens?|citizenship|nationals?|nationality|residents?|residency|passports?|origin)\b/gi,
+    /\b(us|american|uk|british|canadian|australian|german|swedish|danish|norwegian|finnish|dutch|pakistani|indian|nigerian|malaysian|singaporean)\s+(?:citizens?|citizenship|nationals?|nationality|residents?|residency|passports?|origin)\b/gi,
   ];
 
   for (const pattern of originPatterns) {
@@ -255,7 +263,7 @@ export function detectCountriesFromQuery(query: string): CanonicalCountry[] {
     /\b(?:work\s+in|working\s+in|study\s+in|studying\s+in|job\s+in|jobs\s+in)\s+([a-z\s\.\-]+)/gi,
     /\b(?:visa|visas|permit|permits|pr|pathway|pathways|requirements|rules|guidance|entry|criteria)\s+(?:for|in|to)\s+([a-z\s\.\-]+)/gi,
     /\b(?:apply\s+(?:for|to)\s+(?:a\s+)?(?:visa\s+)?in)\s+([a-z\s\.\-]+)/gi,
-    /\b(united states|usa|us|united kingdom|uk|britain|canada|canadian|australia|australian|new zealand|germany|german|sweden|swedish|denmark|danish|norway|norwegian|finland|finnish)\s+(?:skilled worker|express entry|blue card|green card|work visa|visitor visa|student visa|pr|permanent residen|immigration|pathway|visa requirements|visa rules|requirements|rules)\b/gi,
+    /\b(united states|usa|us|united kingdom|uk|britain|canada|canadian|australia|australian|new zealand|germany|german|sweden|swedish|denmark|danish|norway|norwegian|finland|finnish|netherlands|dutch|holland)\s+(?:skilled worker|express entry|blue card|green card|work visa|visitor visa|student visa|pr|permanent residen|immigration|pathway|visa requirements|visa rules|requirements|rules)\b/gi,
   ];
 
   for (const pattern of destinationPatterns) {
@@ -305,7 +313,6 @@ const UNSUPPORTED_COUNTRY_ALIASES: Array<[RegExp, string]> = [
   [/\bitaly\b/i, "Italy"],
   [/\bjapan\b/i, "Japan"],
   [/\bsouth korea\b|\bkorea\b/i, "South Korea"],
-  [/\bnetherlands\b|\bholland\b/i, "Netherlands"],
   [/\bireland\b/i, "Ireland"],
   [/\bswitzerland\b/i, "Switzerland"],
   [/\baustria\b/i, "Austria"],
@@ -391,7 +398,7 @@ export function detectUnsupportedCountryFromQuery(query: string): string[] {
 export function isImmigrationQuery(text: string): boolean {
   const immigrationPatterns = [
     /\b(visa|visas|permit|permits|pr|permanent residen|citizenship|naturalization)\b/i,
-    /\b(express entry|crs|fsw|skilled worker|h-?1b|o-?1|l-?1|eb-?[1-5]|green card|blue card|chancenkarte|opportunity card|study permit)\b/i,
+    /\b(express entry|crs|fsw|skilled worker|highly skilled migrant|kennismigrant|orientation year|zoekjaar|h-?1b|o-?1|l-?1|eb-?[1-5]|green card|blue card|chancenkarte|opportunity card|study permit)\b/i,
     /\b(indefinite leave to remain|ilr|lmia|sponsorship|nomination|pnp)\b/i,
     /\b(immigration|immigrate|relocate|relocation|eligibility score|points test)\b/i,
     /\b(work in|move to|settle in|requirements to live in|study in)\b/i,

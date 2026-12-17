@@ -24,8 +24,10 @@ export type CountryPageData = {
   faqs: { q: string; a: string }[];
 };
 
-// Content is taken only from existing repo data (lib/regions.ts,
-// data/pathways.json, lib/demo.ts). No fees, cut-offs or dates are added here.
+// Content is taken from existing repo data (lib/regions.ts, data/pathways.json,
+// lib/demo.ts). Netherlands content comes from official IND pages researched
+// 17 Dec 2026; amounts are labelled with their year because IND amounts change
+// every 1 January.
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -472,6 +474,134 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       {
         q: "Where do these Australia rules come from?",
         a: "From the official Australian Home Affairs page linked on this page. Rules and minimum scores change, so always check the linked government page before you apply or pay any fees.",
+      },
+    ],
+  },
+  {
+    slug: "netherlands-work-visa-eligibility-checker",
+    country: "Netherlands",
+    flag: "🇳🇱",
+    regionParam: "netherlands",
+    h1: "Netherlands Work Visa Eligibility Checker for Skilled Workers",
+    title: "Netherlands Work Visa Eligibility Checker — Free Highly Skilled Migrant Check",
+    description:
+      "Free Netherlands work visa eligibility checker. See if you fit the Highly Skilled Migrant salary rules (2026 IND amounts) or the graduate Orientation Year, what holds you back, and official IND links. No account needed.",
+    intro:
+      "The Netherlands main work route is simple: a Dutch employer who is an IND recognised sponsor hires you and pays at least the salary minimum for your age. This free check scores your profile in about 2 minutes — no account, no card.",
+    whoFor:
+      "Best for skilled workers with a Dutch job offer at a good salary, and recent graduates from Dutch or top-200 universities. No degree or language test for the main route — salary is the gate.",
+    routes: [
+      {
+        name: "Highly Skilled Migrant",
+        whoFits:
+          "Work residence permit where a recognised-sponsor Dutch employer hires you. Only the employer applies, not you.",
+        requirements: [
+          "A Dutch job offer from an employer (or payroll company) recognised by IND as a sponsor",
+          "2026 salary minimum, gross per month without holiday allowance: €5,942 age 30+, €4,357 under 30, €3,122 reduced for qualifying recent graduates",
+          "No university degree test and no Dutch/English test for this route",
+          "Salary must also fit the normal pay for similar jobs",
+        ],
+        blockers: [
+          "No Dutch job offer yet — this route cannot start without an employer",
+          "Offered salary below the 2026 minimum for your age, or quoted including holiday allowance (holiday allowance does not count)",
+          "Employer is not an IND recognised sponsor yet",
+        ],
+        documents: [
+          "Employment contract showing your gross monthly salary",
+          "Valid passport",
+          "Sponsor declaration from your employer",
+          "Antecedents (criminal record) certificate, if IND asks",
+        ],
+        waitNote: "Official IND aim: decision within 2 weeks for recognised sponsors; legal decision period 45 days. 2026 fee €423. Amounts and fees change every 1 January — check IND.",
+        official: {
+          title: "Required amounts 2026 — IND (ind.nl)",
+          url: "https://ind.nl/en/required-amounts-income-requirements",
+        },
+      },
+      {
+        name: "Orientation Year for Graduates",
+        whoFits:
+          "One year to live and work freely in the Netherlands after a qualifying degree. No job offer needed to apply.",
+        requirements: [
+          "Dutch bachelor's/master's/PhD, Erasmus Mundus master, or foreign top-200 master's/PhD — finished within the last 3 years",
+          "Foreign degree route: IELTS 6.0+ or your programme was taught in English or Dutch",
+          "Foreign diplomas are checked by Nuffic",
+          "After it, a job at the reduced 2026 salary of €3,122/month can move you to Highly Skilled Migrant",
+        ],
+        blockers: [
+          "Degree finished more than 3 years ago — the window has closed",
+          "Foreign bachelor's only does not count for this route",
+          "University is not top 200 in the rankings IND accepts",
+        ],
+        documents: [
+          "Degree certificate and transcripts",
+          "Nuffic diploma evaluation for foreign degrees",
+          "IELTS 6.0 result, or proof your programme was taught in English/Dutch",
+          "Valid passport",
+        ],
+        waitNote: "1 year, cannot be extended. 2026 fee €254. Check the official IND page for current rules.",
+        official: {
+          title: "Orientation Year — IND (ind.nl)",
+          url: "https://ind.nl/en/residence-permits/work/residence-permit-for-orientation-year",
+        },
+      },
+      {
+        name: "EU Blue Card (Netherlands) — information only",
+        whoFits:
+          "For highly qualified jobs of at least 6 months. We explain it here but do not score it separately, because in 2026 its salary bar is not lower than Highly Skilled Migrant.",
+        requirements: [
+          "2026 salary minimum €5,942 gross/month without holiday allowance (€4,754 reduced for recent graduates)",
+          "Higher-education diploma of at least 3 years, or enough relevant work experience",
+          "Employer does not need to be a recognised sponsor for Blue Card",
+        ],
+        blockers: [
+          "Blue Card is not an easier door in the Netherlands — the salary bar is the same or higher",
+          "Diploma must be evaluated if it is foreign",
+        ],
+        documents: [
+          "Employment contract of at least 6 months",
+          "Diploma plus Nuffic evaluation for foreign diplomas",
+          "Valid passport",
+        ],
+        waitNote: "2026 fee €423. Check the official IND page for current rules.",
+        official: {
+          title: "European Blue Card — IND (ind.nl)",
+          url: "https://ind.nl/en/residence-permits/work/european-blue-card-residence-permit",
+        },
+      },
+    ],
+    lowersScore: [
+      "No Dutch job offer from a recognised sponsor yet",
+      "Offered salary below the 2026 minimum for your age",
+      "Salary quoted including holiday allowance — IND does not count it",
+      "Degree finished more than 3 years ago for the Orientation Year",
+    ],
+    improve: [
+      "Apply only to employers on the IND recognised sponsor register",
+      "Check every offer against the 2026 minimum without holiday allowance before you sign",
+      "Recent graduate? Use the Orientation Year before the 3-year window closes",
+      "Plan early for permanent residence: 5 years in the Netherlands plus Dutch A2 civic integration",
+    ],
+    faqs: [
+      {
+        q: "Can I check my Netherlands work visa chances for free?",
+        a: "Yes. The Borderless AI check is free, takes about 2 minutes, and needs no account or card. For the Netherlands we also ask the offered salary, because salary is the main rule.",
+      },
+      {
+        q: "What salary do I need in 2026?",
+        a: "Gross per month without holiday allowance: €5,942 if you are 30 or over, €4,357 if you are under 30, and €3,122 reduced for qualifying recent graduates. These are 2026 IND amounts and change every 1 January, so check IND before you apply.",
+      },
+      {
+        q: "Do I need a degree or Dutch language for Highly Skilled Migrant?",
+        a: "No degree test and no language test for this route. You need a Dutch job offer from an IND recognised sponsor at or above the salary minimum. For permanent residence after 5 years you do need Dutch A2 civic integration, so plan early.",
+      },
+      {
+        q: "What does the Netherlands strength score mean?",
+        a: "It is profile strength, not your approval chance. A strict score shows weak spots early, before you spend money on fees or sign a contract that cannot pass.",
+      },
+      {
+        q: "Where do these Netherlands rules come from?",
+        a: "From official IND pages (ind.nl), linked on this page. Salary amounts and fees change every 1 January, so always check the linked IND page before you apply or pay any fees.",
       },
     ],
   },

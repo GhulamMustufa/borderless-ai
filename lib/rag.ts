@@ -107,6 +107,17 @@ const SOURCES: RagSource[] = [
 - EU mobility: after 18 months, holder can move to another EU member state`,
   },
   {
+    id: "ind-netherlands",
+    region: "netherlands",
+    title: "IND Netherlands — Highly Skilled Migrant & Orientation Year",
+    url: "https://ind.nl/en/required-amounts-income-requirements",
+    summary: "Official IND salary amounts and work residence permits for the Netherlands.",
+    criteria: `- Highly Skilled Migrant 2026 salary: EUR 5,942/month age 30+, EUR 4,357 under 30, EUR 3,122 reduced criterion (gross, excluding holiday allowance)
+- Employer must be an IND recognised sponsor; no degree or language test for this route
+- Orientation Year: qualifying Dutch or foreign top-200 master's/PhD within 3 years; foreign route needs IELTS 6.0 or English/Dutch-taught programme
+- Amounts change every 1 January — check IND for the current year`,
+  },
+  {
     id: "euro-immigration-portal",
     region: "southern-europe",
     title: "EU Immigration Portal",

@@ -85,7 +85,7 @@ export default function ExplorePage() {
           Explore Visa Options by Region
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
-          Compare how expensive, tough, and fast each region is. Live scoring is ready for 5 regions; the other 9 are coming soon — you can still read their pros and cons.
+          Compare how expensive, tough, and fast each region is. Live scoring is ready for 6 regions; the other 9 are coming soon — you can still read their pros and cons.
         </p>
       </div>
 
@@ -152,7 +152,7 @@ export default function ExplorePage() {
         <div className="mx-auto mt-10 max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-card p-8 text-center shadow-soft">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">No regions match those filters</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Try a different goal, budget, or difficulty — or clear the filters to see all 14 regions again.
+            Try a different goal, budget, or difficulty — or clear the filters to see all 15 regions again.
           </p>
           <button
             type="button"
@@ -268,6 +268,11 @@ export default function ExplorePage() {
                 {region.id === "usa" && (
                   <Link href="/usa-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
                     USA guide →
+                  </Link>
+                )}
+                {region.id === "netherlands" && (
+                  <Link href="/netherlands-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    Netherlands guide →
                   </Link>
                 )}
                 {region.id === "anz" && (

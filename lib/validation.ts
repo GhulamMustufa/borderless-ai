@@ -6,6 +6,7 @@ const REGIONS = [
   "uk",
   "australia-new-zealand",
   "germany-nordics",
+  "netherlands",
   "southern-europe",
   "middle-east",
   "usa",
@@ -44,6 +45,13 @@ export const profileSchema = z
     savingsUsd: z.coerce.number().min(0).max(50_000_000),
     goal: z.enum(GOALS),
     hasJobOffer: z.boolean().optional(),
+    nlSalaryEurMonthly: z.coerce.number().min(0).max(1_000_000).nullable().optional(),
+    nlRecognisedSponsor: z.enum(["yes", "no", "unknown"]).optional(),
+    graduationYear: z.coerce.number().int().min(1950).max(2100).nullable().optional(),
+    graduationPlace: z
+      .enum(["netherlands", "foreign_top200", "erasmus_mundus", "other"])
+      .optional(),
+    degreeEnglishTaught: z.boolean().optional(),
   })
   .superRefine((val, ctx) => {
     if (val.testScore == null || val.englishTest === "none") return;
