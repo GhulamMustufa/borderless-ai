@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Education, EnglishTest, Goal, TargetRegion } from "@/lib/types";
-import { RESULT_STORAGE_KEY } from "@/lib/storage";
+import { RESULT_STORAGE_KEY, SAMPLE_RESULT_STORAGE_KEY } from "@/lib/storage";
 import { pushRecentSubmission } from "@/lib/submissions";
 import { DEMO_PRESETS } from "@/lib/demo";
 import { CERTIFIED_TARGET_REGIONS, EXPLORE_TO_FORM_REGION_MAP } from "@/lib/regions";
@@ -72,7 +72,9 @@ export default function FormPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedRegionLabel, setSelectedRegionLabel] = useState<string | null>(null);
-  const [targetRegionValue, setTargetRegionValue] = useState<TargetRegion>("canada");
+  const [comingSoonRegionLabel, setComingSoonRegionLabel] = useState<string | null>(null);
+  const [targetRegionValue, setTargetRegionValue] = useState<TargetRegion | "">("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const submitByButtonRef = useRef(false);
 
   const progressPct = useMemo(() => (step / STEPS.length) * 100, [step]);
@@ -82,62 +84,97 @@ export default function FormPage() {
     if (!rawRegion) return;
     const mapped = REGION_QUERY_MAP[rawRegion];
     if (!mapped) return;
+    if (!CERTIFIED_TARGET_REGIONS.has(mapped.targetRegion)) {
+      // Direct link to a region we cannot score yet: say so up front, do not prefill it.
+      setComingSoonRegionLabel(mapped.label);
+      return;
+    }
     setSelectedRegionLabel(mapped.label);
     setTargetRegionValue(mapped.targetRegion);
   }, []);
 
-  function validateStep1(form: HTMLFormElement): string | null {
+  type FieldError = { field: string; message: string };
+
+  function validateStep1(form: HTMLFormElement): FieldError | null {
     const fd = new FormData(form);
-    if (!String(fd.get("nationality") ?? "").trim()) return "Please choose your nationality.";
-    if (!fd.get("targetRegion")) return "Please pick where you want to move.";
-    const age = Number(fd.get("age"));
-    if (!Number.isFinite(age) || age < 18 || age > 80) return "Age must be between 18 and 80.";
+    if (!String(fd.get("nationality") ?? "").trim())
+      return { field: "nationality", message: "Please choose your nationality." };
+    const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
+    if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
+    if (!CERTIFIED_TARGET_REGIONS.has(target))
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany/Northern Europe, or Australia/New Zealand." };
+    const ageRaw = String(fd.get("age") ?? "").trim();
+    const age = Number(ageRaw);
+    if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
+      return { field: "age", message: "Age must be between 18 and 80." };
     return null;
   }
 
-  function validateStep2(form: HTMLFormElement): string | null {
+  function validateStep2(form: HTMLFormElement): FieldError | null {
     const fd = new FormData(form);
-    if (!fd.get("education")) return "Please choose your education level.";
-    const y = Number(fd.get("yearsExperience"));
-    if (!Number.isFinite(y) || y < 0 || y > 60) return "Please enter work experience between 0 and 60 years.";
-    if (!String(fd.get("fieldOfWork") ?? "").trim()) return "Please choose your kind of work.";
+    if (!fd.get("education")) return { field: "education", message: "Please choose your education level." };
+    const yRaw = String(fd.get("yearsExperience") ?? "").trim();
+    const y = Number(yRaw);
+    if (!yRaw || !Number.isFinite(y) || y < 0 || y > 60)
+      return { field: "yearsExperience", message: "Please enter work experience between 0 and 60 years." };
+    if (!String(fd.get("fieldOfWork") ?? "").trim())
+      return { field: "fieldOfWork", message: "Please choose your kind of work." };
     return null;
   }
 
-  function validateStep3(form: HTMLFormElement): string | null {
+  function validateStep3(form: HTMLFormElement): FieldError | null {
     const fd = new FormData(form);
-    if (!fd.get("englishTest")) return "Please pick an English test option.";
-    const s = Number(fd.get("savingsUsd"));
-    if (!Number.isFinite(s) || s < 0) return "Please enter your savings in USD (0 or more).";
-    if (!fd.get("goal")) return "Please choose your main goal.";
+    if (!fd.get("englishTest")) return { field: "englishTest", message: "Please pick an English test option." };
+    const sRaw = String(fd.get("savingsUsd") ?? "").trim();
+    const s = Number(sRaw);
+    // Empty must not silently become $0; typing 0 is fine.
+    if (!sRaw || !Number.isFinite(s) || s < 0)
+      return { field: "savingsUsd", message: "Please enter your savings in USD (0 or more)." };
+    if (!fd.get("goal")) return { field: "goal", message: "Please choose your main goal." };
     const test = String(fd.get("englishTest"));
     const scoreRaw = String(fd.get("testScore") ?? "").trim();
     if (scoreRaw && test === "ielts") {
       const sc = Number(scoreRaw);
-      if (!Number.isFinite(sc) || sc < 0 || sc > 9) return "Please enter an IELTS score between 0 and 9.";
+      if (!Number.isFinite(sc) || sc < 0 || sc > 9)
+        return { field: "testScore", message: "Please enter an IELTS score between 0 and 9." };
     }
     if (scoreRaw && test === "toefl") {
       const sc = Number(scoreRaw);
-      if (!Number.isFinite(sc) || sc < 0 || sc > 120) return "Please enter a TOEFL score between 0 and 120.";
+      if (!Number.isFinite(sc) || sc < 0 || sc > 120)
+        return { field: "testScore", message: "Please enter a TOEFL score between 0 and 120." };
     }
     return null;
+  }
+
+  function showFieldError(e: FieldError) {
+    setError(e.message);
+    setFieldErrors({ [e.field]: e.message });
+  }
+
+  function fieldError(field: string) {
+    return fieldErrors[field] ? (
+      <p className="mt-1.5 text-sm text-red-600 dark:text-red-400" role="alert">
+        {fieldErrors[field]}
+      </p>
+    ) : null;
   }
 
   function next() {
     const form = document.getElementById("visa-form") as HTMLFormElement | null;
     if (!form) return;
     setError(null);
+    setFieldErrors({});
     if (step === 1) {
       const e = validateStep1(form);
       if (e) {
-        setError(e);
+        showFieldError(e);
         return;
       }
       setStep(2);
     } else if (step === 2) {
       const e = validateStep2(form);
       if (e) {
-        setError(e);
+        showFieldError(e);
         return;
       }
       setStep(3);
@@ -165,22 +202,23 @@ export default function FormPage() {
     }
     submitByButtonRef.current = false;
     setError(null);
+    setFieldErrors({});
     const form = e.currentTarget;
     const e1 = validateStep1(form);
     if (e1) {
-      setError(e1);
+      showFieldError(e1);
       setStep(1);
       return;
     }
     const e2 = validateStep2(form);
     if (e2) {
-      setError(e2);
+      showFieldError(e2);
       setStep(2);
       return;
     }
     const e3 = validateStep3(form);
     if (e3) {
-      setError(e3);
+      showFieldError(e3);
       return;
     }
 
@@ -292,8 +330,8 @@ export default function FormPage() {
                 key={preset.id}
                 type="button"
                 onClick={() => {
-                  sessionStorage.setItem(RESULT_STORAGE_KEY, JSON.stringify(preset.result));
-                  router.push("/results");
+                  sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(preset.result));
+                  router.push("/results?sample=1");
                 }}
                 className="flex flex-col items-start rounded-lg border border-indigo-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-2.5 text-left shadow-xs transition hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-sm"
               >
@@ -309,6 +347,16 @@ export default function FormPage() {
           </div>
         </div>
 
+        {comingSoonRegionLabel ? (
+          <div
+            data-testid="coming-soon-region-notice"
+            className="mt-4 rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-sm text-amber-800 dark:text-amber-300"
+            role="status"
+          >
+            Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
+            Please pick Canada, the UK, the USA, Germany/Northern Europe, or Australia/New Zealand below.
+          </div>
+        ) : null}
         {selectedRegionLabel ? (
           <div className="mt-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-card px-3 py-2 text-sm text-slate-800 dark:text-slate-200">
             Selected region: <span className="font-semibold">{selectedRegionLabel}</span>
@@ -365,15 +413,17 @@ export default function FormPage() {
                 id="nationality"
                 name="nationality"
                 required
-                defaultValue="Pakistan"
+                defaultValue=""
                 className={inputClass}
               >
+                <option value="" disabled>Select…</option>
                 {COUNTRIES.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
                 ))}
               </select>
+              {fieldError("nationality")}
             </div>
             <div>
               <label htmlFor="targetRegion" className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -387,20 +437,20 @@ export default function FormPage() {
                 onChange={(e) => setTargetRegionValue(e.target.value as TargetRegion)}
                 className={inputClass}
               >
-                {REGIONS.map((r) => (
-                  <option key={r.id} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
+                <option value="" disabled>Select…</option>
+                {REGIONS.map((r) => {
+                  const live = CERTIFIED_TARGET_REGIONS.has(r.value);
+                  return (
+                    <option key={r.id} value={r.value} disabled={!live}>
+                      {live ? r.label : `${r.label} — Coming soon`}
+                    </option>
+                  );
+                })}
               </select>
-              {!CERTIFIED_TARGET_REGIONS.has(targetRegionValue) && (
-                <p
-                  data-testid="uncertified-region-notice"
-                  className="mt-1.5 text-xs text-amber-700 dark:text-amber-400"
-                >
-                  Live scoring is currently ready for Canada, the UK, the USA, Germany/Northern Europe, and Australia/New Zealand. Other regions are not available for live scoring yet.
-                </p>
-              )}
+              <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                Live scoring: Canada, UK, USA, Germany/Northern Europe, Australia/New Zealand. Other regions are coming soon.
+              </p>
+              {fieldError("targetRegion")}
             </div>
             <div>
               <label htmlFor="age" className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -413,9 +463,10 @@ export default function FormPage() {
                 required
                 min={18}
                 max={80}
-                defaultValue={28}
+                placeholder="Example: 29"
                 className={inputClass}
               />
+              {fieldError("age")}
             </div>
           </div>
 
@@ -428,14 +479,16 @@ export default function FormPage() {
                 id="education"
                 name="education"
                 required
-                defaultValue="bachelor"
+                defaultValue=""
                 className={inputClass}
               >
+                <option value="" disabled>Select…</option>
                 <option value="high_school">High School</option>
                 <option value="bachelor">Bachelor&apos;s Degree</option>
                 <option value="master">Master&apos;s Degree</option>
                 <option value="phd">PhD / Doctorate</option>
               </select>
+              {fieldError("education")}
             </div>
             <div>
               <label htmlFor="yearsExperience" className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -448,9 +501,10 @@ export default function FormPage() {
                 required
                 min={0}
                 max={60}
-                defaultValue={4}
+                placeholder="Example: 4"
                 className={inputClass}
               />
+              {fieldError("yearsExperience")}
             </div>
             <div>
               <label htmlFor="fieldOfWork" className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -460,15 +514,17 @@ export default function FormPage() {
                 id="fieldOfWork"
                 name="fieldOfWork"
                 required
-                defaultValue="Software & IT"
+                defaultValue=""
                 className={inputClass}
               >
+                <option value="" disabled>Select…</option>
                 {FIELD_OF_WORK_OPTIONS.map((f) => (
                   <option key={f} value={f}>
                     {f}
                   </option>
                 ))}
               </select>
+              {fieldError("fieldOfWork")}
             </div>
             <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200">
               <input
@@ -515,6 +571,7 @@ export default function FormPage() {
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Leave blank if you haven&apos;t taken a test yet. Enter your overall IELTS score (0–9) or TOEFL score (0–120).
               </p>
+              {fieldError("testScore")}
             </div>
             <div>
               <label htmlFor="savingsUsd" className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -527,9 +584,10 @@ export default function FormPage() {
                 required
                 min={0}
                 step={100}
-                defaultValue={12000}
+                placeholder="Example: 12000 (type 0 if none)"
                 className={inputClass}
               />
+              {fieldError("savingsUsd")}
             </div>
             <fieldset>
               <legend className="text-sm font-medium text-slate-800 dark:text-slate-200">What is your main goal?</legend>
@@ -549,7 +607,7 @@ export default function FormPage() {
                       type="radio"
                       name="goal"
                       value={g.value}
-                      defaultChecked={g.value === "pr"}
+                      defaultChecked={false}
                       required
                       className="h-4 w-4 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-accent focus:ring-accent"
                     />
@@ -557,6 +615,7 @@ export default function FormPage() {
                   </label>
                 ))}
               </div>
+              {fieldError("goal")}
             </fieldset>
           </div>
         </div>

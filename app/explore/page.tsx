@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { REGIONS } from "@/lib/regions";
+import { REGIONS, isCertifiedExploreRegion } from "@/lib/regions";
 import { useMemo, useState } from "react";
 
 function toneForCost(value: "Low" | "Medium" | "High") {
@@ -66,7 +66,7 @@ export default function ExplorePage() {
           Explore Visa Options by Region
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
-          Compare how expensive, tough, and fast each region is before you check your personal visa chances.
+          Compare how expensive, tough, and fast each region is. Live scoring is ready for 5 regions; the other 9 are coming soon — you can still read their pros and cons.
         </p>
       </div>
 
@@ -122,7 +122,14 @@ export default function ExplorePage() {
                 : "border-slate-200 dark:border-slate-800 opacity-45 saturate-50"
             }`}
           >
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{region.name}</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{region.name}</h2>
+              {!isCertifiedExploreRegion(region.id) && (
+                <span className="rounded-full border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                  Coming soon
+                </span>
+              )}
+            </div>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {region.countries.join(", ")}
             </p>
@@ -180,12 +187,21 @@ export default function ExplorePage() {
             </details>
 
             <div className="mt-5 pt-1">
-              <Link
-                href={`/form?region=${encodeURIComponent(region.id)}`}
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white transition hover:bg-indigo-600"
-              >
-                Check My Chances
-              </Link>
+              {isCertifiedExploreRegion(region.id) ? (
+                <Link
+                  href={`/form?region=${encodeURIComponent(region.id)}`}
+                  className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white transition hover:bg-indigo-600"
+                >
+                  Check My Chances
+                </Link>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="inline-flex h-10 cursor-not-allowed items-center justify-center rounded-lg bg-slate-200 dark:bg-slate-800 px-4 text-sm font-medium text-slate-500 dark:text-slate-400"
+                >
+                  Check coming soon
+                </span>
+              )}
             </div>
           </article>
         ))}

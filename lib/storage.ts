@@ -1,6 +1,8 @@
 import type { RankedPathway, VisaProfile } from "./types";
 
 export const RESULT_STORAGE_KEY = "borderless-ai-result";
+// Samples live under their own key so viewing one never overwrites a real result.
+export const SAMPLE_RESULT_STORAGE_KEY = "borderless-ai-sample-result";
 
 export type StoredResult = {
   overall_score: number;
