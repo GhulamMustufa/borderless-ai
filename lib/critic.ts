@@ -1,13 +1,15 @@
 import type { DeterministicEvaluation, Evidence, CriticResult, RankedPathway } from "./types";
 import { withRetry } from "./retry";
+import { generateAiText } from "./ai-provider";
 
 export async function evaluateSynthesizerOutput(
-  apiKey: string,
+  // Kept for call-site compatibility; provider key now comes from env
+  // (Gemini first) via lib/ai-provider.
+  _apiKey: string,
   synthesizerOutputText: string,
   topEvaluations: DeterministicEvaluation[],
   evidenceList: Evidence[]
 ): Promise<CriticResult> {
-  const modelUsed = "gpt-4o-mini"; // Using a fast, cheap model for the critic
 
   const prompt = `You are a strict QA Critic for an immigration AI system.
 Your job is to read the proposed output from a junior synthesizer agent and reject it if it violates our strict deterministic rules.
@@ -32,41 +34,24 @@ Evaluate the output. If it violates ANY rules, set "approved" to false and provi
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15_000);
       try {
-        const openaiRes = await fetch("https://api.openai.com/v1/chat/completions", {
+        const { text } = await generateAiText({
+          prompt,
+          temperature: 0,
+          maxOutputTokens: 500,
           signal: controller.signal,
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model: modelUsed,
-            temperature: 0,
-            max_tokens: 500,
-            response_format: {
-              type: "json_schema",
-              json_schema: {
-                name: "critic_evaluation",
-                schema: {
-                  type: "object",
-                  additionalProperties: false,
-                  required: ["approved", "feedback", "hallucinated_claims"],
-                  properties: {
-                    approved: { type: "boolean" },
-                    feedback: { type: "array", items: { type: "string" } },
-                    hallucinated_claims: { type: "array", items: { type: "string" } },
-                  },
-                },
-              },
+          jsonSchemaName: "critic_evaluation",
+          jsonSchema: {
+            type: "object",
+            additionalProperties: false,
+            required: ["approved", "feedback", "hallucinated_claims"],
+            properties: {
+              approved: { type: "boolean" },
+              feedback: { type: "array", items: { type: "string" } },
+              hallucinated_claims: { type: "array", items: { type: "string" } },
             },
-            messages: [{ role: "user", content: prompt }],
-          }),
+          },
         });
-        if (!openaiRes.ok) throw new Error(await openaiRes.text());
-        const data = await openaiRes.json();
-        const content = data.choices?.[0]?.message?.content?.trim();
-        if (!content) throw new Error("Empty critic response");
-        return JSON.parse(content) as CriticResult;
+        return JSON.parse(text) as CriticResult;
       } finally {
         clearTimeout(timer);
       }

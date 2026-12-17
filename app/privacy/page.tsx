@@ -13,14 +13,14 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
     title: "Visa check (no account needed)",
     body: [
       "When you run a visa check, we save your answers (nationality, target region, age, education, work experience, type of work, English test and score, savings, goal, job-offer answer if you give one, and — for Netherlands checks only — offered salary, recognised-sponsor answer, graduation year/place, and degree-language answer), your result, the sources used, the time, and your IP address in our database. This happens even without an account. If you are signed in, the check is also linked to your account so you can see your history.",
-      "Your answers are sent to OpenAI to help produce the result. Please do not type passport numbers, bank account numbers, or other secrets into any field — the checker does not need them.",
+      "Your answers are sent to Google Gemini (our AI provider) to help produce the result. Please do not type passport numbers, bank account numbers, or other secrets into any field — the checker does not need them.",
     ],
   },
   {
     title: "Account and AI chat",
     body: [
       "Accounts are handled by Clerk, our sign-in provider. Clerk stores your sign-in details (such as your email address) and may use cookies that are needed to keep you signed in.",
-      "AI chat needs a free account. Your chat messages and the assistant's replies are saved in our database, linked to your account, so you can reopen past chats. Your messages are sent to OpenAI to generate answers.",
+      "AI chat needs a free account. Your chat messages and the assistant's replies are saved in our database, linked to your account, so you can reopen past chats. Your messages are sent to Google Gemini (our AI provider) to generate answers.",
       "If you tap 'Ask AI about this result', a short summary of that result (target region, top pathway, strength score, biggest blocker, and suggested next step) is kept in your browser and sent with your chat messages so answers can use it. You can remove it any time with 'Clear context' in chat. It is not saved as a separate record, but anything you or the assistant write in chat is saved as described above.",
     ],
   },

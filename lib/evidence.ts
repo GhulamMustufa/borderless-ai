@@ -1,6 +1,7 @@
 import { db } from "./db";
 import type { Evidence, VisaProfile, NormalizedProfile } from "./types";
 import { resolveRegionCountries, UnsupportedCountryError, CanonicalCountry } from "./countries";
+import { generateAiText, getAiEmbedding, AiProviderError, AI_UNAVAILABLE_MESSAGE } from "./ai-provider";
 
 export class EvidenceUnavailableError extends Error {
   code: string;
@@ -127,54 +128,29 @@ export function isEvidenceEligible(
 }
 
 /**
- * Generates an embedding vector using OpenAI.
- * Fails closed if the API key is missing or the external API call fails.
+ * Generates an embedding vector with the active AI provider (Gemini first,
+ * OpenAI fallback only when no Gemini key exists). Fails closed with a
+ * plain message; raw provider errors never reach users.
  */
-export async function getEmbedding(text: string): Promise<number[]> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    throw new EvidenceUnavailableError(
-      "Missing OPENAI_API_KEY for embedding generation.",
-      "MISSING_API_KEY"
-    );
+export async function getEmbedding(
+  text: string,
+  taskType: "RETRIEVAL_QUERY" | "RETRIEVAL_DOCUMENT" = "RETRIEVAL_QUERY",
+): Promise<number[]> {
+  try {
+    return await getAiEmbedding(text, taskType);
+  } catch (err) {
+    if (err instanceof AiProviderError) {
+      throw new EvidenceUnavailableError(AI_UNAVAILABLE_MESSAGE, err.code);
+    }
+    throw new EvidenceUnavailableError(AI_UNAVAILABLE_MESSAGE, "EMBEDDING_FAILURE");
   }
-
-  const res = await fetch("https://api.openai.com/v1/embeddings", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      input: text.replace(/\n/g, " "),
-      model: "text-embedding-3-small",
-    }),
-  });
-
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw new EvidenceUnavailableError(
-      `OpenAI embedding generation failed: ${errorText}`,
-      "EMBEDDING_FAILURE"
-    );
-  }
-
-  const data = await res.json();
-  const embedding = data?.data?.[0]?.embedding;
-  if (!Array.isArray(embedding) || embedding.length === 0) {
-    throw new EvidenceUnavailableError(
-      "OpenAI returned an empty or invalid embedding vector.",
-      "EMBEDDING_FAILURE"
-    );
-  }
-  return embedding;
 }
 
 /**
  * Retrieves and filters verified immigration evidence.
  * Fails closed on:
  * - Unsupported target regions (no null cross-country fallthrough)
- * - Missing API key or embedding failures
+ * - Missing AI key or embedding failures
  * - Database retrieval failures
  */
 export async function retrieveEvidence(
@@ -183,14 +159,6 @@ export async function retrieveEvidence(
   pathwayId?: string,
   limit: number = 10
 ): Promise<Evidence[]> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    throw new EvidenceUnavailableError(
-      "Missing OPENAI_API_KEY for evidence retrieval.",
-      "MISSING_API_KEY"
-    );
-  }
-
   // 1. Strict country resolution: multi-country regions explicitly expand without dropping countries
   let filterCountries: CanonicalCountry[];
   try {
@@ -227,23 +195,17 @@ Output EXACTLY 3 queries as a JSON array of strings. No markdown formatting. Exa
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      signal: controller.signal,
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
+    try {
+      const { text: content } = await generateAiText({
+        prompt,
         temperature: 0.1,
-        messages: [{ role: "user", content: prompt }]
-      }),
-    });
-    clearTimeout(timer);
-    
-    if (res.ok) {
-      const data = await res.json();
-      const content = data.choices[0].message.content.trim();
+        maxOutputTokens: 400,
+        signal: controller.signal,
+      });
       const cleanContent = content.replace(/^```json\n?/, "").replace(/\n?```$/, "");
       searchQueries = JSON.parse(cleanContent);
+    } finally {
+      clearTimeout(timer);
     }
   } catch (err) {
     console.warn("Query transformation failed, falling back to basic query.", err);

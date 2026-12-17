@@ -12,6 +12,7 @@ import {
 } from "@/lib/persistence";
 import { auth } from "@clerk/nextjs/server";
 import { FREE_MONTHLY_LIMIT } from "@/lib/stripe";
+import { hasAiProvider, aiModelName, AI_UNAVAILABLE_MESSAGE } from "@/lib/ai-provider";
 
 export async function POST(req: Request) {
   const startedAt = Date.now();
@@ -91,13 +92,12 @@ export async function POST(req: Request) {
       : {}),
   };
 
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json({ error: "Missing OPENAI_API_KEY" }, { status: 500 });
+  if (!hasAiProvider()) {
+    return NextResponse.json({ error: AI_UNAVAILABLE_MESSAGE }, { status: 503 });
   }
 
   const promptVersion = "visa-prompt-v8-validated";
-  const modelUsed = "gpt-4o-mini";
+  const modelUsed = aiModelName();
 
   try {
     const { response, evidenceList } = await runVisaAssessment(profile, requestId);

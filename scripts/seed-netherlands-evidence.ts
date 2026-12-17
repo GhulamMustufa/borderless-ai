@@ -8,12 +8,12 @@
  *
  * CLI use, ONLY after a human has checked each row against the IND pages:
  *   REVIEWED_BY="Your Name" npx tsx scripts/seed-netherlands-evidence.ts
- * Requires DATABASE_URL and OPENAI_API_KEY in the env.
+ * Requires DATABASE_URL and GOOGLE_GENERATIVE_AI_API_KEY (or OPENAI_API_KEY fallback) in the env.
  */
 import { seedNetherlandsEvidence } from "../lib/netherlands-evidence";
 
 const REVIEWED_BY = process.env.REVIEWED_BY;
-if (!process.env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is missing");
+if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY && !process.env.GEMINI_API_KEY && !process.env.OPENAI_API_KEY) throw new Error("AI key is missing: set GOOGLE_GENERATIVE_AI_API_KEY");
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL missing");
 if (!REVIEWED_BY || !REVIEWED_BY.trim()) {
   throw new Error(

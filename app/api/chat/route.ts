@@ -1,5 +1,5 @@
-import { openai } from '@ai-sdk/openai';
-import { createUIMessageStream, createUIMessageStreamResponse, streamText } from 'ai';
+import { createUIMessageStream, createUIMessageStreamResponse } from 'ai';
+import { generateAiText, AI_UNAVAILABLE_MESSAGE } from '@/lib/ai-provider';
 import { auth } from '@clerk/nextjs/server';
 import {
   listUserThreads,
@@ -290,21 +290,20 @@ ${contextString}
 ${resultContextPrompt}
 `;
 
-      const result = streamText({
-        model: openai('gpt-4o-mini'),
-        system: systemPrompt,
-        messages: coreMessages,
-        temperature: 0.1,
-        onFinish: async ({ text }) => {
-          if (activeThreadId && text) {
-            await saveChatMessage({ threadId: activeThreadId, role: 'assistant', content: text });
-          }
-        },
-      });
-
-      const response = (result as any).toUIMessageStreamResponse();
-      if (activeThreadId) response.headers.set('X-Thread-Id', activeThreadId);
-      return response;
+      let answerText: string;
+      try {
+        const result = await generateAiText({
+          system: systemPrompt,
+          messages: coreMessages,
+          temperature: 0.1,
+          maxOutputTokens: 1200,
+        });
+        answerText = result.text;
+      } catch (aiError) {
+        console.warn('Chat AI unavailable:', aiError);
+        answerText = AI_UNAVAILABLE_MESSAGE;
+      }
+      return await createStaticChatStreamResponse(answerText, activeThreadId);
     }
 
     // ------------------------------------------------------------------------
@@ -314,21 +313,20 @@ ${resultContextPrompt}
 Answer the user's general questions, greetings, or website help questions in simple, everyday English.
 If the user asks for specific visa rules or requirements, kindly ask which country they want to move to so you can check the official rules for that country. Do not invent visa rules.${resultContextPrompt}`;
 
-    const result = streamText({
-      model: openai('gpt-4o-mini'),
-      system: generalSystemPrompt,
-      messages: coreMessages,
-      temperature: 0.2,
-      onFinish: async ({ text }) => {
-        if (activeThreadId && text) {
-          await saveChatMessage({ threadId: activeThreadId, role: 'assistant', content: text });
-        }
-      },
-    });
-
-    const response = (result as any).toUIMessageStreamResponse();
-    if (activeThreadId) response.headers.set('X-Thread-Id', activeThreadId);
-    return response;
+    let generalText: string;
+    try {
+      const result = await generateAiText({
+        system: generalSystemPrompt,
+        messages: coreMessages,
+        temperature: 0.2,
+        maxOutputTokens: 800,
+      });
+      generalText = result.text;
+    } catch (aiError) {
+      console.warn('Chat AI unavailable:', aiError);
+      generalText = AI_UNAVAILABLE_MESSAGE;
+    }
+    return await createStaticChatStreamResponse(generalText, activeThreadId);
   } catch (error) {
     console.error('Chat API Error:', error);
     return new Response(JSON.stringify({ error: 'Internal Server Error' }), { status: 500 });
