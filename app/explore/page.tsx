@@ -241,14 +241,31 @@ export default function ExplorePage() {
               )}
             </div>
 
-            <div className="mt-5 pt-1">
+            <div className="mt-5 flex flex-wrap items-center gap-3 pt-1">
               {isCertifiedExploreRegion(region.id) ? (
+                <>
                 <Link
                   href={`/form?region=${encodeURIComponent(region.id)}`}
                   className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white transition hover:bg-indigo-600"
                 >
                   Check My Chances
                 </Link>
+                {region.id === "canada" && (
+                  <Link href="/canada-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    Canada guide →
+                  </Link>
+                )}
+                {region.id === "uk" && (
+                  <Link href="/uk-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    UK guide →
+                  </Link>
+                )}
+                {region.id === "germany-nordics" && (
+                  <Link href="/germany-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    Germany guide →
+                  </Link>
+                )}
+                </>
               ) : (
                 <span
                   aria-disabled="true"
