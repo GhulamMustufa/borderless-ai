@@ -5,6 +5,13 @@ import { DefaultChatTransport, type UIMessage } from 'ai';
 import { useAuth, SignInButton } from '@clerk/nextjs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
+import {
+  CHAT_CONTEXT_STORAGE_KEY,
+  parseStoredResultContext,
+  resultContextLabel,
+  type ResultContext,
+} from '@/lib/result-context';
+import { trackEvent } from '@/lib/analytics';
 
 interface ChatThread {
   id: string;
@@ -24,6 +31,9 @@ export default function ChatPage() {
   isSignedInRef.current = isSignedIn;
 
   const [inputValue, setInputValue] = useState("");
+  const [resultContext, setResultContext] = useState<ResultContext | null>(null);
+  const resultContextRef = useRef<ResultContext | null>(null);
+  resultContextRef.current = resultContext;
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const fetchThreads = useCallback(async () => {
@@ -51,6 +61,7 @@ export default function ChatPage() {
             ...(body ?? {}),
             messages,
             threadId: (body as Record<string, unknown> | undefined)?.threadId ?? activeThreadIdRef.current ?? undefined,
+            resultContext: resultContextRef.current ?? undefined,
           },
         }),
         fetch: async (input, init) => {
@@ -76,6 +87,19 @@ export default function ChatPage() {
   });
 
   const isLoading = status === 'submitted' || status === 'streaming';
+
+  useEffect(() => {
+    trackEvent('chat_opened');
+    try {
+      const ctx = parseStoredResultContext(sessionStorage.getItem(CHAT_CONTEXT_STORAGE_KEY));
+      if (ctx) setResultContext(ctx);
+    } catch {}
+  }, []);
+
+  const clearResultContext = () => {
+    setResultContext(null);
+    try { sessionStorage.removeItem(CHAT_CONTEXT_STORAGE_KEY); } catch {}
+  };
 
   // Load threads when authenticated
   useEffect(() => {
@@ -146,7 +170,8 @@ export default function ChatPage() {
   };
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length === 0) return;
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages]);
 
   return (
@@ -252,6 +277,23 @@ export default function ChatPage() {
             </button>
           )}
         </div>
+
+        {resultContext && (
+          <div className="border-b border-indigo-200 dark:border-indigo-900/60 bg-indigo-50 dark:bg-indigo-950/40 px-4 py-2.5">
+            <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-2">
+              <span className="min-w-0 flex-1 text-xs leading-relaxed text-indigo-900 dark:text-indigo-200">
+                {resultContextLabel(resultContext)}
+              </span>
+              <button
+                type="button"
+                onClick={clearResultContext}
+                className="shrink-0 rounded-md border border-indigo-300 dark:border-indigo-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300 transition hover:bg-indigo-100 dark:hover:bg-indigo-950"
+              >
+                Clear context
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Messages Scroll Area */}
         <div className="flex-1 overflow-y-auto w-full">

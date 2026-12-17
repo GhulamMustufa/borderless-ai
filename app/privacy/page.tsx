@@ -21,6 +21,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
     body: [
       "Accounts are handled by Clerk, our sign-in provider. Clerk stores your sign-in details (such as your email address) and may use cookies that are needed to keep you signed in.",
       "AI chat needs a free account. Your chat messages and the assistant's replies are saved in our database, linked to your account, so you can reopen past chats. Your messages are sent to OpenAI to generate answers.",
+      "If you tap 'Ask AI about this result', a short summary of that result (target region, top pathway, strength score, biggest blocker, and suggested next step) is kept in your browser and sent with your chat messages so answers can use it. You can remove it any time with 'Clear context' in chat. It is not saved as a separate record, but anything you or the assistant write in chat is saved as described above.",
     ],
   },
   {
@@ -36,9 +37,15 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
     ],
   },
   {
+    title: "Analytics (Vercel Web Analytics)",
+    body: [
+      "We use Vercel Web Analytics to count page views and a few simple actions (check started, check completed, sample viewed, chat opened, result saved/printed) so we can see where people get stuck. For check events we only send the target region (for example 'canada') — never your nationality, age, savings, score, or other answers. Vercel processes basic technical data such as page URL, referrer, browser/device type, and approximate location from IP address to produce these counts. We do not use advertising trackers and we do not sell your data.",
+    ],
+  },
+  {
     title: "What we do not do",
     body: [
-      "We do not sell your data. We do not run advertising trackers or analytics tools in our own code. We use your IP address to limit abuse (rate limiting) and store it with each visa check as described above.",
+      "We do not sell your data. We do not run advertising trackers. We use your IP address to limit abuse (rate limiting) and store it with each visa check as described above.",
     ],
   },
   {

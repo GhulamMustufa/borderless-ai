@@ -9,6 +9,9 @@ import { PathwayCard } from "@/components/PathwayCard";
 import { WhatIfSimulator } from "@/components/WhatIfSimulator";
 import { normalizeProfile } from "@/lib/profile";
 import { PATHWAY_REGISTRY } from "@/lib/domain";
+import { useRouter } from "next/navigation";
+import { buildResultContext, CHAT_CONTEXT_STORAGE_KEY } from "@/lib/result-context";
+import { trackEvent } from "@/lib/analytics";
 
 function getProfileHeuristicScore(p: VisaProfile) {
   // Education points (0 - 28)
@@ -145,6 +148,7 @@ function simulatePathway(
 }
 
 export default function ResultsPage() {
+  const router = useRouter();
   const [data, setData] = useState<StoredResult | null | undefined>(undefined);
   const [isSample, setIsSample] = useState(false);
   const [simulatedProfile, setSimulatedProfile] = useState<VisaProfile | null>(null);
@@ -247,13 +251,24 @@ export default function ResultsPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3 print:hidden">
             <button
-              onClick={() => window.print()}
+              onClick={() => { trackEvent("result_saved_or_printed", data.profileSummary.targetRegion); window.print(); }}
               className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white shadow-soft transition hover:bg-indigo-700"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
               <span>Save / Print Plan (PDF)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const ctx = buildResultContext(data, isSample);
+                if (ctx) sessionStorage.setItem(CHAT_CONTEXT_STORAGE_KEY, JSON.stringify(ctx));
+                router.push("/chat?context=result");
+              }}
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white shadow-soft transition hover:bg-indigo-600"
+            >
+              Ask AI about this result
             </button>
             <Link
               href="/form"
@@ -283,6 +298,9 @@ export default function ResultsPage() {
             Guidance only, not legal advice. Official sources are linked on each
             result below — rules change, so check the date and current rules on the
             government site before you apply.
+          </p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            Tap “Ask AI about this result” and the assistant will see this result summary (free account needed to chat).
           </p>
           {data.summary ? (
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{data.summary}</p>
