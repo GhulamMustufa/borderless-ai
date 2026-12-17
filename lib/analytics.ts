@@ -9,7 +9,8 @@ export type AnalyticsEvent =
   | "check_completed"
   | "sample_viewed"
   | "chat_opened"
-  | "result_saved_or_printed";
+  | "result_saved_or_printed"
+  | "compare_used";
 
 export function trackEvent(event: AnalyticsEvent, region?: string) {
   try {
