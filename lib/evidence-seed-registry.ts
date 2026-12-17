@@ -1,0 +1,73 @@
+import {
+  NETHERLANDS_EVIDENCE,
+  NETHERLANDS_EVIDENCE_REVIEWED_BY,
+} from "./netherlands-evidence-data";
+
+/**
+ * Registry of countries whose official evidence rows can be seeded from the
+ * owner-only admin page (/admin/seed-evidence).
+ *
+ * Pure data (no server imports) so the admin page, API route, CLI scripts
+ * and tests all read the same list and can never drift apart.
+ *
+ * Adding a future country = add its reviewed evidence rows (a data module
+ * like lib/netherlands-evidence-data.ts) plus ONE entry below. Nothing else
+ * needs to change: the page renders a card per entry and the API seeds by id.
+ */
+
+export const OWNER_EMAIL = "ghulammustafa.mf@gmail.com";
+
+/** Pure owner check so the auth gate is unit-testable without Clerk. */
+export function isOwnerEmail(email: string | null | undefined): boolean {
+  return typeof email === "string" && email.trim().toLowerCase() === OWNER_EMAIL;
+}
+
+export type EvidenceSeedRow = {
+  source_id: string;
+  authority_tier: number;
+  country: string;
+  jurisdiction: string;
+  pathway: string;
+  claim_type: string;
+  effective_from: string | null;
+  effective_until: string | null;
+  source_url: string;
+  source_title: string;
+  content: string;
+};
+
+export type EvidenceSeedCountry = {
+  /** Stable id sent by the admin page, e.g. "netherlands". */
+  id: string;
+  /** Display name, e.g. "Netherlands". */
+  name: string;
+  /** Plain-words note shown on the country card. */
+  note: string;
+  /** Where to try the full check after seeding. */
+  checkHref: string;
+  checkLabel: string;
+  /** Human who reviewed the rows against the official sources. */
+  reviewedBy: string;
+  evidence: EvidenceSeedRow[];
+};
+
+export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
+  {
+    id: "netherlands",
+    name: "Netherlands",
+    note: "Official IND (Netherlands government) rows. After seeding, the full Netherlands check stops saying \u201cnot ready\u201d and scores normally.",
+    checkHref: "/form?region=netherlands",
+    checkLabel: "Check Netherlands chances",
+    reviewedBy: NETHERLANDS_EVIDENCE_REVIEWED_BY,
+    evidence: NETHERLANDS_EVIDENCE,
+  },
+];
+
+/** Look up a seedable country by id; unknown/missing ids return undefined. */
+export function getSeedableCountry(
+  id: unknown,
+): EvidenceSeedCountry | undefined {
+  if (typeof id !== "string") return undefined;
+  const wanted = id.trim().toLowerCase();
+  return SEEDABLE_COUNTRIES.find((country) => country.id === wanted);
+}
