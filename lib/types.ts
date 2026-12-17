@@ -6,6 +6,7 @@ export type TargetRegion =
   | "australia-new-zealand"
   | "germany-nordics"
   | "netherlands"
+  | "new-zealand"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -38,6 +39,14 @@ export type VisaProfile = {
   graduationYear?: number | null;
   graduationPlace?: "netherlands" | "foreign_top200" | "erasmus_mundus" | "other";
   degreeEnglishTaught?: boolean;
+  // New Zealand-only answers (asked only when New Zealand is selected).
+  nzAccreditedOffer?: "yes" | "no" | "unknown";
+  nzPayNzdHourly?: number | null;
+  nzSkilledWorkYears?: number | null;
+  nzQualificationPlace?: "new_zealand" | "overseas";
+  nzIqaStatus?: "done" | "exempt" | "not_yet" | "unknown";
+  nzRegistration?: boolean;
+  nzGreenListTier1?: "yes" | "no" | "unknown";
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -59,6 +68,20 @@ export type NormalizedProfile = {
   nlOrientationEnglishOk?: boolean;
   nlOrientationEligible?: boolean;
   nlReducedEligible?: boolean;
+  // Derived New Zealand fixed-rules flags (lib/new-zealand.ts).
+  nzAgeOk?: boolean;
+  nzEnglishOk?: boolean;
+  nzOfferOk?: boolean;
+  nzPayKnown?: boolean;
+  nzPayMeetsThreshold?: boolean;
+  nzQualificationPoints?: number;
+  nzIncomePoints?: number;
+  nzWorkTopUpPoints?: number;
+  nzSmcPoints?: number;
+  nzSmcPointsOk?: boolean;
+  nzSmcPointsGap?: number;
+  nzAewvSkillOk?: boolean;
+  nzGreenListOk?: boolean;
 };
 
 export type VisaOption = {

@@ -137,7 +137,7 @@ export function CompareCountries({
         Compare my best countries
       </h2>
       <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-        Same answers, checked against the basic fixed rules for all 6 live countries.
+        Same answers, checked against the basic fixed rules for all 7 live countries.
         {isSample ? " This uses the sample profile." : ""} Basic fit is a quick guide only —
         it can differ from your full Strength score above, and it is not your approval chance.
         A job offer only counts for the country you checked.

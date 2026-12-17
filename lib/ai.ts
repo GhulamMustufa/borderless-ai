@@ -47,6 +47,21 @@ ${JSON.stringify({
         graduationPlace: profile.original.graduationPlace ?? null,
         degreeEnglishTaught: profile.original.degreeEnglishTaught ?? null,
       }
+    : {}),
+  // New Zealand-only answers, present only when New Zealand was checked.
+  ...(profile.original.targetRegion === "new-zealand"
+    ? {
+        nzAccreditedOffer: profile.original.nzAccreditedOffer ?? "unknown",
+        nzPayNzdHourly: profile.original.nzPayNzdHourly ?? null,
+        nzSkilledWorkYears: profile.original.nzSkilledWorkYears ?? null,
+        nzQualificationPlace: profile.original.nzQualificationPlace ?? null,
+        nzIqaStatus: profile.original.nzIqaStatus ?? null,
+        nzRegistration: profile.original.nzRegistration ?? null,
+        nzGreenListTier1: profile.original.nzGreenListTier1 ?? "unknown",
+        nzSmcPoints: profile.nzSmcPoints,
+        nzSmcPointsNeeded: 6,
+        nzWageThresholdNzdHourly2026: 35,
+      }
     : {})
 }, null, 2)}
 

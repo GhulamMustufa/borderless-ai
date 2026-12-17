@@ -8,8 +8,8 @@ import type { TargetRegion, VisaProfile } from "./types";
  * Compare-my-best-countries, honest by design.
  *
  * The full check score comes from one AI assessment per country, grounded in
- * reviewed evidence. Running that for all 6 live countries would mean 5 extra
- * paid AI calls (plus evidence lookups) for every compare tap (6 live countries).
+ * reviewed evidence. Running that for all 7 live countries would mean 6 extra
+ * paid AI calls (plus evidence lookups) for every compare tap (7 live countries).
  *
  * Instead this reuses the checker's own fixed-rules engine
  * (evaluateDomainRequirements over data/pathways.json) in the browser:
@@ -57,6 +57,14 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
       ...(region !== profile.targetRegion
         ? { nlSalaryEurMonthly: null, nlRecognisedSponsor: "unknown" as const }
         : {}),
+      // New Zealand offer/pay answers only exist if New Zealand was checked.
+      ...(region !== profile.targetRegion
+        ? {
+            nzAccreditedOffer: "unknown" as const,
+            nzPayNzdHourly: null,
+            nzGreenListTier1: "unknown" as const,
+          }
+        : {}),
     };
     const normalized = normalizeProfile(adjusted);
 
@@ -89,7 +97,6 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
         best = hsm;
       }
     }
-    const { result } = best;
 
     // Netherlands main route is salary-gated. Without a salary answer we must
     // not fake a pass or a fail — say what is needed instead of a number.
@@ -98,17 +105,33 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
       best.pathway.id === "nl-highly-skilled-migrant" &&
       (adjusted.nlSalaryEurMonthly == null ||
         !Number.isFinite(adjusted.nlSalaryEurMonthly));
+    // New Zealand routes are job-offer-first. Without NZ offer/pay answers
+    // we must not fake a pass or a fail — say what is needed instead.
+    const nzOfferUnknown =
+      region === "new-zealand" &&
+      (adjusted.nzAccreditedOffer !== "yes" ||
+        adjusted.nzPayNzdHourly == null ||
+        !Number.isFinite(adjusted.nzPayNzdHourly));
+    if (nzOfferUnknown) {
+      const smc = evaluated.find((e) => e.pathway.id === "nz-smc-points");
+      if (smc) best = smc;
+    }
     const needsInfo = nlSalaryUnknown
       ? "Salary needed: the Netherlands score depends on the offered salary (2026 minimum \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance). Run the Netherlands check with a salary to judge it fairly."
-      : undefined;
+      : nzOfferUnknown
+        ? "Needs a New Zealand job offer and pay: every New Zealand route needs an offer from an INZ-accredited employer, paid at least NZD $35/hour (2026 SMC wage threshold). Run the New Zealand check with your offer details to judge it fairly."
+        : undefined;
+    const { result } = best;
 
     const blocker = needsInfo
       ? needsInfo
       : result.blockingRequirements[0]?.description ??
       result.missingRequirements.find((r) => r.type === "conditional")?.description ??
       null;
-    const nextStep = needsInfo
+    const nextStep = nlSalaryUnknown
       ? "Run the Netherlands check and enter the offered salary (without holiday allowance)."
+      : nzOfferUnknown
+        ? "Run the New Zealand check and enter your accredited-employer offer and hourly pay in NZD."
       : result.marginalImprovements[0]?.actionName ??
       (blocker
         ? "Run the full check for this country to see the exact next step."

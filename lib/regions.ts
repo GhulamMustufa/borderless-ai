@@ -57,9 +57,9 @@ export const REGIONS: RegionMeta[] = [
     ],
   },
   {
-    id: "anz",
-    name: "Australia / New Zealand",
-    countries: ["Australia", "New Zealand"],
+    id: "australia",
+    name: "Australia",
+    countries: ["Australia"],
     shortDescription: "Points-based visas focused on jobs that are in high demand.",
     cost: "High",
     difficulty: "Hard",
@@ -67,14 +67,35 @@ export const REGIONS: RegionMeta[] = [
     bestFor:
       "Degree holders working in shortage jobs with strong English test scores.",
     pros: [
-      "Clear points systems and public lists of in-demand jobs",
+      "Clear points system and public lists of in-demand jobs",
       "High salaries and great quality of life",
-      "Direct paths to permanent residency for eligible skilled roles",
+      "Direct path to permanent residency for eligible skilled roles (Subclass 189)",
     ],
     cons: [
       "Many jobs require an official skills check before you can apply",
       "Wait times can be long and minimum scores change often",
       "Moving and visa costs are high",
+    ],
+  },
+  {
+    id: "new-zealand",
+    name: "New Zealand",
+    countries: ["New Zealand"],
+    shortDescription: "Residence routes that need a New Zealand job offer from an accredited employer first.",
+    cost: "High",
+    difficulty: "Hard",
+    speed: "Medium",
+    bestFor:
+      "Skilled workers who can get a New Zealand job offer from an accredited employer, paid at or above NZD $35/hour (2026 SMC wage threshold).",
+    pros: [
+      "Clear residence routes: Skilled Migrant Category (6 points) and Green List Tier 1 Straight to Residence",
+      "English-speaking country with a resident visa that lets you live and work indefinitely",
+      "Green List roles show exactly which jobs New Zealand needs people for",
+    ],
+    cons: [
+      "Almost every route needs a New Zealand job offer from an accredited employer first",
+      "Overseas degree alone is usually short of 6 SMC points — New Zealand work experience tops it up",
+      "Residence fee is high: NZD $6,450 for most applicants (May 2026 Fees Guide)",
     ],
   },
   {
@@ -333,8 +354,12 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
 > = {
   canada: { targetRegion: "canada", label: "Canada" },
   uk: { targetRegion: "uk", label: "UK" },
-  anz: { targetRegion: "australia-new-zealand", label: "Australia/New Zealand" },
-  "australia-new-zealand": { targetRegion: "australia-new-zealand", label: "Australia/New Zealand" },
+  // Legacy ids from before the Australia/NZ split keep working and now
+  // mean Australia only (saved results and old links stay valid).
+  anz: { targetRegion: "australia-new-zealand", label: "Australia" },
+  australia: { targetRegion: "australia-new-zealand", label: "Australia" },
+  "australia-new-zealand": { targetRegion: "australia-new-zealand", label: "Australia" },
+  "new-zealand": { targetRegion: "new-zealand", label: "New Zealand" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany/Northern Europe" },
   netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
@@ -357,6 +382,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "germany-nordics",
   "australia-new-zealand",
   "netherlands",
+  "new-zealand",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */

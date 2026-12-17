@@ -104,15 +104,15 @@ describe("Gemini AI provider (PR 10)", () => {
     expect(body.generationConfig.maxOutputTokens).toBe(500);
   });
 
-  it("registry has all 6 live countries with official URLs for Gemini reseed", () => {
+  it("registry has all 7 live countries with official URLs for Gemini reseed", () => {
     const ids = SEEDABLE_COUNTRIES.map((c) => c.id).sort();
-    expect(ids).toEqual(["australia", "canada", "germany", "netherlands", "uk", "usa"]);
+    expect(ids).toEqual(["australia", "canada", "germany", "netherlands", "new-zealand", "uk", "usa"]);
     for (const country of SEEDABLE_COUNTRIES) {
       expect(country.evidence.length).toBeGreaterThan(0);
       for (const row of country.evidence) {
         expect(row.source_url).toMatch(/^https:\/\//);
         expect(row.source_url).toMatch(
-          /(canada\.ca|gov\.uk|uscis\.gov|homeaffairs\.gov\.au|bamf\.de|make-it-in-germany\.com|ind\.nl)/
+          /(canada\.ca|gov\.uk|uscis\.gov|homeaffairs\.gov\.au|bamf\.de|make-it-in-germany\.com|ind\.nl|immigration\.govt\.nz)/
         );
         expect(row.content.length).toBeGreaterThan(40);
       }

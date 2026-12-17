@@ -72,15 +72,15 @@ const SOURCES: RagSource[] = [
   },
   {
     id: "immigration-nz",
-    region: "australia-new-zealand",
+    region: "new-zealand",
     title: "Immigration New Zealand",
     url: "https://www.immigration.govt.nz/new-zealand-visas",
     summary: "Visa categories and criteria for work, study, and residence.",
-    criteria: `- Skilled Migrant Category: 160+ points to enter selection pool; highest scorers invited first
-- Job offer in NZ: +50 pts (60 pts if skilled/shortage occupation); age 20–39: up to +30 pts
-- English: IELTS overall 6.5 (no band below 6.0) for residence applications
-- Green List occupations (Tier 1): direct residence pathway without job offer for some roles
-- Expression of Interest (EOI) pool drawn approximately every 2–3 weeks`,
+    criteria: `- Skilled Migrant Category: 6 skilled resident points needed (qualification, NZ registration, or income, plus 1–3 top-up for skilled work in NZ)
+- Overseas degree points: Bachelor's 4, Master's 5, PhD 6; overseas experience gives no SMC points
+- Skilled job offer with an INZ-accredited employer required, paid at least NZD $35.00/hour from 9 March 2026 (ANZSCO levels 1–3)
+- English: IELTS overall 6.5+ (or TOEFL iBT 79+) for skilled residence; age 55 or younger
+- Green List Tier 1: Straight to Residence with a Tier 1 job offer — check the exact occupation on the official Green List`,
   },
   {
     id: "germany-makeit",

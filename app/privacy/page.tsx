@@ -12,7 +12,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Visa check (no account needed)",
     body: [
-      "When you run a visa check, we save your answers (nationality, target region, age, education, work experience, type of work, English test and score, savings, goal, job-offer answer if you give one, and — for Netherlands checks only — offered salary, recognised-sponsor answer, graduation year/place, and degree-language answer), your result, the sources used, the time, and your IP address in our database. This happens even without an account. If you are signed in, the check is also linked to your account so you can see your history.",
+      "When you run a visa check, we save your answers (nationality, target region, age, education, work experience, type of work, English test and score, savings, goal, job-offer answer if you give one, for Netherlands checks only — offered salary, recognised-sponsor answer, graduation year/place, and degree-language answer, and — for New Zealand checks only — accredited-employer offer answer, hourly pay in NZD, years of skilled work in New Zealand, qualification place, IQA status, registration answer, and Green List answer), your result, the sources used, the time, and your IP address in our database. This happens even without an account. If you are signed in, the check is also linked to your account so you can see your history.",
       "Your answers are sent to Google Gemini (our AI provider) to help produce the result. Please do not type passport numbers, bank account numbers, or other secrets into any field — the checker does not need them.",
     ],
   },

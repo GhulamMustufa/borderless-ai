@@ -1,5 +1,6 @@
 import type { VisaProfile, NormalizedProfile, CEFRLevel, EnglishTest } from "./types";
 import { deriveNetherlands } from "./netherlands";
+import { deriveNewZealand } from "./new-zealand";
 
 function normalizeOccupation(raw: string): string {
   const s = raw.toLowerCase().trim();
@@ -56,5 +57,6 @@ export function normalizeProfile(profile: VisaProfile): NormalizedProfile {
     isHealthcare: checkHealthcare(canonicalOccupation),
     hasJobOffer: Boolean(profile.hasJobOffer),
     ...deriveNetherlands(profile),
+    ...deriveNewZealand(profile),
   };
 }

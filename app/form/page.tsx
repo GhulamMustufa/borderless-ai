@@ -13,7 +13,8 @@ import { trackEvent } from "@/lib/analytics";
 const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "canada", value: "canada", label: "Canada" },
   { id: "uk", value: "uk", label: "UK" },
-  { id: "australia-new-zealand", value: "australia-new-zealand", label: "Australia/New Zealand" },
+  { id: "australia", value: "australia-new-zealand", label: "Australia" },
+  { id: "new-zealand", value: "new-zealand", label: "New Zealand" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany/Northern Europe" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
@@ -104,7 +105,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany/Northern Europe, the Netherlands, or Australia/New Zealand." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany/Northern Europe, the Netherlands, Australia, or New Zealand." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -121,6 +122,14 @@ export default function FormPage() {
       return { field: "yearsExperience", message: "Please enter work experience between 0 and 60 years." };
     if (!String(fd.get("fieldOfWork") ?? "").trim())
       return { field: "fieldOfWork", message: "Please choose your kind of work." };
+    if (String(fd.get("targetRegion") ?? "") === "new-zealand") {
+      const payRaw = String(fd.get("nzPayNzdHourly") ?? "").trim();
+      if (payRaw) {
+        const pay = Number(payRaw);
+        if (!Number.isFinite(pay) || pay < 0)
+          return { field: "nzPayNzdHourly", message: "Please enter the offered pay in NZD per hour (or leave it blank if you have no offer yet)." };
+      }
+    }
     if (String(fd.get("targetRegion") ?? "") === "netherlands") {
       const salaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
       if (salaryRaw) {
@@ -253,6 +262,19 @@ export default function FormPage() {
     const goal = fd.get("goal") as Goal;
     const hasJobOffer = fd.get("hasJobOffer") === "on";
     const isNetherlands = targetRegion === "netherlands";
+    const isNewZealand = targetRegion === "new-zealand";
+    const nzPayRaw = String(fd.get("nzPayNzdHourly") ?? "").trim();
+    const newZealandAnswers = isNewZealand
+      ? {
+          nzAccreditedOffer: (String(fd.get("nzAccreditedOffer") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+          nzPayNzdHourly: nzPayRaw === "" ? null : Number(nzPayRaw),
+          nzSkilledWorkYears: Number(fd.get("nzSkilledWorkYears") ?? 0),
+          nzQualificationPlace: (String(fd.get("nzQualificationPlace") ?? "overseas") || "overseas") as "new_zealand" | "overseas",
+          nzIqaStatus: (String(fd.get("nzIqaStatus") ?? "unknown") || "unknown") as "done" | "exempt" | "not_yet" | "unknown",
+          nzRegistration: fd.get("nzRegistration") === "on",
+          nzGreenListTier1: (String(fd.get("nzGreenListTier1") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+        }
+      : {};
     const nlSalaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
     const gradYearRaw = String(fd.get("graduationYear") ?? "").trim();
     const netherlandsAnswers = isNetherlands
@@ -284,6 +306,7 @@ export default function FormPage() {
           goal,
           hasJobOffer,
           ...netherlandsAnswers,
+          ...newZealandAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -316,6 +339,7 @@ export default function FormPage() {
             goal,
             hasJobOffer,
             ...netherlandsAnswers,
+            ...newZealandAnswers,
           },
         }),
       );
@@ -387,7 +411,7 @@ export default function FormPage() {
             role="status"
           >
             Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
-            Please pick Canada, the UK, the USA, Germany/Northern Europe, the Netherlands, or Australia/New Zealand below.
+            Please pick Canada, the UK, the USA, Germany/Northern Europe, the Netherlands, Australia, or New Zealand below.
           </div>
         ) : null}
         {selectedRegionLabel ? (
@@ -481,7 +505,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany/Northern Europe, Netherlands, Australia/New Zealand. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany/Northern Europe, Netherlands, Australia, New Zealand. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -640,6 +664,103 @@ export default function FormPage() {
                     className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-accent focus:ring-accent"
                   />
                   <span>My degree was taught in English or Dutch</span>
+                </label>
+              </div>
+            ) : null}
+            {targetRegionValue === "new-zealand" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                  New Zealand questions
+                </p>
+                <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Every New Zealand route needs a job offer from an INZ-accredited
+                  employer. SMC needs 6 points and pay of at least{" "}
+                  <strong>NZD $35/hour</strong> (SMC wage threshold from 9 March
+                  2026). Never pay anyone for a job offer.
+                </p>
+                <div>
+                  <label htmlFor="nzAccreditedOffer" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Do you have a New Zealand job offer from an INZ-accredited employer?
+                  </label>
+                  <select id="nzAccreditedOffer" name="nzAccreditedOffer" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know / no offer yet</option>
+                    <option value="yes">Yes, accredited employer offer</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="nzPayNzdHourly" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Offered pay (NZD per hour)
+                  </label>
+                  <input
+                    id="nzPayNzdHourly"
+                    name="nzPayNzdHourly"
+                    type="number"
+                    min={0}
+                    step={0.5}
+                    placeholder="Example: 40 — leave blank if no offer yet"
+                    className={inputClass}
+                  />
+                  {fieldError("nzPayNzdHourly")}
+                </div>
+                <div>
+                  <label htmlFor="nzSkilledWorkYears" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Skilled work experience in New Zealand (full-time, paid at/above threshold)
+                  </label>
+                  <select id="nzSkilledWorkYears" name="nzSkilledWorkYears" defaultValue="0" className={inputClass}>
+                    <option value="0">None yet</option>
+                    <option value="0.5">Under 1 year</option>
+                    <option value="1">1 year</option>
+                    <option value="1.5">1.5 years</option>
+                    <option value="2">2 years or more</option>
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    This adds SMC top-up points: 1 year = 1, 1.5 years = 2, 2 years = 3.
+                    Overseas experience adds no SMC points.
+                  </p>
+                </div>
+                <div>
+                  <label htmlFor="nzQualificationPlace" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Where is your highest qualification from?
+                  </label>
+                  <select id="nzQualificationPlace" name="nzQualificationPlace" defaultValue="overseas" className={inputClass}>
+                    <option value="overseas">Outside New Zealand</option>
+                    <option value="new_zealand">New Zealand</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="nzIqaStatus" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Has NZQA assessed your qualification (IQA)?
+                  </label>
+                  <select id="nzIqaStatus" name="nzIqaStatus" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know</option>
+                    <option value="done">Yes, IQA done</option>
+                    <option value="exempt">Exempt — on the official exempt list</option>
+                    <option value="not_yet">Not yet</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="nzGreenListTier1" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Is your exact job on the Green List Tier 1?
+                  </label>
+                  <select id="nzGreenListTier1" name="nzGreenListTier1" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — I will check the Green List</option>
+                    <option value="yes">Yes, Tier 1 role</option>
+                    <option value="no">No</option>
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    We never guess your tier from your job title. Check your exact
+                    occupation on immigration.govt.nz.
+                  </p>
+                </div>
+                <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200">
+                  <input
+                    type="checkbox"
+                    id="nzRegistration"
+                    name="nzRegistration"
+                    className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-accent focus:ring-accent"
+                  />
+                  <span>I hold New Zealand occupational registration</span>
                 </label>
               </div>
             ) : null}
