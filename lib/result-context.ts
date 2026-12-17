@@ -129,7 +129,7 @@ const REGION_LABELS: Record<string, string> = {
   canada: "Canada",
   uk: "UK",
   "australia-new-zealand": "Australia",
-  "germany-nordics": "Germany/Northern Europe",
+  "germany-nordics": "Germany",
   netherlands: "Netherlands",
   "new-zealand": "New Zealand",
   "southern-europe": "Southern Europe",

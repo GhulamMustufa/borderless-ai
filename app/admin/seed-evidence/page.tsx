@@ -3,7 +3,7 @@ import { SEEDABLE_COUNTRIES } from "@/lib/evidence-seed-registry";
 import { SeedEvidencePanel, type SeedCountryCard } from "./SeedEvidencePanel";
 
 export const metadata: Metadata = {
-  title: "Seed country evidence (owner only)",
+  title: "Save official rules (owner only)",
   robots: { index: false, follow: false },
 };
 
@@ -28,7 +28,7 @@ export default function SeedEvidencePage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-        Seed country evidence
+        Save official rules
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         Owner only, one page for every country. Sign in once with the owner

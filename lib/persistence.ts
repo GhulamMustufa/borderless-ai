@@ -114,10 +114,14 @@ export async function persistSubmission(params: {
 }): Promise<void> {
   const p = getPool();
   if (!p) return;
+  // Double-save guard: same request_id (same answers, same day) saves once.
   await p.query(
     `insert into public.visa_submissions
       (request_id, ip, user_id, prompt_version, model, profile, sources, response, latency_ms)
-     values ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8::jsonb,$9)`,
+     select $1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8::jsonb,$9
+     where not exists (
+       select 1 from public.visa_submissions where request_id = $1
+     )`,
     [
       params.requestId,
       params.ip,
@@ -196,7 +200,7 @@ export async function countMonthlySubmissions(userId: string): Promise<number> {
   if (!p) return 0;
   try {
     const res = await p.query(
-      `select count(*)::int as n
+      `select count(distinct request_id)::int as n
        from public.visa_submissions
        where user_id = $1
          and date_trunc('month', created_at) = date_trunc('month', now())`,

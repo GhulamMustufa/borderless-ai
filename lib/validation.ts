@@ -60,6 +60,7 @@ export const profileSchema = z
     nzIqaStatus: z.enum(["done", "exempt", "not_yet", "unknown"]).optional(),
     nzRegistration: z.boolean().optional(),
     nzGreenListTier1: z.enum(["yes", "no", "unknown"]).optional(),
+    submissionKey: z.string().max(64).optional(),
   })
   .superRefine((val, ctx) => {
     if (val.testScore == null || val.englishTest === "none") return;

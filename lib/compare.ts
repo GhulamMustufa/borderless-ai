@@ -119,7 +119,7 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
     const needsInfo = nlSalaryUnknown
       ? "Salary needed: the Netherlands score depends on the offered salary (2026 minimum \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance). Run the Netherlands check with a salary to judge it fairly."
       : nzOfferUnknown
-        ? "Needs a New Zealand job offer and pay: every New Zealand route needs an offer from an INZ-accredited employer, paid at least NZD $35/hour (2026 SMC wage threshold). Run the New Zealand check with your offer details to judge it fairly."
+        ? "Needs a New Zealand job offer and pay: every New Zealand route needs an offer from a company approved by Immigration NZ, paid at least NZD $35/hour (2026 minimum pay). Run the New Zealand check with your offer details to judge it fairly."
         : undefined;
     const { result } = best;
 

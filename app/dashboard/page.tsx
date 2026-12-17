@@ -194,9 +194,9 @@ export default async function DashboardPage({
                     </div>
                     <div className="flex items-center gap-2">
                       <ScoreBadge score={topScore} />
-                      <span className="text-xs text-slate-400 dark:text-slate-500">best</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">best</span>
                       <ScoreBadge score={avgScore} />
-                      <span className="text-xs text-slate-400 dark:text-slate-500">avg</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">avg</span>
                     </div>
                   </div>
                 </RecentAssessmentCard>

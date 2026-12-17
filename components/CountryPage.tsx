@@ -63,7 +63,7 @@ export function CountryPage({ page }: { page: CountryPageData }) {
   ];
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <main className="mx-auto max-w-4xl px-4 py-12 pb-28 sm:px-6 sm:pb-12">
       {jsonLd.map((item) => (
         <script
           key={item["@type"]}
@@ -100,12 +100,12 @@ export function CountryPage({ page }: { page: CountryPageData }) {
         <SampleReportLink />
       </div>
       <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-        About 2 minutes. No account or card for your first check. Score is profile
-        strength out of 100, not your approval chance.
+        About 2 minutes. No account or card. Full check score out of 100 shows how
+        strong your answers look — not your chance of approval.
       </p>
 
       <h2 className="mt-12 text-2xl font-bold text-slate-900 dark:text-white">
-        Main {page.country} routes in our checker
+        Main {page.country} ways in our checker
       </h2>
       <div className="mt-5 space-y-4">
         {page.routes.map((route) => (
@@ -119,7 +119,7 @@ export function CountryPage({ page }: { page: CountryPageData }) {
             <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">Basic requirements</h4>
             <List items={route.requirements} />
 
-            <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">Common blockers</h4>
+            <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">What can stop you</h4>
             <List items={route.blockers} />
 
             <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">Documents to prepare</h4>
@@ -181,7 +181,7 @@ export function CountryPage({ page }: { page: CountryPageData }) {
           See where you stand for {page.country}
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          Free 2-minute check. Honest strength score, biggest blocker, and one clear next step.
+          Free 2-minute check. Honest full check score, main thing holding you back, and one clear next step.
         </p>
         <Link
           href={`/form?region=${page.regionParam}`}
@@ -209,10 +209,19 @@ export function CountryPage({ page }: { page: CountryPageData }) {
         </ul>
       </nav>
 
-      <p className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+      <p className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-4 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
         Guidance only, not legal advice. Rules, fees, and wait times change — always
         check the official government links above before you apply or pay any fees.
+        Borderless AI — Free Visa Checker, by Ghulam Mustafa / GM Labs.
       </p>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-3 backdrop-blur sm:hidden print:hidden">
+        <Link
+          href={`/form?region=${page.regionParam}`}
+          className="flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25"
+        >
+          Check my chances — free
+        </Link>
+      </div>
     </main>
   );
 }

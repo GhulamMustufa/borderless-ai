@@ -1,5 +1,6 @@
 import type { RankedPathway } from "@/lib/types";
 import { useState } from "react";
+import { scoreBand, statusLabel } from "@/lib/score-labels";
 
 function getStatusStyling(status: string) {
   switch (status) {
@@ -15,25 +16,13 @@ function getStatusStyling(status: string) {
   }
 }
 
-function getStatusLabel(status: string) {
-  switch (status) {
-    case "ELIGIBLE":
-    case "LIKELY_ELIGIBLE":
-      return "Strong Match";
-    case "CONDITIONALLY_ELIGIBLE":
-      return "Possible (Missing Items)";
-    case "BLOCKED":
-      return "Not Eligible Yet";
-    default:
-      return "Needs Double-Checking";
-  }
-}
+const getStatusLabel = statusLabel;
 
 // Simple heuristic for document readiness visualization
 function categorizeDocument(docName: string) {
   const lower = docName.toLowerCase();
   if (lower.includes("offer") || lower.includes("sponsor") || lower.includes("nomination") || lower.includes("reference")) {
-    return { type: "Employer / Sponsor", color: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60" };
+    return { type: "From the company", color: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60" };
   }
   if (lower.includes("passport") || lower.includes("resume") || lower.includes("cv") || lower.includes("degree") || lower.includes("ielts") || lower.includes("bank")) {
     return { type: "Easy to Prepare", color: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60" };
@@ -93,8 +82,8 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200">
-              Strength: {Math.round(safeScore)} / 100
+            <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${scoreBand(safeScore).badgeClass}`}>
+              Full check score: {Math.round(safeScore)} / 100
             </span>
             <div className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold tracking-wide uppercase ${statusStyle}`}>
               {statusLabel}
@@ -124,7 +113,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
                 </h4>
                 <ul className="space-y-2">
                   {pathway.satisfiedRequirements?.filter(r => r.type === "points" || r.type === "hard" || r.type === "conditional").map(r => (
-                    <li key={r.id} className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 flex items-start gap-2">
+                    <li key={r.id} className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 flex items-start gap-2">
                       <span className="text-emerald-500 font-bold mt-[-1px]">✓</span>
                       <span>{r.description}</span>
                     </li>
@@ -142,14 +131,14 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
                 </h4>
                 <ul className="space-y-2">
                   {pathway.blockingRequirements?.map(r => (
-                    <li key={r.id} className="text-xs leading-relaxed text-rose-600 dark:text-rose-300 flex items-start gap-2 bg-rose-50 dark:bg-rose-950/50 px-2 py-1.5 rounded border border-rose-200 dark:border-rose-900/60">
-                      <span className="font-bold mt-[-1px]">MISSING:</span>
+                    <li key={r.id} className="text-[13px] leading-relaxed text-rose-600 dark:text-rose-300 flex items-start gap-2 bg-rose-50 dark:bg-rose-950/50 px-2 py-1.5 rounded border border-rose-200 dark:border-rose-900/60">
+                      <span className="font-bold mt-[-1px]">Still needed:</span>
                       <span>{r.description}</span>
                     </li>
                   ))}
                   {pathway.weaknesses?.map((w, idx) => (
-                    <li key={idx} className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 flex items-start gap-2">
-                      <span className="text-slate-400 dark:text-slate-500 mt-[-1px]">-</span>
+                    <li key={idx} className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 flex items-start gap-2">
+                      <span className="text-slate-500 dark:text-slate-400 mt-[-1px]">-</span>
                       <span>{w}</span>
                     </li>
                   ))}
@@ -183,12 +172,12 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
           {/* Score Breakdown */}
           <section>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Score Breakdown</h3>
-            <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Each part is scored out of 100. This is profile strength, not your approval chance.</p>
+            <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Each part is scored out of 100. This shows how strong your answers look, not your chance of approval.</p>
             <div className="space-y-3">
               {[
                 { label: "Meets Basic Rules", value: breakdown.eligibilityFit, color: "bg-blue-500" },
                 { label: "Education & Work", value: breakdown.profileStrength, color: "bg-violet-500" },
-                { label: "Overall Strength", value: breakdown.competitiveness, color: "bg-amber-500" },
+                { label: "How you compare", value: breakdown.competitiveness, color: scoreBand(breakdown.competitiveness).barClass },
               ].map(metric => {
                 const numericValue = typeof metric.value === "number" && !isNaN(metric.value) ? metric.value : 0;
                 const displayPct = Math.min(100, Math.max(0, Math.round(numericValue)));
@@ -216,7 +205,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
                 return (
                   <li key={idx} className="flex items-start justify-between gap-3 text-xs border-b border-slate-100 dark:border-slate-800 pb-2 last:border-0 last:pb-0">
                     <span className="text-slate-700 dark:text-slate-300">{doc}</span>
-                    <span className={`shrink-0 rounded px-1.5 py-0.5 border text-[10px] uppercase font-semibold ${cat.color}`}>
+                    <span className={`shrink-0 rounded px-1.5 py-0.5 border text-[13px] uppercase font-semibold ${cat.color}`}>
                       {cat.type}
                     </span>
                   </li>
@@ -232,7 +221,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
         <div className="flex justify-between items-center w-full">
           <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-400"></span>
-            Based on official government rules. Official source linked
+            Rules from official government pages. Official link
             {pathway.citations && pathway.citations.length > 0 ? " below" : ""} — rules
             change, so check the date and current rules on the government site.
           </p>
@@ -241,7 +230,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
               onClick={() => setShowSources(!showSources)}
               className="text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors flex items-center gap-1"
             >
-              {showSources ? "Hide Sources" : "View Official Sources"}
+              {showSources ? "Hide official links" : "See official government links"}
               <svg className={`h-3 w-3 transform transition-transform ${showSources ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
@@ -251,7 +240,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
         
         {showSources && pathway.citations && (
           <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 grid gap-3 animate-in fade-in slide-in-from-top-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Official Government Links</p>
+            <p className="text-[13px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Official government links</p>
             {pathway.citations.map((cite, idx) => (
               <a 
                 key={idx}
@@ -262,9 +251,9 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-800 dark:text-slate-200 group-hover:text-accent dark:group-hover:text-accent transition-colors line-clamp-1">{cite.title}</span>
-                  <span className="shrink-0 rounded-full bg-slate-100 dark:bg-slate-700 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-300">Official Gov Site</span>
+                  <span className="shrink-0 rounded-full bg-slate-100 dark:bg-slate-700 px-2 py-0.5 text-[13px] font-medium text-slate-500 dark:text-slate-300">Official site</span>
                 </div>
-                <span className="text-[11px] text-slate-400 dark:text-slate-500 line-clamp-1">{cite.url}</span>
+                <span className="text-[13px] text-slate-500 dark:text-slate-400 line-clamp-1">{cite.url}</span>
               </a>
             ))}
           </div>

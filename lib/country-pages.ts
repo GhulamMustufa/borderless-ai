@@ -522,7 +522,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
         },
       },
       {
-        name: "Orientation Year for Graduates",
+        name: "1-year graduate job-search visa (official name: Orientation Year)",
         whoFits:
           "One year to live and work freely in the Netherlands after a qualifying degree. No job offer needed to apply.",
         requirements: [
@@ -577,12 +577,12 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       "No Dutch job offer from a recognised sponsor yet",
       "Offered salary below the 2026 minimum for your age",
       "Salary quoted including holiday allowance — IND does not count it",
-      "Degree finished more than 3 years ago for the Orientation Year",
+      "Degree finished more than 3 years ago for the 1-year graduate visa",
     ],
     improve: [
       "Apply only to employers on the IND recognised sponsor register",
       "Check every offer against the 2026 minimum without holiday allowance before you sign",
-      "Recent graduate? Use the Orientation Year before the 3-year window closes",
+      "Recent graduate? Use the 1-year graduate visa before the 3-year window closes",
       "Plan early for permanent residence: 5 years in the Netherlands plus Dutch A2 civic integration",
     ],
     faqs: [
@@ -621,7 +621,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
     intro:
       "New Zealand residence routes are clear, but almost every route needs a New Zealand job offer from an accredited employer first. This free check scores your profile in about 2 minutes — no account, no card.",
     whoFor:
-      "Best for skilled workers who can get a New Zealand job offer from an INZ-accredited employer, paid at least NZD $35/hour (the SMC wage threshold from 9 March 2026), with IELTS 6.5+ English.",
+      "Best for skilled workers who can get a New Zealand job offer from a company approved by Immigration NZ, paid at least NZD $35/hour (minimum pay from 9 March 2026), with IELTS 6.5+ English.",
     routes: [
       {
         name: "Skilled Migrant Category Resident Visa (Points-based)",
@@ -685,7 +685,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
         whoFits:
           "Main work entry route, and often the first step before residence points. The employer must be accredited and pass a Job Check for your exact role before you apply.",
         requirements: [
-          "A job offer from an INZ-accredited employer who passes a Job Check — no job, no visa",
+          "A job offer from a company approved by Immigration NZ who passes a Job Check — no job, no visa",
           "One skill proof: Green List job, pay of NZD $70/hour or more, 2+ years relevant experience, or a relevant Level 4+ qualification (a bachelor's or higher counts for any job)",
           "Full-time work, at least 30 hours a week",
         ],
@@ -707,8 +707,8 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       },
     ],
     lowersScore: [
-      "No job offer from an INZ-accredited employer yet",
-      "Offered pay below NZD $35/hour (2026 SMC wage threshold)",
+      "No job offer from a company approved by Immigration NZ yet",
+      "Offered pay below NZD $35/hour (2026 minimum pay)",
       "SMC points short of 6 — overseas degree alone is usually not enough",
       "English below IELTS 6.5, or no English test yet",
       "Age over 55, or degree not assessed by NZQA (IQA) yet",
@@ -739,7 +739,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       },
       {
         q: "Where do these New Zealand rules come from?",
-        a: "From official Immigration New Zealand pages (immigration.govt.nz), linked on this page, checked 18 December 2026. Wage thresholds, Green List roles, and fees change, so always check the linked INZ page before you apply or pay any fees.",
+        a: "From official Immigration New Zealand pages (immigration.govt.nz), linked on this page, checked 18 December 2026. Minimum pay, most-needed job list roles, and fees change, so always check the linked INZ page before you apply or pay any fees.",
       },
     ],
   },

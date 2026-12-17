@@ -22,7 +22,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://borderless.ghulam-
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Borderless AI — Free Visa Eligibility Checker",
+    default: "Borderless AI — Free Visa Checker",
     template: "%s | Borderless AI",
   },
   description:
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Borderless AI",
-    title: "Borderless AI — Free Visa Eligibility Checker",
+    title: "Borderless AI — Free Visa Checker",
     description:
       "Check your visa chances in minutes using real government rules, clear checklists, and our AI Visa Assistant.",
     url: BASE_URL,
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Borderless AI — Free Visa Eligibility Checker",
+    title: "Borderless AI — Free Visa Checker",
     description:
       "Check your visa chances in minutes using real government rules, clear checklists, and our AI Visa Assistant.",
     // twitter:image comes from app/twitter-image.tsx (code-generated).

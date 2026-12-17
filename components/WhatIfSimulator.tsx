@@ -39,12 +39,12 @@ export function WhatIfSimulator({ initialProfile, onChange, onReset }: WhatIfSim
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </span>
-          What-If Simulator
+          Try changes to raise your score
         </h2>
         {isDirty && (
           <button 
             onClick={handleReset}
-            className="text-[11px] font-medium text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
+            className="text-[13px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
           >
             Reset
           </button>
@@ -52,7 +52,7 @@ export function WhatIfSimulator({ initialProfile, onChange, onReset }: WhatIfSim
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
-        Try changing your details below to see how your score would improve.
+        Move the sliders to see what could raise your score. This is only a guide — your full check score above does not change.
       </p>
 
       <div className="space-y-4">
