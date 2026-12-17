@@ -80,6 +80,15 @@ export async function POST(req: Request) {
     savingsUsd: Math.round(d.savingsUsd),
     goal: d.goal,
     ...(d.hasJobOffer !== undefined ? { hasJobOffer: d.hasJobOffer } : {}),
+    ...(d.targetRegion === "netherlands"
+      ? {
+          nlSalaryEurMonthly: d.nlSalaryEurMonthly ?? null,
+          nlRecognisedSponsor: d.nlRecognisedSponsor ?? "unknown",
+          graduationYear: d.graduationYear ?? null,
+          graduationPlace: d.graduationPlace ?? "other",
+          degreeEnglishTaught: d.degreeEnglishTaught ?? false,
+        }
+      : {}),
   };
 
   const apiKey = process.env.OPENAI_API_KEY;

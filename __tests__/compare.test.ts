@@ -16,10 +16,10 @@ const strongCanada: VisaProfile = {
 };
 
 describe("compareCountries", () => {
-  it("ranks all 5 live countries and flags the checked one", () => {
+  it("ranks all 6 live countries and flags the checked one", () => {
     const cards = compareCountries(strongCanada);
-    expect(cards).toHaveLength(5);
-    expect(cards.map((c) => c.rank)).toEqual([1, 2, 3, 4, 5]);
+    expect(cards).toHaveLength(6);
+    expect(cards.map((c) => c.rank)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(cards.find((c) => c.isCurrent)?.country).toBe("Canada");
     // No basic blockers for Canada/Australia with this profile; they lead.
     expect(cards.slice(0, 2).map((c) => c.country).sort()).toEqual(["Australia", "Canada"]);
@@ -59,10 +59,12 @@ describe("compareCountries", () => {
       goal: "work",
     };
     const cards = compareCountries(weak);
-    expect(cards).toHaveLength(5);
+    expect(cards).toHaveLength(6);
     for (const card of cards) {
-      expect(card.basicFit).toBeGreaterThanOrEqual(0);
-      expect(card.basicFit).toBeLessThanOrEqual(100);
+      if (card.basicFit != null) {
+        expect(card.basicFit).toBeGreaterThanOrEqual(0);
+        expect(card.basicFit).toBeLessThanOrEqual(100);
+      }
       expect(card.nextStep.length).toBeGreaterThan(0);
       expect(card.rulesMet + card.missingRules.length).toBe(card.rulesTotal);
     }

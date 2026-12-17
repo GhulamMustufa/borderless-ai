@@ -19,12 +19,13 @@ import {
   formatResultContextForPrompt,
 } from '@/lib/result-context';
 
-const CONTEXT_REGION_COUNTRIES: Record<string, Array<'Canada' | 'United Kingdom' | 'United States' | 'Australia' | 'New Zealand' | 'Germany' | 'Sweden' | 'Denmark' | 'Norway' | 'Finland'>> = {
+const CONTEXT_REGION_COUNTRIES: Record<string, Array<'Canada' | 'United Kingdom' | 'United States' | 'Australia' | 'New Zealand' | 'Germany' | 'Sweden' | 'Denmark' | 'Norway' | 'Finland' | 'Netherlands'>> = {
   canada: ['Canada'],
   uk: ['United Kingdom'],
   usa: ['United States'],
   'australia-new-zealand': ['Australia', 'New Zealand'],
   'germany-nordics': ['Germany', 'Sweden', 'Denmark', 'Norway', 'Finland'],
+  netherlands: ['Netherlands'],
 };
 
 async function createStaticChatStreamResponse(

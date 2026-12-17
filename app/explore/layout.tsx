@@ -3,11 +3,11 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Explore Visa Options by Region",
   description:
-    "Compare visa costs, difficulty, and processing speed across 14 global regions—find the best option for work, study, or permanent stay.",
+    "Compare visa costs, difficulty, and processing speed across 15 global regions—find the best option for work, study, or permanent stay.",
   openGraph: {
     title: "Explore Visa Options by Region — Borderless AI",
     description:
-      "Compare visa costs, difficulty, and processing speed across 14 global regions before checking your chances.",
+      "Compare visa costs, difficulty, and processing speed across 15 global regions before checking your chances.",
     url: "https://borderless.ghulam-mustafa.com/explore",
   },
   alternates: {

@@ -5,6 +5,7 @@ export type TargetRegion =
   | "uk"
   | "australia-new-zealand"
   | "germany-nordics"
+  | "netherlands"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -31,6 +32,12 @@ export type VisaProfile = {
   savingsUsd: number;
   goal: Goal;
   hasJobOffer?: boolean;
+  // Netherlands-only answers (asked only when Netherlands is selected).
+  nlSalaryEurMonthly?: number | null;
+  nlRecognisedSponsor?: "yes" | "no" | "unknown";
+  graduationYear?: number | null;
+  graduationPlace?: "netherlands" | "foreign_top200" | "erasmus_mundus" | "other";
+  degreeEnglishTaught?: boolean;
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -42,6 +49,16 @@ export type NormalizedProfile = {
   isSTEM: boolean;
   isHealthcare: boolean;
   hasJobOffer?: boolean;
+  // Derived Netherlands fixed-rules flags (lib/netherlands.ts).
+  nlSalaryThreshold2026?: number;
+  nlSalaryKnown?: boolean;
+  nlSalaryMeetsThreshold?: boolean;
+  nlSponsorOk?: boolean;
+  nlOrientationDegreeOk?: boolean;
+  nlOrientationWithin3Years?: boolean;
+  nlOrientationEnglishOk?: boolean;
+  nlOrientationEligible?: boolean;
+  nlReducedEligible?: boolean;
 };
 
 export type VisaOption = {

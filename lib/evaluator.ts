@@ -90,6 +90,12 @@ export function findMatchingDomainPathway(
   if (/\bblue card\b/i.test(nameLower)) {
     return sameCountry.find((p) => p.id === "de-blue-card");
   }
+  if (/\b(highly skilled migrant|kennismigrant)\b/i.test(nameLower)) {
+    return sameCountry.find((p) => p.id === "nl-highly-skilled-migrant");
+  }
+  if (/\b(orientation year|zoekjaar)\b/i.test(nameLower)) {
+    return sameCountry.find((p) => p.id === "nl-orientation-year");
+  }
 
   return sameCountry.find(
     (p) => nameLower.includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(nameLower)

@@ -12,7 +12,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Visa check (no account needed)",
     body: [
-      "When you run a visa check, we save your answers (nationality, target region, age, education, work experience, type of work, English test and score, savings, goal, and job-offer answer if you give one), your result, the sources used, the time, and your IP address in our database. This happens even without an account. If you are signed in, the check is also linked to your account so you can see your history.",
+      "When you run a visa check, we save your answers (nationality, target region, age, education, work experience, type of work, English test and score, savings, goal, job-offer answer if you give one, and — for Netherlands checks only — offered salary, recognised-sponsor answer, graduation year/place, and degree-language answer), your result, the sources used, the time, and your IP address in our database. This happens even without an account. If you are signed in, the check is also linked to your account so you can see your history.",
       "Your answers are sent to OpenAI to help produce the result. Please do not type passport numbers, bank account numbers, or other secrets into any field — the checker does not need them.",
     ],
   },
