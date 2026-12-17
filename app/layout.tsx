@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 import { ClerkProvider } from '@clerk/nextjs';
 import "./globals.css";
 
@@ -93,6 +94,7 @@ export default function RootLayout({
           <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
           <Header />
           {children}
+          <Footer />
         </body>
       </html>
     </ClerkProvider>

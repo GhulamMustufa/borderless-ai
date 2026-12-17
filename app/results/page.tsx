@@ -279,6 +279,11 @@ export default function ResultsPage() {
               Profile strength — not your approval chance
             </span>
           </div>
+          <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            Guidance only, not legal advice. Official sources are linked on each
+            result below — rules change, so check the date and current rules on the
+            government site before you apply.
+          </p>
           {data.summary ? (
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{data.summary}</p>
           ) : null}

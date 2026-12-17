@@ -1,0 +1,57 @@
+import Link from "next/link";
+
+const LINKS = [
+  { href: "/form", label: "Visa Check" },
+  { href: "/explore", label: "Explore" },
+  { href: "/chat", label: "AI Chat (free account)" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+];
+
+export function Footer() {
+  return (
+    <footer className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0a0f1d] print:hidden">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="max-w-sm">
+            <p className="text-sm font-bold text-slate-900 dark:text-white">Borderless AI</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              By Ghulam Mustafa / GM Labs. Free visa eligibility checker for skilled
+              workers, backed by official government sources.
+            </p>
+            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+              Contact:{" "}
+              <a
+                href="mailto:ghulammustafa.mf@gmail.com"
+                className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+              >
+                ghulammustafa.mf@gmail.com
+              </a>
+            </p>
+          </div>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <a
+              href="mailto:ghulammustafa.mf@gmail.com"
+              className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400"
+            >
+              Contact
+            </a>
+          </nav>
+        </div>
+        <p className="mt-8 border-t border-slate-200 dark:border-slate-800 pt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          Guidance only, not legal advice. Always check official government links
+          before you apply or pay any fees. Visa rules change often.
+        </p>
+      </div>
+    </footer>
+  );
+}
