@@ -2,7 +2,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
 const authenticate = clerkMiddleware();
-const accountApi = /^\/api\/(chat|history|score|create-checkout|create-portal)(\/|$)/;
+const accountApi = /^\/api\/(chat|history|score|create-checkout|create-portal|admin)(\/|$)/;
 
 export default function middleware(req: NextRequest, evt: NextFetchEvent) {
   if (!process.env.CLERK_SECRET_KEY?.trim() || !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim()) {
