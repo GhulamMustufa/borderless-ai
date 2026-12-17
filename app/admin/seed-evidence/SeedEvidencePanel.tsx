@@ -3,6 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SignInButton, useAuth } from "@clerk/nextjs";
+import {
+  buildSeedRequestInit,
+  seedErrorMessage,
+  shouldRetrySeed,
+  type SeedErrorBody,
+} from "@/lib/seed-evidence-client";
 
 export type SeedCountryCard = {
   id: string;
@@ -22,7 +28,7 @@ type State =
   | { kind: "error"; message: string };
 
 export function SeedEvidencePanel({ countries }: { countries: SeedCountryCard[] }) {
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, getToken } = useAuth();
   const [states, setStates] = useState<Record<string, State>>({});
   // Never hang on "Checking sign-in…" if auth is slow/unavailable:
   // after a few seconds show the sign-in prompt (server still enforces owner).
@@ -36,23 +42,41 @@ export function SeedEvidencePanel({ countries }: { countries: SeedCountryCard[] 
   async function seed(country: SeedCountryCard) {
     setStates((prev) => ({ ...prev, [country.id]: { kind: "working" } }));
     try {
-      const res = await fetch("/api/admin/seed-evidence", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ country: country.id }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        seeded?: number;
-        error?: string;
-      };
-      if (!res.ok) {
+      // Send the Clerk session token explicitly: relying on the session
+      // cookie alone left the owner signed in on the client while the
+      // server saw no userId (401 "Sign in first.", 17 Dec 2026).
+      let res: Response | null = null;
+      let data: { seeded?: number } & SeedErrorBody = {};
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const token = await getToken(
+          attempt > 0 ? { skipCache: true } : undefined,
+        ).catch(() => null);
+        if (!token) {
+          setStates((prev) => ({
+            ...prev,
+            [country.id]: {
+              kind: "error",
+              message:
+                "Your sign-in session token is missing. Sign out, sign in again with the owner account, then click seed once more.",
+            },
+          }));
+          return;
+        }
+        res = await fetch(
+          "/api/admin/seed-evidence",
+          buildSeedRequestInit(country.id, token),
+        );
+        data = (await res.json().catch(() => ({}))) as {
+          seeded?: number;
+        } & SeedErrorBody;
+        if (!shouldRetrySeed(res.status, attempt)) break;
+      }
+      if (!res || !res.ok) {
         setStates((prev) => ({
           ...prev,
           [country.id]: {
             kind: "error",
-            message:
-              data.error ??
-              `Something went wrong. The ${country.name} check is unchanged; please try again.`,
+            message: seedErrorMessage(res?.status ?? 0, data, country.name),
           },
         }));
         return;

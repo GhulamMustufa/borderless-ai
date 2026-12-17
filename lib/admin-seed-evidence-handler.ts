@@ -17,10 +17,36 @@ import { seedEvidenceCountry } from "./evidence-seed";
  * never duplicates. Response carries counts and source ids only — no
  * secrets, no content.
  */
-export async function handleSeedEvidence(countryId: unknown) {
+export async function handleSeedEvidence(countryId: unknown, req?: Request) {
   const { userId } = await auth();
   if (!userId) {
-    return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+    // Distinguish "no session arrived" from "session arrived but Clerk
+    // could not verify it" (e.g. publishable/secret key instance
+    // mismatch). Presence booleans only — never log token/cookie values.
+    const hasBearer = Boolean(
+      req?.headers.get("authorization")?.startsWith("Bearer "),
+    );
+    const hasSessionCookie = Boolean(
+      req?.headers.get("cookie")?.includes("__session"),
+    );
+    console.error("Seed evidence 401: no server userId", {
+      hasBearer,
+      hasSessionCookie,
+    });
+    return NextResponse.json(
+      hasBearer
+        ? {
+            error:
+              "Your sign-in session was sent but the server could not verify it. Sign out, sign in again with the owner account, then click seed once more. If it still fails, the Clerk keys on the server need checking.",
+            code: "SESSION_TOKEN_REJECTED",
+          }
+        : {
+            error:
+              "Your sign-in session did not reach the server. Sign out, sign in again with the owner account, then click seed once more.",
+            code: "SESSION_NOT_RECEIVED",
+          },
+      { status: 401 },
+    );
   }
 
   const user = await currentUser();
@@ -31,7 +57,11 @@ export async function handleSeedEvidence(countryId: unknown) {
 
   if (!isOwnerEmail(primaryEmail)) {
     return NextResponse.json(
-      { error: "This action is only for the site owner." },
+      {
+        error:
+          "You are signed in, but this action is only for the site owner account.",
+        code: "OWNER_ONLY",
+      },
       { status: 403 },
     );
   }
