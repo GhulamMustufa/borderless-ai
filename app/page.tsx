@@ -284,7 +284,11 @@ export default function Home() {
                   ? "/uk-work-visa-eligibility-checker"
                   : id === "germany-nordics"
                     ? "/germany-work-visa-eligibility-checker"
-                    : null;
+                    : id === "usa"
+                      ? "/usa-work-visa-eligibility-checker"
+                      : id === "australia-new-zealand"
+                        ? "/australia-visa-eligibility-checker"
+                        : null;
             const chipClass = live
               ? "rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs"
               : "rounded-full border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400";
