@@ -33,13 +33,17 @@ function matchesGoal(goal: GoalFilter, regionText: string): boolean {
   return /(pr|permanent residen|stay permanently|permanent stay|citizenship|long-term)/i.test(regionText);
 }
 
+const PAGE_SIZE = 6;
+
 export default function ExplorePage() {
   const [goal, setGoal] = useState<GoalFilter>("Any");
   const [budget, setBudget] = useState<BudgetFilter>("Any");
   const [difficulty, setDifficulty] = useState<DifficultyFilter>("Any");
+  const [showAll, setShowAll] = useState(false);
+  const [openProsId, setOpenProsId] = useState<string | null>(null);
 
-  const cards = useMemo(() => {
-    return REGIONS.map((region) => {
+  const filtered = useMemo(() => {
+    return REGIONS.filter((region) => {
       const regionText = [
         region.name,
         region.shortDescription,
@@ -47,14 +51,29 @@ export default function ExplorePage() {
         ...region.pros,
         ...region.cons,
       ].join(" ");
-      const goalMatch = matchesGoal(goal, regionText);
-      const budgetMatch = budget === "Any" || region.cost === budget;
-      const difficultyMatch =
-        difficulty === "Any" || region.difficulty === difficulty;
-      const isMatch = goalMatch && budgetMatch && difficultyMatch;
-      return { region, isMatch };
+      return (
+        matchesGoal(goal, regionText) &&
+        (budget === "Any" || region.cost === budget) &&
+        (difficulty === "Any" || region.difficulty === difficulty)
+      );
     });
   }, [goal, budget, difficulty]);
+
+  const visible = showAll ? filtered : filtered.slice(0, PAGE_SIZE);
+  const hasFilters = goal !== "Any" || budget !== "Any" || difficulty !== "Any";
+
+  const resetFilters = () => {
+    setGoal("Any");
+    setBudget("Any");
+    setDifficulty("Any");
+    setShowAll(false);
+    setOpenProsId(null);
+  };
+
+  const onFilterChange = () => {
+    setShowAll(false);
+    setOpenProsId(null);
+  };
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -75,7 +94,7 @@ export default function ExplorePage() {
           <span className="mb-1 block font-medium text-slate-800 dark:text-slate-200">Your Main Goal</span>
           <select
             value={goal}
-            onChange={(e) => setGoal(e.target.value as GoalFilter)}
+            onChange={(e) => { setGoal(e.target.value as GoalFilter); onFilterChange(); }}
             className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 outline-none focus:border-accent focus:ring-4 focus:ring-[var(--ring)]"
           >
             <option value="Any">Any Goal</option>
@@ -88,7 +107,7 @@ export default function ExplorePage() {
           <span className="mb-1 block font-medium text-slate-800 dark:text-slate-200">Moving Budget</span>
           <select
             value={budget}
-            onChange={(e) => setBudget(e.target.value as BudgetFilter)}
+            onChange={(e) => { setBudget(e.target.value as BudgetFilter); onFilterChange(); }}
             className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 outline-none focus:border-accent focus:ring-4 focus:ring-[var(--ring)]"
           >
             <option value="Any">Any Budget</option>
@@ -101,7 +120,7 @@ export default function ExplorePage() {
           <span className="mb-1 block font-medium text-slate-800 dark:text-slate-200">Visa Difficulty</span>
           <select
             value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value as DifficultyFilter)}
+            onChange={(e) => { setDifficulty(e.target.value as DifficultyFilter); onFilterChange(); }}
             className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 outline-none focus:border-accent focus:ring-4 focus:ring-[var(--ring)]"
           >
             <option value="Any">Any Difficulty</option>
@@ -112,15 +131,43 @@ export default function ExplorePage() {
         </label>
       </div>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map(({ region, isMatch }) => (
+      <div className="mx-auto mt-6 flex max-w-4xl flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate-600 dark:text-slate-300" role="status">
+          Showing <strong className="text-slate-900 dark:text-white">{filtered.length}</strong>{" "}
+          {filtered.length === 1 ? "region" : "regions"}
+          {filtered.length > PAGE_SIZE && !showAll ? ` (first ${PAGE_SIZE})` : ""}
+        </p>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="mx-auto mt-10 max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-card p-8 text-center shadow-soft">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">No regions match those filters</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Try a different goal, budget, or difficulty — or clear the filters to see all 14 regions again.
+          </p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white transition hover:bg-indigo-600"
+          >
+            Clear filters
+          </button>
+        </div>
+      ) : (
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {visible.map((region) => (
           <article
             key={region.id}
-            className={`flex h-full flex-col rounded-2xl border bg-card p-5 shadow-soft transition-all ${
-              isMatch
-                ? "border-accent ring-2 ring-accent/40"
-                : "border-slate-200 dark:border-slate-800 opacity-45 saturate-50"
-            }`}
+            className="flex h-full flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-card p-5 shadow-soft"
           >
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{region.name}</h2>
@@ -162,10 +209,17 @@ export default function ExplorePage() {
               </p>
             </div>
 
-            <details className="mt-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 p-3">
-              <summary className="cursor-pointer text-sm font-medium text-slate-800 dark:text-slate-200">
-                Pros &amp; Cons
-              </summary>
+            <div className="mt-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 p-3">
+              <button
+                type="button"
+                aria-expanded={openProsId === region.id}
+                onClick={() => setOpenProsId(openProsId === region.id ? null : region.id)}
+                className="flex w-full items-center justify-between text-left text-sm font-medium text-slate-800 dark:text-slate-200"
+              >
+                <span>Pros &amp; Cons</span>
+                <span aria-hidden="true">{openProsId === region.id ? "⌃" : "⌄"}</span>
+              </button>
+              {openProsId === region.id && (
               <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                 <div>
                   <p className="font-semibold text-emerald-700 dark:text-emerald-400">Pros</p>
@@ -184,7 +238,8 @@ export default function ExplorePage() {
                   </ul>
                 </div>
               </div>
-            </details>
+              )}
+            </div>
 
             <div className="mt-5 pt-1">
               {isCertifiedExploreRegion(region.id) ? (
@@ -206,6 +261,19 @@ export default function ExplorePage() {
           </article>
         ))}
       </div>
+      )}
+
+      {filtered.length > PAGE_SIZE && (
+        <div className="mt-8 text-center">
+          <button
+            type="button"
+            onClick={() => setShowAll(!showAll)}
+            className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            {showAll ? "Show less" : `Show all ${filtered.length} regions`}
+          </button>
+        </div>
+      )}
     </main>
   );
 }

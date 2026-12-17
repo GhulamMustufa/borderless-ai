@@ -14,6 +14,18 @@ import {
   isContextualImmigrationFollowUp,
   resolveThreadCountryContext,
 } from '@/lib/countries';
+import {
+  sanitizeResultContext,
+  formatResultContextForPrompt,
+} from '@/lib/result-context';
+
+const CONTEXT_REGION_COUNTRIES: Record<string, Array<'Canada' | 'United Kingdom' | 'United States' | 'Australia' | 'New Zealand' | 'Germany' | 'Sweden' | 'Denmark' | 'Norway' | 'Finland'>> = {
+  canada: ['Canada'],
+  uk: ['United Kingdom'],
+  usa: ['United States'],
+  'australia-new-zealand': ['Australia', 'New Zealand'],
+  'germany-nordics': ['Germany', 'Sweden', 'Denmark', 'Norway', 'Finland'],
+};
 
 async function createStaticChatStreamResponse(
   text: string,
@@ -119,6 +131,11 @@ export async function POST(req: Request) {
     }
 
     const { messages, threadId: requestedThreadId } = parsedBody;
+    // Untrusted browser data: only known fields survive sanitising.
+    const resultContext = sanitizeResultContext(parsedBody.resultContext);
+    const resultContextPrompt = resultContext
+      ? `\n\n${formatResultContextForPrompt(resultContext)}`
+      : '';
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return new Response(JSON.stringify({ error: 'Please include at least one message.' }), {
@@ -171,9 +188,16 @@ export async function POST(req: Request) {
     const threadContext = resolveThreadCountryContext(messages);
     const isLegalInquiry = isContextualImmigrationFollowUp(
       userQuery,
-      threadContext.hasPriorImmigrationTurn
+      threadContext.hasPriorImmigrationTurn || !!resultContext
     );
-    const detectedCountries = threadContext.countries;
+    // If the user came from a result and did not name a country, scope
+    // evidence retrieval to that result's certified region.
+    const contextCountries =
+      resultContext && threadContext.countries.length === 0 && threadContext.unsupportedCountries.length === 0
+        ? CONTEXT_REGION_COUNTRIES[resultContext.region] ?? []
+        : [];
+    const detectedCountries =
+      threadContext.countries.length > 0 ? threadContext.countries : contextCountries;
     const unsupportedCountries = threadContext.unsupportedCountries;
 
     // ------------------------------------------------------------------------
@@ -262,6 +286,7 @@ IMPORTANT RULES:
 
 OFFICIAL EVIDENCE:
 ${contextString}
+${resultContextPrompt}
 `;
 
       const result = streamText({
@@ -286,7 +311,7 @@ ${contextString}
     // ------------------------------------------------------------------------
     const generalSystemPrompt = `You are Borderless AI, a friendly visa assistant helping people explore work, study, and long-term moving options abroad.
 Answer the user's general questions, greetings, or website help questions in simple, everyday English.
-If the user asks for specific visa rules or requirements, kindly ask which country they want to move to so you can check the official rules for that country.`;
+If the user asks for specific visa rules or requirements, kindly ask which country they want to move to so you can check the official rules for that country. Do not invent visa rules.${resultContextPrompt}`;
 
     const result = streamText({
       model: openai('gpt-4o-mini'),

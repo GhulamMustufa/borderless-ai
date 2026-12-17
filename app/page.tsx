@@ -9,6 +9,7 @@ import {
 } from "@/lib/submissions";
 import { DEMO_RESULT } from "@/lib/demo";
 import { SAMPLE_RESULT_STORAGE_KEY } from "@/lib/storage";
+import { trackEvent } from "@/lib/analytics";
 import { CERTIFIED_TARGET_REGIONS } from "@/lib/regions";
 import type { TargetRegion } from "@/lib/types";
 
@@ -111,6 +112,7 @@ export default function Home() {
   }, []);
 
   const handleTryDemo = () => {
+    trackEvent("sample_viewed");
     sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(DEMO_RESULT));
     router.push("/results?sample=1");
   };

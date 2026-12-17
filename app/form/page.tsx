@@ -8,6 +8,7 @@ import { RESULT_STORAGE_KEY, SAMPLE_RESULT_STORAGE_KEY } from "@/lib/storage";
 import { pushRecentSubmission } from "@/lib/submissions";
 import { DEMO_PRESETS } from "@/lib/demo";
 import { CERTIFIED_TARGET_REGIONS, EXPLORE_TO_FORM_REGION_MAP } from "@/lib/regions";
+import { trackEvent } from "@/lib/analytics";
 
 const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "canada", value: "canada", label: "Canada" },
@@ -238,6 +239,7 @@ export default function FormPage() {
     const hasJobOffer = fd.get("hasJobOffer") === "on";
 
     setSubmitting(true);
+    trackEvent("check_started", targetRegion);
     try {
       const res = await fetch("/api/score", {
         method: "POST",
@@ -296,6 +298,7 @@ export default function FormPage() {
         fieldOfWork,
       };
       pushRecentSubmission(logEntry);
+      trackEvent("check_completed", targetRegion);
       router.push("/results");
     } catch {
       setError("Network error—try again.");
@@ -330,6 +333,7 @@ export default function FormPage() {
                 key={preset.id}
                 type="button"
                 onClick={() => {
+                  trackEvent("sample_viewed");
                   sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(preset.result));
                   router.push("/results?sample=1");
                 }}
