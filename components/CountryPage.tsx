@@ -87,7 +87,7 @@ export function CountryPage({ page }: { page: CountryPageData }) {
       <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">{page.intro}</p>
       <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{page.whoFor}</p>
       <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-        By Ghulam Mustafa, GM Labs · Last updated 17 December 2026
+        By Ghulam Mustafa, GM Labs · Last updated {page.updated ?? "17 December 2026"}
       </p>
 
       <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">

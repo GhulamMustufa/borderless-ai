@@ -23,7 +23,8 @@ type HistoryItem = {
 const REGIONS: Array<{ value: TargetRegion; label: string }> = [
   { value: "canada", label: "Canada" },
   { value: "uk", label: "UK" },
-  { value: "australia-new-zealand", label: "Australia/New Zealand" },
+  { value: "australia-new-zealand", label: "Australia" },
+  { value: "new-zealand", label: "New Zealand" },
   { value: "germany-nordics", label: "Germany/Northern Europe" },
   { value: "netherlands", label: "Netherlands" },
   { value: "southern-europe", label: "Southern Europe" },

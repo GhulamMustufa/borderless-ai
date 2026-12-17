@@ -46,7 +46,7 @@ describe("Platform Contract & Regression Suite", () => {
     vi.clearAllMocks();
   });
 
-  it("REGIONS -> /form?region=... mapping covers every /explore region card (including anz)", () => {
+  it("REGIONS -> /form?region=... mapping covers every /explore region card (including legacy anz)", () => {
     for (const region of REGIONS) {
       expect(EXPLORE_TO_FORM_REGION_MAP[region.id]).toBeDefined();
     }

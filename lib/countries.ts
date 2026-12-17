@@ -97,7 +97,9 @@ const SINGLE_COUNTRY_MAP: Record<string, CanonicalCountry> = {
 
 // Multi-country regional groupings (explicitly maps regional slugs to discrete countries)
 const MULTI_COUNTRY_REGIONS: Record<string, CanonicalCountry[]> = {
-  "australia new zealand": ["Australia", "New Zealand"],
+  // Note: the legacy targetRegion id "australia-new-zealand" is handled in
+  // resolveRegionCountries below — since the NZ split it means Australia
+  // only, so saved results keep working without pulling NZ evidence.
   "australia and new zealand": ["Australia", "New Zealand"],
   "germany nordics": ["Germany", "Denmark", "Sweden", "Norway", "Finland"],
   "germany and nordics": ["Germany", "Denmark", "Sweden", "Norway", "Finland"],
@@ -167,6 +169,11 @@ export function resolveRegionCountries(input: string | null | undefined): Canoni
   const cleaned = cleanInput(input);
   if (!cleaned) {
     throw new UnsupportedCountryError(input || "unknown");
+  }
+
+  // Legacy id from before the Australia/NZ split: Australia only now.
+  if (cleaned === "australia new zealand") {
+    return ["Australia"];
   }
 
   // 1. Check multi-country regions

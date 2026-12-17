@@ -96,6 +96,15 @@ export function findMatchingDomainPathway(
   if (/\b(orientation year|zoekjaar)\b/i.test(nameLower)) {
     return sameCountry.find((p) => p.id === "nl-orientation-year");
   }
+  if (/\b(skilled migrant|smc)\b/i.test(nameLower)) {
+    return sameCountry.find((p) => p.id === "nz-smc-points");
+  }
+  if (/\b(straight to residence|green list)\b/i.test(nameLower)) {
+    return sameCountry.find((p) => p.id === "nz-green-list-tier1");
+  }
+  if (/\b(accredited employer|aewv)\b/i.test(nameLower)) {
+    return sameCountry.find((p) => p.id === "nz-aewv");
+  }
 
   return sameCountry.find(
     (p) => nameLower.includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(nameLower)

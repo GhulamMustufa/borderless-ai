@@ -43,7 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...COUNTRY_PAGES.map((page) => ({
       url: `${BASE_URL}/${page.slug}`,
-      lastModified: new Date("2026-12-17"),
+      lastModified: new Date(page.updated ? "2026-12-18" : "2026-12-17"),
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),

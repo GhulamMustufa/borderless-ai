@@ -472,5 +472,230 @@
         "condition": { "operator": ">=", "field": "original.yearsExperience", "value": 3 }
       }
     ]
-  }
+  },
+    {
+      "id": "nz-smc-points",
+      "region": "new-zealand",
+      "country": "New Zealand",
+      "name": "Skilled Migrant Category Resident Visa (Points-based)",
+      "shortDescription": "Residence route needing 6 skilled resident points, a skilled job offer with an accredited employer, age 55 or younger, and IELTS 6.5+ English.",
+      "requirements": [
+        {
+          "id": "req-nz-smc-age",
+          "type": "hard",
+          "description": "Age 55 or younger when you apply.",
+          "pointsAwarded": 10,
+          "resolutionActionName": "Apply before you turn 56 — age 55 or younger is a hard rule",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzAgeOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-nz-smc-offer",
+          "type": "hard",
+          "description": "A skilled job offer in New Zealand from an INZ-accredited employer.",
+          "pointsAwarded": 25,
+          "resolutionActionName": "Get a job offer from an INZ-accredited employer in New Zealand",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzOfferOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-nz-smc-pay",
+          "type": "hard",
+          "description": "Job pays at least the SMC wage threshold: NZD $35.00/hour from 9 March 2026 (ANZSCO levels 1–3).",
+          "pointsAwarded": 20,
+          "resolutionActionName": "Check the offered pay is at least NZD $35/hour (2026 threshold)",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzPayMeetsThreshold",
+            "value": true
+          }
+        },
+        {
+          "id": "req-nz-smc-english",
+          "type": "hard",
+          "description": "English IELTS 6.5+ overall (or TOEFL iBT 79+).",
+          "pointsAwarded": 20,
+          "resolutionActionName": "Pass IELTS with 6.5+ overall",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzEnglishOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-nz-smc-points",
+          "type": "hard",
+          "description": "6 skilled resident points (overseas Bachelor's 4 / Master's 5 / PhD 6, plus 1–3 for skilled work in New Zealand).",
+          "pointsAwarded": 25,
+          "resolutionActionName": "Reach 6 SMC points — New Zealand skilled work experience tops up degree points",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzSmcPointsOk",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "nz-green-list-tier1",
+      "region": "new-zealand",
+      "country": "New Zealand",
+      "name": "Straight to Residence Visa (Green List Tier 1)",
+      "shortDescription": "Fastest residence route if your exact job is Green List Tier 1 with an accredited employer. Check your exact occupation on the official Green List — never guess the tier.",
+      "requirements": [
+        {
+          "id": "req-nz-gl-age",
+          "type": "hard",
+          "description": "Age 55 or younger when you apply.",
+          "pointsAwarded": 15,
+          "resolutionActionName": "Apply before you turn 56 — age 55 or younger is a hard rule",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzAgeOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-nz-gl-offer",
+          "type": "hard",
+          "description": "A Green List Tier 1 job offer from an INZ-accredited employer.",
+          "pointsAwarded": 35,
+          "resolutionActionName": "Check your exact job on the official Green List, then target accredited employers",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzGreenListOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-nz-gl-pay",
+          "type": "hard",
+          "description": "Pay at least the Green List rate for your role, or NZD $35.00/hour if no rate is specified.",
+          "pointsAwarded": 25,
+          "resolutionActionName": "Check the role's Green List pay rate on immigration.govt.nz",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzPayMeetsThreshold",
+            "value": true
+          }
+        },
+        {
+          "id": "req-nz-gl-english",
+          "type": "hard",
+          "description": "English IELTS 6.5+ overall (or TOEFL iBT 79+).",
+          "pointsAwarded": 25,
+          "resolutionActionName": "Pass IELTS with 6.5+ overall",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzEnglishOk",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "nz-aewv",
+      "region": "new-zealand",
+      "country": "New Zealand",
+      "name": "Accredited Employer Work Visa",
+      "shortDescription": "Main work entry route: accredited employer + Job Check first, then the worker applies. Often the first step before residence points.",
+      "requirements": [
+        {
+          "id": "req-nz-aewv-offer",
+          "type": "hard",
+          "description": "A job offer from an INZ-accredited employer who passes a Job Check for your role.",
+          "pointsAwarded": 60,
+          "resolutionActionName": "Get a job offer from an INZ-accredited employer — never pay anyone for a job offer",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzOfferOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-nz-aewv-skill",
+          "type": "hard",
+          "description": "One skill proof: 2+ years relevant experience, a relevant Level 4+ qualification, a Green List job, or pay of NZD $70/hour or more.",
+          "pointsAwarded": 40,
+          "resolutionActionName": "Build 2+ years of relevant experience or finish a bachelor's degree",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "nzAewvSkillOk",
+            "value": true
+          }
+        }
+      ]
+    }
 ]

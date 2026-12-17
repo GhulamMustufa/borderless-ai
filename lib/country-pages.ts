@@ -22,12 +22,15 @@ export type CountryPageData = {
   lowersScore: string[];
   improve: string[];
   faqs: { q: string; a: string }[];
+  updated?: string;
 };
 
 // Content is taken from existing repo data (lib/regions.ts, data/pathways.json,
 // lib/demo.ts). Netherlands content comes from official IND pages researched
 // 17 Dec 2026; amounts are labelled with their year because IND amounts change
-// every 1 January.
+// every 1 January. New Zealand content comes from official INZ pages
+// researched 17 Dec 2026 and re-verified 18 Dec 2026; the SMC wage
+// threshold (NZD $35/hour from 9 Mar 2026) updates yearly.
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -412,9 +415,9 @@ export const COUNTRY_PAGES: CountryPageData[] = [
     description:
       "Free Australia visa eligibility checker for skilled workers. See if you fit the Skilled Independent (Subclass 189) route, what holds you back, documents to prepare, and official Home Affairs links. No account needed.",
     intro:
-      "Australia has points-based visas focused on jobs that are in high demand. This free check scores your profile in about 2 minutes — no account, no card. In our checker this region is labelled Australia / New Zealand, and the route scored below is the Australia route.",
+      "Australia has points-based visas focused on jobs that are in high demand. This free check scores your profile for Australia in about 2 minutes — no account, no card. New Zealand has its own separate checker and guide.",
     whoFor:
-      "Best for degree holders working in shortage jobs with strong English test scores. This page covers the Australia route in our checker — it does not promise a separate New Zealand score.",
+      "Best for degree holders working in shortage jobs with strong English test scores. This page covers Australia only — use the New Zealand checker for New Zealand routes.",
     routes: [
       {
         name: "Skilled Independent Visa (Subclass 189)",
@@ -461,7 +464,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       },
       {
         q: "Does this page also score New Zealand?",
-        a: "Our checker region is labelled Australia / New Zealand, but the route scored on this page is Australia's Skilled Independent Visa (Subclass 189). We do not promise a separate New Zealand score here.",
+        a: "No. This page scores Australia's Skilled Independent Visa (Subclass 189) only. New Zealand has a separate checker and guide — see the other country checkers below.",
       },
       {
         q: "What does the Australia strength score mean?",
@@ -602,6 +605,141 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       {
         q: "Where do these Netherlands rules come from?",
         a: "From official IND pages (ind.nl), linked on this page. Salary amounts and fees change every 1 January, so always check the linked IND page before you apply or pay any fees.",
+      },
+    ],
+  },
+  {
+    slug: "new-zealand-work-visa-eligibility-checker",
+    country: "New Zealand",
+    flag: "🇳🇿",
+    regionParam: "new-zealand",
+    updated: "18 December 2026",
+    h1: "New Zealand Work Visa Eligibility Checker for Skilled Workers",
+    title: "New Zealand Work Visa Eligibility Checker — Free SMC & Green List Check",
+    description:
+      "Free New Zealand work visa eligibility checker. See your Skilled Migrant Category points (6 needed), Green List and AEWV fit, what holds you back, and official INZ links. No account needed.",
+    intro:
+      "New Zealand residence routes are clear, but almost every route needs a New Zealand job offer from an accredited employer first. This free check scores your profile in about 2 minutes — no account, no card.",
+    whoFor:
+      "Best for skilled workers who can get a New Zealand job offer from an INZ-accredited employer, paid at least NZD $35/hour (the SMC wage threshold from 9 March 2026), with IELTS 6.5+ English.",
+    routes: [
+      {
+        name: "Skilled Migrant Category Resident Visa (Points-based)",
+        whoFits:
+          "Main residence route. You need 6 skilled resident points, a skilled job offer with an accredited employer, age 55 or younger, and IELTS 6.5+ English.",
+        requirements: [
+          "6 skilled resident points: 3–6 from ONE category (qualification, NZ occupational registration, or income), plus 1–3 for skilled work experience in New Zealand",
+          "Overseas degree points: Bachelor's 4, Master's 5 (bachelor's also required), PhD 6 — overseas degrees need an IQA from NZQA unless exempt",
+          "Skilled job or job offer with an INZ-accredited employer, full-time, paid at least NZD $35.00/hour from 9 March 2026 (ANZSCO levels 1–3)",
+          "Age 55 or younger, IELTS 6.5+ overall (or TOEFL iBT 79+), health and character checks",
+          "Free Expression of Interest first; if invited, apply within 4 months",
+        ],
+        blockers: [
+          "No New Zealand job offer yet — this route cannot start without an accredited employer",
+          "Overseas Bachelor's (4 points) or Master's (5 points) alone is short of 6 — most people top up with 1–2 years of skilled work in New Zealand",
+          "Overseas work experience gives no SMC points",
+          "English below IELTS 6.5, or age over 55",
+        ],
+        documents: [
+          "Employment agreement and job description (occupation, hours, pay)",
+          "Degree certificates and transcripts, plus IQA if your degree needs assessment",
+          "IELTS 6.5+ result (in-person test, no more than 2 years old)",
+          "Medical and chest X-ray, police certificates, passport and photo",
+          "IRD summary of earnings for New Zealand work experience, if claiming top-up points",
+        ],
+        waitNote: "Fee NZD $6,450 for most applicants (Fees Guide INZ 1028, May 2026); the Expression of Interest is free. Residence wait times change weekly — check the official INZ wait-times page.",
+        official: {
+          title: "Skilled Migrant Category Resident Visa — INZ (immigration.govt.nz)",
+          url: "https://www.immigration.govt.nz/visas/skilled-migrant-category-resident-visa/",
+        },
+      },
+      {
+        name: "Straight to Residence Visa (Green List Tier 1)",
+        whoFits:
+          "Fastest residence route if your exact job is on Green List Tier 1. No prior New Zealand work needed — but check your exact occupation on the official Green List, never guess the tier from a job title.",
+        requirements: [
+          "Job or job offer in a Green List Tier 1 role with an INZ-accredited employer",
+          "Full-time, permanent or fixed-term 12+ months, or contract 6+ months",
+          "Pay at least the rate specified for your role, or NZD $35.00/hour if no rate is specified — some roles need higher pay, registration, or a set qualification",
+          "Age 55 or younger, IELTS 6.5+ English, health and character checks",
+        ],
+        blockers: [
+          "Your exact occupation is not Tier 1, or you do not meet that role's pay, registration, or qualification rule",
+          "No job offer from an accredited employer yet",
+          "Tier 2 roles are different: they need 24 months of work in New Zealand first (Work to Residence)",
+        ],
+        documents: [
+          "Employment agreement showing the Tier 1 role, hours, and pay",
+          "Proof you meet the role's registration or qualification rule, if it has one",
+          "IELTS 6.5+ result, medical and chest X-ray, police certificates",
+          "Valid passport",
+        ],
+        waitNote: "Fee NZD $6,450 for most applicants (Fees Guide INZ 1028, May 2026). Check the official Green List for your exact role before you apply or pay.",
+        official: {
+          title: "Straight to Residence Visa — INZ (immigration.govt.nz)",
+          url: "https://www.immigration.govt.nz/visas/straight-to-residence-visa/",
+        },
+      },
+      {
+        name: "Accredited Employer Work Visa (AEWV)",
+        whoFits:
+          "Main work entry route, and often the first step before residence points. The employer must be accredited and pass a Job Check for your exact role before you apply.",
+        requirements: [
+          "A job offer from an INZ-accredited employer who passes a Job Check — no job, no visa",
+          "One skill proof: Green List job, pay of NZD $70/hour or more, 2+ years relevant experience, or a relevant Level 4+ qualification (a bachelor's or higher counts for any job)",
+          "Full-time work, at least 30 hours a week",
+        ],
+        blockers: [
+          "No New Zealand job offer yet, or the employer is not accredited",
+          "Fake job offers are a real scam risk — employers and agents must not charge you recruitment costs, so never pay anyone for a job offer",
+          "It is a work visa first, not residence — residence still needs SMC points or a Green List route",
+        ],
+        documents: [
+          "Employment agreement from the accredited employer",
+          "Degree certificates or proof of 2+ years relevant experience",
+          "Valid passport, medical and police certificates if asked",
+        ],
+        waitNote: "Fee NZD $1,540 (Fees Guide INZ 1028, May 2026); the employer pays accreditation and Job Check costs separately. Check INZ for current wait times.",
+        official: {
+          title: "Accredited Employer Work Visa — INZ (immigration.govt.nz)",
+          url: "https://www.immigration.govt.nz/visas/accredited-employer-work-visa-support-a-candidates-visa-application/",
+        },
+      },
+    ],
+    lowersScore: [
+      "No job offer from an INZ-accredited employer yet",
+      "Offered pay below NZD $35/hour (2026 SMC wage threshold)",
+      "SMC points short of 6 — overseas degree alone is usually not enough",
+      "English below IELTS 6.5, or no English test yet",
+      "Age over 55, or degree not assessed by NZQA (IQA) yet",
+    ],
+    improve: [
+      "Target INZ-accredited employers, and check your exact job on the official Green List",
+      "Get your degree assessed (IQA) and raise English to IELTS 6.5+ before you apply",
+      "Plan the AEWV first step: New Zealand skilled work adds 1–3 SMC top-up points",
+      "Never pay anyone for a job offer — employers cannot charge you recruitment costs",
+      "Plan long-term honestly: resident visa travel conditions expire after 2 years, Permanent Resident Visa may follow after 2 years as a resident if conditions are met, and citizenship may be possible after 5 years living in New Zealand as a resident — check govt.nz, nothing is promised",
+    ],
+    faqs: [
+      {
+        q: "Can I check my New Zealand visa chances for free?",
+        a: "Yes. The Borderless AI check is free, takes about 2 minutes, and needs no account or card. For New Zealand we also ask about your accredited-employer offer and hourly pay in NZD, because every route needs a job offer first.",
+      },
+      {
+        q: "How many SMC points do I need?",
+        a: "6 skilled resident points. An overseas Bachelor's gives 4, a Master's 5, and a PhD 6. Most people top up with skilled work experience in New Zealand: 1 year adds 1 point, 1.5 years adds 2, and 2 years adds 3. Overseas experience gives no SMC points.",
+      },
+      {
+        q: "Do I need a job offer for New Zealand?",
+        a: "Yes, for the routes in our checker. The employer must be INZ-accredited, and the job must pay at least NZD $35.00/hour from 9 March 2026 for SMC (ANZSCO levels 1–3). Green List Tier 1 roles may need a higher role rate — check the official Green List.",
+      },
+      {
+        q: "What does the New Zealand strength score mean?",
+        a: "It is profile strength out of 100, not your approval chance. A strict score shows weak spots early, before you spend NZD $6,450 on a residence application.",
+      },
+      {
+        q: "Where do these New Zealand rules come from?",
+        a: "From official Immigration New Zealand pages (immigration.govt.nz), linked on this page, checked 18 December 2026. Wage thresholds, Green List roles, and fees change, so always check the linked INZ page before you apply or pay any fees.",
       },
     ],
   },

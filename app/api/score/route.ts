@@ -90,6 +90,17 @@ export async function POST(req: Request) {
           degreeEnglishTaught: d.degreeEnglishTaught ?? false,
         }
       : {}),
+    ...(d.targetRegion === "new-zealand"
+      ? {
+          nzAccreditedOffer: d.nzAccreditedOffer ?? "unknown",
+          nzPayNzdHourly: d.nzPayNzdHourly ?? null,
+          nzSkilledWorkYears: d.nzSkilledWorkYears ?? null,
+          nzQualificationPlace: d.nzQualificationPlace ?? "overseas",
+          nzIqaStatus: d.nzIqaStatus ?? "unknown",
+          nzRegistration: d.nzRegistration ?? false,
+          nzGreenListTier1: d.nzGreenListTier1 ?? "unknown",
+        }
+      : {}),
   };
 
   if (!hasAiProvider()) {

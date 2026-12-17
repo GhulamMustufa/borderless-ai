@@ -23,7 +23,8 @@ const CONTEXT_REGION_COUNTRIES: Record<string, Array<'Canada' | 'United Kingdom'
   canada: ['Canada'],
   uk: ['United Kingdom'],
   usa: ['United States'],
-  'australia-new-zealand': ['Australia', 'New Zealand'],
+  'australia-new-zealand': ['Australia'],
+  'new-zealand': ['New Zealand'],
   'germany-nordics': ['Germany', 'Sweden', 'Denmark', 'Norway', 'Finland'],
   netherlands: ['Netherlands'],
 };

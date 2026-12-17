@@ -28,7 +28,7 @@ const homeJsonLd = [
     name: "Borderless AI",
     url: BASE_URL,
     description:
-      "Free visa eligibility checker and AI Visa Assistant backed by official government websites. Live scoring for 6 regions, 9 more coming soon.",
+      "Free visa eligibility checker and AI Visa Assistant backed by official government websites. Live scoring for 7 regions, 9 more coming soon.",
   },
   {
     "@context": "https://schema.org",
@@ -55,7 +55,8 @@ const homeJsonLd = [
 const REGIONS: Record<string, string> = {
   canada: "🇨🇦 Canada",
   uk: "🇬🇧 United Kingdom",
-  "australia-new-zealand": "🇦🇺 Australia / NZ",
+  "australia-new-zealand": "🇦🇺 Australia",
+  "new-zealand": "🇳🇿 New Zealand",
   "germany-nordics": "🇩🇪 Germany & EU Blue Card",
   netherlands: "🇳🇱 Netherlands",
   "southern-europe": "🇪🇸 Portugal & Spain Nomad",
@@ -273,7 +274,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 text-center">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Destinations</h2>
         <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500 dark:text-slate-400">
-          Live scoring is ready for 6 regions. The other 9 are coming soon — guides only for now.
+          Live scoring is ready for 7 regions. The other 9 are coming soon — guides only for now.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {Object.entries(REGIONS).map(([id, label]) => {
@@ -291,6 +292,8 @@ export default function Home() {
                         ? "/australia-visa-eligibility-checker"
                         : id === "netherlands"
                           ? "/netherlands-work-visa-eligibility-checker"
+                          : id === "new-zealand"
+                            ? "/new-zealand-work-visa-eligibility-checker"
                           : null;
             const chipClass = live
               ? "rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs"

@@ -10,6 +10,10 @@ import {
   UK_EVIDENCE,
   USA_EVIDENCE,
 } from "./live-countries-evidence-data";
+import {
+  NEW_ZEALAND_EVIDENCE,
+  NEW_ZEALAND_EVIDENCE_REVIEWED_BY,
+} from "./new-zealand-evidence-data";
 
 /**
  * Registry of countries whose official evidence rows can be seeded from the
@@ -103,7 +107,7 @@ export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
     id: "australia",
     name: "Australia",
     note: RESEED_NOTE,
-    checkHref: "/form?region=australia-new-zealand",
+    checkHref: "/form?region=australia",
     checkLabel: "Check Australia chances",
     reviewedBy: LIVE_COUNTRIES_EVIDENCE_REVIEWED_BY,
     evidence: AUSTRALIA_EVIDENCE,
@@ -116,6 +120,15 @@ export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
     checkLabel: "Check Netherlands chances",
     reviewedBy: NETHERLANDS_EVIDENCE_REVIEWED_BY,
     evidence: NETHERLANDS_EVIDENCE,
+  },
+  {
+    id: "new-zealand",
+    name: "New Zealand",
+    note: "Official INZ (Immigration New Zealand) rows. After seeding, the full New Zealand check stops saying \u201cnot ready\u201d and scores normally.",
+    checkHref: "/form?region=new-zealand",
+    checkLabel: "Check New Zealand chances",
+    reviewedBy: NEW_ZEALAND_EVIDENCE_REVIEWED_BY,
+    evidence: NEW_ZEALAND_EVIDENCE,
   },
 ];
 

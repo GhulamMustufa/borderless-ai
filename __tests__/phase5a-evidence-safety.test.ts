@@ -196,11 +196,10 @@ describe("Phase 5A.2: Country Normalization & Multi-Country Region Handling", ()
   });
 
   it("Item 10: Multi-country regional slugs expand explicitly without silently dropping countries", () => {
-    // australia-new-zealand must contain BOTH Australia and New Zealand
-    const anzCountries = resolveRegionCountries("australia-new-zealand");
-    expect(anzCountries).toContain("Australia");
-    expect(anzCountries).toContain("New Zealand");
-    expect(anzCountries.length).toBe(2);
+    // Legacy australia-new-zealand id = Australia only since the NZ split;
+    // New Zealand resolves separately so evidence never mixes.
+    expect(resolveRegionCountries("australia-new-zealand")).toEqual(["Australia"]);
+    expect(resolveRegionCountries("new-zealand")).toEqual(["New Zealand"]);
 
     // germany-nordics must contain Germany AND Nordic countries
     const gnCountries = resolveRegionCountries("germany-nordics");
@@ -212,9 +211,9 @@ describe("Phase 5A.2: Country Normalization & Multi-Country Region Handling", ()
   });
 
   it("Item 10: Multi-country slugs throw AmbiguousRegionError when forced into single-country resolution", () => {
-    expect(() => resolveCanonicalCountry("australia-new-zealand")).toThrow(AmbiguousRegionError);
+    expect(() => resolveCanonicalCountry("australia and new zealand")).toThrow(AmbiguousRegionError);
     expect(() => resolveCanonicalCountry("germany-nordics")).toThrow(AmbiguousRegionError);
-    expect(normalizeCountry("australia-new-zealand")).toBeNull();
+    expect(normalizeCountry("australia and new zealand")).toBeNull();
     expect(normalizeCountry("germany-nordics")).toBeNull();
   });
 
