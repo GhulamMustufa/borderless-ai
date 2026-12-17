@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description:
+    "What Borderless AI stores when you run a visa check, use AI chat, create an account, or pay for Pro — in plain words.",
+  alternates: { canonical: "https://borderless.ghulam-mustafa.com/privacy" },
+};
+
+const SECTIONS: Array<{ title: string; body: string[] }> = [
+  {
+    title: "Visa check (no account needed)",
+    body: [
+      "When you run a visa check, we save your answers (nationality, target region, age, education, work experience, type of work, English test and score, savings, goal, and job-offer answer if you give one), your result, the sources used, the time, and your IP address in our database. This happens even without an account. If you are signed in, the check is also linked to your account so you can see your history.",
+      "Your answers are sent to OpenAI to help produce the result. Please do not type passport numbers, bank account numbers, or other secrets into any field — the checker does not need them.",
+    ],
+  },
+  {
+    title: "Account and AI chat",
+    body: [
+      "Accounts are handled by Clerk, our sign-in provider. Clerk stores your sign-in details (such as your email address) and may use cookies that are needed to keep you signed in.",
+      "AI chat needs a free account. Your chat messages and the assistant's replies are saved in our database, linked to your account, so you can reopen past chats. Your messages are sent to OpenAI to generate answers.",
+    ],
+  },
+  {
+    title: "Payments (Pro)",
+    body: [
+      "Payments are handled by Stripe. Card details go to Stripe, not to us. We store your Stripe customer and subscription IDs, your plan (Free or Pro), its status, and the current period end date, linked to your account.",
+    ],
+  },
+  {
+    title: "Saved in your browser",
+    body: [
+      "Your latest result and sample results are kept in your browser's session storage. A short list of recent checks (nationality, target region, goal, type of work, and time — up to 10) and your light/dark theme choice are kept in local storage on your device. Clearing your browser data removes them.",
+    ],
+  },
+  {
+    title: "What we do not do",
+    body: [
+      "We do not sell your data. We do not run advertising trackers or analytics tools in our own code. We use your IP address to limit abuse (rate limiting) and store it with each visa check as described above.",
+    ],
+  },
+  {
+    title: "How long we keep data, and deletion",
+    body: [
+      "We have not set an automatic deletion period yet, so database records stay until they are deleted. To ask what we hold about you, or to ask us to delete your checks, chats, or account data, email ghulammustafa.mf@gmail.com and we will help. Deleting your browser data only removes the copies on your device.",
+    ],
+  },
+  {
+    title: "Changes to this page",
+    body: [
+      "If what we store changes, we will update this page. Last updated: 17 December 2026.",
+    ],
+  },
+];
+
+export default function PrivacyPage() {
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Privacy</h1>
+      <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        Plain words about what Borderless AI (by Ghulam Mustafa / GM Labs) stores.
+        Questions:{" "}
+        <a href="mailto:ghulammustafa.mf@gmail.com" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+          ghulammustafa.mf@gmail.com
+        </a>
+        . See also our <Link href="/terms" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Terms</Link>.
+      </p>
+      <div className="mt-8 space-y-8">
+        {SECTIONS.map((section) => (
+          <section key={section.title}>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{section.title}</h2>
+            {section.body.map((paragraph) => (
+              <p key={paragraph.slice(0, 40)} className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {paragraph}
+              </p>
+            ))}
+          </section>
+        ))}
+      </div>
+    </main>
+  );
+}

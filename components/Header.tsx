@@ -31,6 +31,7 @@ function themeIcon(theme: Theme) {
 export function Header() {
   const pathname = usePathname();
   const [theme, setTheme] = useState<Theme>("light");
+  const [menuOpen, setMenuOpen] = useState(false);
   const { isLoaded, isSignedIn } = useAuth();
 
   useEffect(() => {
@@ -46,6 +47,19 @@ export function Header() {
     document.documentElement.classList.toggle("dark", initial === "dark");
     setTheme(initial);
   }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   function toggleTheme() {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -75,12 +89,12 @@ export function Header() {
             <circle cx="19" cy="16" r="9" stroke="url(#headerGrad)" strokeWidth="3" fill="none"/>
             <path d="M14.5 12.5 L18.5 16 L14.5 19.5" stroke="url(#headerGrad)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-          <span className="hidden text-sm font-bold tracking-tight text-foreground group-hover:opacity-80 transition-opacity min-[400px]:inline">
+          <span className="text-sm font-bold tracking-tight text-foreground group-hover:opacity-80 transition-opacity">
             Borderless AI
           </span>
         </Link>
 
-        <nav className="flex items-center gap-2.5 text-[13px] sm:gap-5 sm:text-sm">
+        <nav aria-label="Main" className="hidden items-center gap-5 text-sm md:flex">
           <Link 
             href="/form" 
             className={`transition-colors ${
@@ -109,7 +123,7 @@ export function Header() {
                 : "text-muted hover:text-foreground"
             }`}
           >
-            AI Chat<span className="hidden sm:inline"> (free account)</span>
+            AI Chat (free account)
           </Link>
 
           {!isLoaded ? (
@@ -153,7 +167,91 @@ export function Header() {
             {themeIcon(theme)}
           </button>
         </nav>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-300/80 dark:border-slate-700 bg-background text-foreground transition hover:bg-slate-100 dark:hover:bg-slate-800 md:hidden"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            {menuOpen ? (
+              <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+            ) : (
+              <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
+            )}
+          </svg>
+        </button>
       </div>
+
+      {menuOpen && (
+        <nav
+          id="mobile-menu"
+          aria-label="Mobile"
+          className="border-t border-slate-200/80 dark:border-slate-800 bg-card px-4 py-3 md:hidden"
+        >
+          <div className="flex flex-col text-sm">
+            {[
+              { href: "/form", label: "Visa Check" },
+              { href: "/explore", label: "Explore" },
+              { href: "/chat", label: "AI Chat (free account)" },
+              ...(isSignedIn ? [{ href: "/dashboard", label: "Dashboard" }] : []),
+              { href: "/privacy", label: "Privacy" },
+              { href: "/terms", label: "Terms" },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className={`rounded-lg px-3 py-3 font-medium transition-colors ${
+                  pathname === link.href
+                    ? "bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400"
+                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <div className="mt-2 flex items-center gap-3 border-t border-slate-200 dark:border-slate-800 px-3 pt-4 pb-2">
+              {!isLoaded ? (
+                <div className="h-9 w-24 animate-pulse rounded-md bg-slate-200/60 dark:bg-slate-800" />
+              ) : isSignedIn ? (
+                <UserButton />
+              ) : (
+                <>
+                  <SignInButton mode="modal">
+                    <button
+                      onClick={() => setMenuOpen(false)}
+                      className="inline-flex h-10 items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 px-4 text-sm font-medium text-slate-800 dark:text-slate-200"
+                    >
+                      Sign in
+                    </button>
+                  </SignInButton>
+                  <SignUpButton mode="modal">
+                    <button
+                      onClick={() => setMenuOpen(false)}
+                      className="inline-flex h-10 items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-white hover:bg-indigo-600"
+                    >
+                      Sign up
+                    </button>
+                  </SignUpButton>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-300/80 dark:border-slate-700 bg-background text-foreground transition hover:bg-slate-100 dark:hover:bg-slate-800"
+                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+                title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              >
+                {themeIcon(theme)}
+              </button>
+            </div>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

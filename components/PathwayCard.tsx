@@ -232,7 +232,9 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
         <div className="flex justify-between items-center w-full">
           <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-400"></span>
-            Based on official government rules
+            Based on official government rules. Official source linked
+            {pathway.citations && pathway.citations.length > 0 ? " below" : ""} — rules
+            change, so check the date and current rules on the government site.
           </p>
           {pathway.citations && pathway.citations.length > 0 && (
             <button 
