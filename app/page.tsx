@@ -277,15 +277,23 @@ export default function Home() {
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {Object.entries(REGIONS).map(([id, label]) => {
             const live = CERTIFIED_TARGET_REGIONS.has(id as TargetRegion);
-            return (
-              <span
-                key={id}
-                className={
-                  live
-                    ? "rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs"
-                    : "rounded-full border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"
-                }
-              >
+            const countryHref =
+              id === "canada"
+                ? "/canada-visa-eligibility-checker"
+                : id === "uk"
+                  ? "/uk-work-visa-eligibility-checker"
+                  : id === "germany-nordics"
+                    ? "/germany-work-visa-eligibility-checker"
+                    : null;
+            const chipClass = live
+              ? "rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs"
+              : "rounded-full border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400";
+            return countryHref ? (
+              <Link key={id} href={countryHref} className={`${chipClass} hover:border-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300`}>
+                {label} guide →
+              </Link>
+            ) : (
+              <span key={id} className={chipClass}>
                 {label}
                 {live ? "" : " · Coming soon"}
               </span>

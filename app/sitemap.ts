@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { COUNTRY_PAGES } from "@/lib/country-pages";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://borderless.ghulam-mustafa.com";
 
@@ -40,5 +41,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.7,
     },
+    ...COUNTRY_PAGES.map((page) => ({
+      url: `${BASE_URL}/${page.slug}`,
+      lastModified: new Date("2026-12-17"),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
   ];
 }
