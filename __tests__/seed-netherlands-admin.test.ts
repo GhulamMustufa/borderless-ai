@@ -101,3 +101,42 @@ describe("old Netherlands admin link", () => {
     vi.doUnmock("next/navigation");
   });
 });
+
+import {
+  buildSeedRequestInit,
+  seedErrorMessage,
+  shouldRetrySeed,
+} from "@/lib/seed-evidence-client";
+
+describe("seed request session token (17 Dec 2026 401 bug)", () => {
+  it("sends the Clerk token as Bearer with same-origin credentials", () => {
+    const init = buildSeedRequestInit("netherlands", "test-token");
+    expect(init.method).toBe("POST");
+    expect(init.credentials).toBe("same-origin");
+    expect(init.headers).toMatchObject({
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-token",
+    });
+    expect(JSON.parse(init.body as string)).toEqual({
+      country: "netherlands",
+    });
+  });
+
+  it("retries exactly once and only on 401", () => {
+    expect(shouldRetrySeed(401, 0)).toBe(true);
+    expect(shouldRetrySeed(401, 1)).toBe(false);
+    expect(shouldRetrySeed(403, 0)).toBe(false);
+    expect(shouldRetrySeed(200, 0)).toBe(false);
+    expect(shouldRetrySeed(500, 0)).toBe(false);
+  });
+
+  it("distinguishes session-not-received from owner-only", () => {
+    expect(seedErrorMessage(401, {}, "Netherlands")).toContain(
+      "did not reach the server",
+    );
+    expect(seedErrorMessage(403, {}, "Netherlands")).toContain("site owner");
+    expect(
+      seedErrorMessage(401, { error: "Server said this." }, "Netherlands"),
+    ).toBe("Server said this.");
+  });
+});

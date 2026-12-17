@@ -10,5 +10,5 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as {
     country?: unknown;
   } | null;
-  return handleSeedEvidence(body?.country);
+  return handleSeedEvidence(body?.country, req);
 }
