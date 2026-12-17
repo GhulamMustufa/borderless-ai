@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { buildResultContext, CHAT_CONTEXT_STORAGE_KEY } from "@/lib/result-context";
 import { trackEvent } from "@/lib/analytics";
 import { CompareCountries } from "@/components/CompareCountries";
+import { bestPathway, doThisFirst, scoreBand } from "@/lib/score-labels";
 
 function getProfileHeuristicScore(p: VisaProfile) {
   // Education points (0 - 28)
@@ -227,12 +228,12 @@ export default function ResultsPage() {
             </div>
             <div>
               <h2 className="text-xl font-bold tracking-tight text-slate-900">Borderless AI</h2>
-              <p className="text-xs text-slate-500">Personal Visa Eligibility Report</p>
+              <p className="text-xs text-slate-500">Borderless AI — Free Visa Checker · by Ghulam Mustafa / GM Labs</p>
             </div>
           </div>
           <div className="text-right text-xs text-slate-500">
             <p>Date: {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
-            <p className="font-mono text-[10px] text-slate-400">REF: {data.profileSummary.nationality.slice(0,3).toUpperCase()}-{data.profileSummary.targetRegion.toUpperCase()}</p>
+            <p className="font-mono text-[13px] text-slate-500">REF: {data.profileSummary.nationality.slice(0,3).toUpperCase()}-{data.profileSummary.targetRegion.toUpperCase()}</p>
           </div>
         </div>
 
@@ -246,38 +247,11 @@ export default function ResultsPage() {
               Your Visa Plan
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              We checked your details against {simulatedPathways.length} visa options.
-              Below is an honest view of where you qualify, what may hold you back, and what to do next.
+              We checked your answers against {simulatedPathways.length} visa routes.
+              Below: your best route, what may hold you back, and what to do first.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 print:hidden">
-            <button
-              onClick={() => { trackEvent("result_saved_or_printed", data.profileSummary.targetRegion); window.print(); }}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white shadow-soft transition hover:bg-indigo-700"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span>Save / Print Plan (PDF)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const ctx = buildResultContext(data, isSample);
-                if (ctx) sessionStorage.setItem(CHAT_CONTEXT_STORAGE_KEY, JSON.stringify(ctx));
-                router.push("/chat?context=result");
-              }}
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white shadow-soft transition hover:bg-indigo-600"
-            >
-              Ask AI about this result
-            </button>
-            <Link
-              href="/form"
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm transition hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              Check Another Country
-            </Link>
-          </div>
+
         </div>
 
         {isSample && (
@@ -286,37 +260,92 @@ export default function ResultsPage() {
           </div>
         )}
 
+        {(() => {
+          const best = bestPathway(simulatedPathways);
+          const bestScore = Math.round(best?.baseScore ?? data.overall_score);
+          const band = scoreBand(bestScore);
+          const first = doThisFirst(simulatedPathways);
+          return (
         <section className="mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Strength: {Math.round(data.overall_score)} / 100
+          <p className="text-[13px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Full check score{best ? ` — best route: ${best.name}` : ""}
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <p className="text-[44px] leading-none font-extrabold tracking-tight text-slate-900 dark:text-white">
+              {bestScore} <span className="text-xl font-bold text-slate-500 dark:text-slate-400">/ 100</span>
             </p>
-            <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">
-              Profile strength — not your approval chance
+            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${band.badgeClass}`}>
+              {band.name === "strong" ? "Strong" : band.name === "mid" ? "Possible, with work" : "Not ready yet"}
             </span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Guidance only, not legal advice. Official sources are linked on each
-            result below — rules change, so check the date and current rules on the
-            government site before you apply.
+          <div className="mt-3 h-2.5 max-w-md overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div className={`h-full rounded-full ${band.barClass}`} style={{ width: `${Math.min(100, Math.max(0, bestScore))}%` }} />
+          </div>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            This score shows how strong your answers look for your best route. It is
+            not your chance of approval.
+            {simulatedPathways.length > 1
+              ? ` Average of all ${simulatedPathways.length} routes: ${Math.round(data.overall_score)} / 100. Judge by your best route above.`
+              : ""}
           </p>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            Tap “Ask AI about this result” and the assistant will see this result summary (free account needed to chat).
-          </p>
-          {data.summary ? (
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{data.summary}</p>
+          {bestScore < 45 ? (
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              A low score today can save you money. This is not a rejection — no
+              government has seen your case.
+            </p>
           ) : null}
-          {simulatedPathways[0]?.next_steps?.length ? (
-            <div className="mt-4">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Your next steps</h2>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600 dark:text-slate-300">
-                {simulatedPathways[0].next_steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
+          {first ? (
+            <div className="mt-4 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50 dark:bg-indigo-950/40 p-4">
+              <h2 className="text-sm font-bold text-indigo-900 dark:text-indigo-200">Do this first</h2>
+              <p className="mt-1 text-sm leading-relaxed text-indigo-900 dark:text-indigo-100">{first}</p>
+              {best?.next_steps && best.next_steps.length > 1 ? (
+                <>
+                <p className="mt-3 text-sm font-semibold text-indigo-900 dark:text-indigo-200">Then:</p>
+                <ol start={2} className="mt-1 list-decimal space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-200">
+                  {best.next_steps.slice(1).map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+                </>
+              ) : null}
             </div>
           ) : null}
+          {data.summary ? (
+            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{data.summary}</p>
+          ) : null}
+          <p className="mt-4 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+            Guidance only, not legal advice. Rules checked against official
+            government pages linked on each route below — rules change, so check
+            the date and current rules there before you apply or pay any fees.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-2 print:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                const ctx = buildResultContext(data, isSample);
+                if (ctx) sessionStorage.setItem(CHAT_CONTEXT_STORAGE_KEY, JSON.stringify(ctx));
+                router.push("/chat?context=result");
+              }}
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            >
+              Ask AI about this result (free account)
+            </button>
+            <button
+              onClick={() => { trackEvent("result_saved_or_printed", data.profileSummary.targetRegion); window.print(); }}
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-700"
+            >
+              Save / print plan
+            </button>
+            <Link
+              href="/form"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-700"
+            >
+              Check another country
+            </Link>
+          </div>
         </section>
+          );
+        })()}
 
         <CompareCountries profile={data.profileSummary} isSample={isSample} />
 
@@ -328,7 +357,7 @@ export default function ResultsPage() {
             {/* Applicant Snapshot */}
             <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                <span className="text-slate-400 dark:text-slate-500">
+                <span className="text-slate-500 dark:text-slate-400">
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
@@ -355,7 +384,7 @@ export default function ResultsPage() {
               </div>
             </section>
 
-            {/* What-If Simulator (Interactive only, hidden in printed document) */}
+            {/* Try changes (hidden in printed document) */}
             <div className="print:hidden">
               <WhatIfSimulator 
                 initialProfile={data.profileSummary}

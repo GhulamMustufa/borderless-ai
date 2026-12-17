@@ -28,7 +28,7 @@ const homeJsonLd = [
     name: "Borderless AI",
     url: BASE_URL,
     description:
-      "Free visa eligibility checker and AI Visa Assistant backed by official government websites. Live scoring for 7 regions, 9 more coming soon.",
+      "Borderless AI — Free Visa Checker. Check if you can apply, using official government rules. Live scoring for 7 countries, 9 more coming soon. By Ghulam Mustafa / GM Labs.",
   },
   {
     "@context": "https://schema.org",
@@ -38,7 +38,7 @@ const homeJsonLd = [
     logo: `${BASE_URL}/favicon.svg`,
     sameAs: ["https://ghulam-mustafa.com", "https://github.com/GhulamMustufa"],
     description:
-      "Simple visa eligibility checker and AI assistant helping people compare work, study, and long-term move options abroad.",
+      "Free visa checker and AI assistant helping skilled workers compare work and long-term move options abroad.",
   },
   {
     "@context": "https://schema.org",
@@ -57,7 +57,7 @@ const REGIONS: Record<string, string> = {
   uk: "🇬🇧 United Kingdom",
   "australia-new-zealand": "🇦🇺 Australia",
   "new-zealand": "🇳🇿 New Zealand",
-  "germany-nordics": "🇩🇪 Germany & EU Blue Card",
+  "germany-nordics": "🇩🇪 Germany (EU Blue Card)",
   netherlands: "🇳🇱 Netherlands",
   "southern-europe": "🇪🇸 Portugal & Spain Nomad",
   "middle-east": "🇦🇪 UAE Golden Visa",
@@ -73,12 +73,12 @@ const REGIONS: Record<string, string> = {
 
 const STEPS = [
   {
-    title: "1. Answer 6 questions",
-    text: "Nationality, target country, age, degree, work experience, English score, and savings. About 2 minutes, no account.",
+    title: "1. Answer a few questions",
+    text: "Country, age, degree, work experience, English score, and savings. About 2 minutes, no account. Netherlands and New Zealand ask a few extra job questions.",
   },
   {
-    title: "2. See your strength score",
-    text: "A strict score out of 100 — profile strength, not your approval chance — with what helps, what holds you back, and your best next step.",
+    title: "2. See your full check score",
+    text: "A strict score out of 100. This score shows how strong your answers look. It is not your chance of approval. You also see what helps, what holds you back, and your best next step.",
   },
   {
     title: "3. Follow the plan",
@@ -93,11 +93,11 @@ const FAQS = [
   },
   {
     q: "Why are the visa scores strict?",
-    a: "Because real visa officers are strict. Visas often get denied for missing language scores, low savings, or no job offer. Seeing weak spots early helps you fix them before spending non-refundable government fees.",
+    a: "Because real visa officers are strict. Visas often get denied for missing language scores, low savings, or no job offer. Seeing weak spots early helps you fix them before spending government fees you cannot get back.",
   },
   {
     q: "Can I use this without signing up?",
-    a: "Yes. Run free eligibility checks, browse regions, and try the sample report without an account. A free account is only needed for AI Chat and saving your history.",
+    a: "Yes. Run free checks, browse countries, and try the sample report without an account. A free account is only needed for AI Chat and saving your history.",
   },
   {
     q: "Where do your visa rules come from?",
@@ -136,7 +136,7 @@ export default function Home() {
           <div>
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/80 dark:bg-indigo-950/40 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              Official Gov Rules · Honest Scores · No Guesswork
+              Official government rules · Honest scores
             </div>
 
             <h1 className="text-balance text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl">
@@ -149,7 +149,7 @@ export default function Home() {
 
             <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-slate-600 dark:text-slate-300">
               For <strong>skilled workers</strong> planning a move abroad. We check your
-              profile against <strong>real government rules</strong>, show what might get
+              answers against <strong>real government rules</strong>, show what might get
               your visa rejected, and give you a clear plan — before you pay an agent or
               a government fee.
             </p>
@@ -184,14 +184,25 @@ export default function Home() {
               .
             </p>
 
-            <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              🔒 Pricing in plain words: your first visa check is free — no card, no account.
-              AI chat needs a free account. Pro is $9/mo; details are shown after sign-in.
-              What we store is explained on our{" "}
-              <Link href="/privacy" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                Privacy page
-              </Link>
-              .
+            <div className="mt-5 grid max-w-xl grid-cols-3 gap-2 text-[13px] leading-relaxed">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                <p className="font-bold text-slate-900 dark:text-white">Guest</p>
+                <p className="mt-1 text-slate-600 dark:text-slate-300">Free checks, no account, no card.</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                <p className="font-bold text-slate-900 dark:text-white">Free account</p>
+                <p className="mt-1 text-slate-600 dark:text-slate-300">AI chat + 5 checks/month + saved history.</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                <p className="font-bold text-slate-900 dark:text-white">Pro $9/month</p>
+                <p className="mt-1 text-slate-600 dark:text-slate-300">Unlimited checks.</p>
+              </div>
+            </div>
+            <p className="mt-3 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+              Made by Ghulam Mustafa,{" "}
+              <a href="https://agency.ghulam-mustafa.com/" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">GM Labs</a>
+              . Rules from official government pages — not a government website. What we store:{" "}
+              <Link href="/privacy" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Privacy page</Link>.
             </p>
           </div>
 
@@ -204,20 +215,20 @@ export default function Home() {
                   Sample Result — not a real person
                 </span>
               </div>
-              <span className="rounded-full bg-amber-50 dark:bg-amber-950/50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 ring-1 ring-amber-200 dark:ring-amber-800">
-                Strength: {DEMO_RESULT.overall_score} / 100
+              <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 ring-1 ring-emerald-200 dark:ring-emerald-800">
+                Full check score: {DEMO_RESULT.overall_score} / 100
               </span>
             </div>
 
             <p className="font-bold text-lg text-slate-900 dark:text-white">Canada Express Entry (Skilled Worker)</p>
             <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-              <div className="h-full rounded-full bg-amber-500" style={{ width: `${DEMO_RESULT.overall_score}%` }} />
+              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${DEMO_RESULT.overall_score}%` }} />
             </div>
 
             <p className="mt-3.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               Sample profile: age 29, Master&apos;s, 6 years in tech, IELTS 8.0. Estimated
-              ranking points (~478) are strong for tech selection rounds. Strength is
-              profile strength, not your approval chance.
+              ranking points (~478) are strong for tech selection rounds. This score shows
+              how strong your answers look. It is not your chance of approval.
             </p>
 
             <div className="mt-4 space-y-2.5 text-xs">
@@ -253,7 +264,7 @@ export default function Home() {
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-center text-sm text-slate-500 dark:text-slate-400">
             No agent fees to learn where you stand. We score like a strict visa officer,
-            not a salesperson — a low score today can save thousands in non-refundable fees.
+            not a salesperson — a low score today can save thousands in fees you cannot get back.
           </p>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {STEPS.map((step) => (
@@ -274,7 +285,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 text-center">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Destinations</h2>
         <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500 dark:text-slate-400">
-          Live scoring is ready for 7 regions. The other 9 are coming soon — guides only for now.
+          Live scoring is ready for 7 countries. The other 9 are coming soon — read the guide for now. No date yet.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {Object.entries(REGIONS).map(([id, label]) => {
@@ -312,7 +323,7 @@ export default function Home() {
         </div>
         <div className="mt-6">
           <Link href="/explore" className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-            Browse All Regions →
+            Browse all countries →
           </Link>
         </div>
       </section>
@@ -342,7 +353,7 @@ export default function Home() {
                     {" · "}{item.goal === "pr" ? "Permanent Stay (PR)" : item.goal === "work" ? "Work" : "Study"}
                     {" · "}{item.fieldOfWork}
                   </span>
-                  <span className="shrink-0 text-slate-400">{fmtTime(item.submittedAt)}</span>
+                  <span className="shrink-0 text-slate-500">{fmtTime(item.submittedAt)}</span>
                 </li>
               ))}
             </ul>
@@ -376,7 +387,7 @@ export default function Home() {
 
       {/* Final CTA */}
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        <div className="rounded-3xl border border-indigo-200 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-950 p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden">
+        <div className="rounded-3xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-950 p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.25),transparent_70%)]" />
           <div className="relative z-10 max-w-2xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
@@ -401,7 +412,7 @@ export default function Home() {
               </Link>
             </div>
             <p className="mt-5 text-xs text-indigo-300/80">
-              Free to start · No card needed · Backed by official government websites
+              Free to start · No card needed · Rules from official government pages
             </p>
           </div>
         </div>

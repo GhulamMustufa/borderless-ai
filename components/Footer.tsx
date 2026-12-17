@@ -21,10 +21,10 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-sm">
-            <p className="text-sm font-bold text-slate-900 dark:text-white">Borderless AI</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              By Ghulam Mustafa / GM Labs. Free visa eligibility checker for skilled
-              workers, backed by official government sources.
+            <p className="text-sm font-bold text-slate-900 dark:text-white">Borderless AI — Free Visa Checker</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+              By Ghulam Mustafa / GM Labs. Free visa checker for skilled workers.
+              Rules from official government pages — not a government website.
             </p>
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
               Contact:{" "}
@@ -54,7 +54,7 @@ export function Footer() {
             </a>
           </nav>
         </div>
-        <p className="mt-8 border-t border-slate-200 dark:border-slate-800 pt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+        <p className="mt-8 border-t border-slate-200 dark:border-slate-800 pt-4 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
           Guidance only, not legal advice. Always check official government links
           before you apply or pay any fees. Visa rules change often.
         </p>

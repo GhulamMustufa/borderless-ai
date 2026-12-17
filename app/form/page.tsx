@@ -9,13 +9,14 @@ import { pushRecentSubmission } from "@/lib/submissions";
 import { DEMO_PRESETS } from "@/lib/demo";
 import { CERTIFIED_TARGET_REGIONS, EXPLORE_TO_FORM_REGION_MAP } from "@/lib/regions";
 import { trackEvent } from "@/lib/analytics";
+import { submissionKey } from "@/lib/idempotency";
 
 const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "canada", value: "canada", label: "Canada" },
   { id: "uk", value: "uk", label: "UK" },
   { id: "australia", value: "australia-new-zealand", label: "Australia" },
   { id: "new-zealand", value: "new-zealand", label: "New Zealand" },
-  { id: "germany-nordics", value: "germany-nordics", label: "Germany/Northern Europe" },
+  { id: "germany-nordics", value: "germany-nordics", label: "Germany (EU Blue Card only)" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
   { id: "middle-east", value: "middle-east", label: "Middle East" },
@@ -67,7 +68,7 @@ const STEPS = [
 ] as const;
 
 const inputClass =
-  "mt-1.5 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 outline-none transition placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-accent focus:ring-4 focus:ring-[var(--ring)]";
+  "mt-1.5 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 outline-none transition placeholder:text-slate-500 dark:placeholder:text-slate-500 focus:border-accent focus:ring-4 focus:ring-[var(--ring)]";
 
 export default function FormPage() {
   const router = useRouter();
@@ -105,7 +106,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany/Northern Europe, the Netherlands, Australia, or New Zealand." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, or New Zealand." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -294,6 +295,10 @@ export default function FormPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          submissionKey: submissionKey(
+            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers },
+            new Date().toISOString().slice(0, 10),
+          ),
           nationality,
           targetRegion,
           age,
@@ -311,12 +316,12 @@ export default function FormPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(typeof data.error === "string" ? data.error : "Request failed");
+        setError(typeof data.error === "string" ? data.error : "Something went wrong. Your answers are still here — please try again.");
         setSubmitting(false);
         return;
       }
       if (!Array.isArray(data.pathways)) {
-        setError("Unexpected response");
+        setError("Something went wrong. Your answers are still here — please try again.");
         setSubmitting(false);
         return;
       }
@@ -354,7 +359,7 @@ export default function FormPage() {
       trackEvent("check_completed", targetRegion);
       router.push("/results");
     } catch {
-      setError("Network error—try again.");
+      setError("No connection. Your answers are still here — please try again.");
       setSubmitting(false);
     }
   }
@@ -363,22 +368,43 @@ export default function FormPage() {
     <main className="mx-auto max-w-lg px-4 py-10 sm:px-6 sm:py-14">
       <div className="mb-8">
         <p className="text-xs font-medium uppercase tracking-widest text-accent">
-          Visa Eligibility Check
+          Check if you can apply
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
           Tell us about yourself
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          Takes 3 quick steps. Gives you practical guidance based on government rules—not official legal advice.
+          Takes 3 quick steps. Guidance from official government rules — not legal advice. Free, no card.
         </p>
         
-        {/* Quick 1-Click Client Presets */}
-        <div className="mt-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-3.5">
+        {/* Sample profiles: compact link row once a country is chosen */}
+        {selectedRegionLabel ? (
+          <p className="mt-4 text-[13px] text-slate-600 dark:text-slate-300">
+            Just looking?{" "}
+            {DEMO_PRESETS.map((preset, i) => (
+              <span key={preset.id}>
+                {i > 0 ? " · " : ""}
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent("sample_viewed");
+                    sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(preset.result));
+                    router.push("/results?sample=1");
+                  }}
+                  className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                >
+                  {preset.flag} Sample: {preset.title.split(" to ")[0]}
+                </button>
+              </span>
+            ))}
+          </p>
+        ) : (
+        <div className="mt-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-3">
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-xs font-semibold text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
               <span>⚡</span> Try a Sample Profile (Instant Preview):
             </span>
-            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">Skip filling out the form</span>
+            <span className="text-[13px] text-indigo-600 dark:text-indigo-400 font-medium">Skip filling out the form</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {DEMO_PRESETS.map((preset) => (
@@ -396,13 +422,14 @@ export default function FormPage() {
                   <span>{preset.flag}</span>
                   <span className="truncate">{preset.title.split(" to ")[0]}</span>
                 </div>
-                <span className="mt-1 text-[10px] font-medium text-indigo-600 dark:text-indigo-400 truncate w-full">
+                <span className="mt-1 text-[13px] font-medium text-indigo-600 dark:text-indigo-400 truncate w-full">
                   {preset.badge}
                 </span>
               </button>
             ))}
           </div>
         </div>
+        )}
 
         {comingSoonRegionLabel ? (
           <div
@@ -411,7 +438,7 @@ export default function FormPage() {
             role="status"
           >
             Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
-            Please pick Canada, the UK, the USA, Germany/Northern Europe, the Netherlands, Australia, or New Zealand below.
+            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, or New Zealand below.
           </div>
         ) : null}
         {selectedRegionLabel ? (
@@ -443,7 +470,7 @@ export default function FormPage() {
                   ? "border-accent bg-[var(--accent-soft)] text-indigo-950 dark:text-white font-semibold shadow-sm"
                   : step > s.id
                     ? "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-medium"
-                    : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-400 dark:text-slate-500 font-medium"
+                    : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-medium"
               }`}
             >
               {s.short}
@@ -505,7 +532,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany/Northern Europe, Netherlands, Australia, New Zealand. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -598,7 +625,7 @@ export default function FormPage() {
                   Netherlands questions
                 </p>
                 <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  The Netherlands score depends mainly on salary. 2026 IND minimum, gross per
+                  The Netherlands score depends mainly on salary. 2026 minimum needed (IND is the Dutch immigration office), gross per
                   month <strong>without holiday allowance</strong>: €5,942 age 30+, €4,357 under
                   30, €3,122 for qualifying recent graduates. Amounts change every 1 January.
                 </p>
@@ -616,18 +643,18 @@ export default function FormPage() {
                     className={inputClass}
                   />
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Warning: Dutch offers often include 8% holiday allowance. IND does not count
+                    Careful: Dutch offers often include 8% holiday allowance. The Dutch immigration office does not count
                     it, so enter the amount without it.
                   </p>
                   {fieldError("nlSalaryEurMonthly")}
                 </div>
                 <div>
                   <label htmlFor="nlRecognisedSponsor" className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                    Is the employer an IND recognised sponsor?
+                    Is the company on the Dutch government's approved-company list? (official name: IND recognised sponsor)
                   </label>
                   <select id="nlRecognisedSponsor" name="nlRecognisedSponsor" defaultValue="unknown" className={inputClass}>
                     <option value="unknown">Don&apos;t know</option>
-                    <option value="yes">Yes, recognised sponsor</option>
+                    <option value="yes">Yes, approved company</option>
                     <option value="no">No</option>
                   </select>
                 </div>
@@ -673,18 +700,18 @@ export default function FormPage() {
                   New Zealand questions
                 </p>
                 <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  Every New Zealand route needs a job offer from an INZ-accredited
-                  employer. SMC needs 6 points and pay of at least{" "}
-                  <strong>NZD $35/hour</strong> (SMC wage threshold from 9 March
-                  2026). Never pay anyone for a job offer.
+                  Every New Zealand route needs a job offer from a company approved by
+                  Immigration NZ. The points route needs 6 points and pay of at least{" "}
+                  <strong>NZD $35/hour</strong> (minimum pay from 9 March 2026).
+                  Never pay anyone for a job offer.
                 </p>
                 <div>
                   <label htmlFor="nzAccreditedOffer" className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                    Do you have a New Zealand job offer from an INZ-accredited employer?
+                    Do you have a New Zealand job offer from a company approved by Immigration NZ? (official name: accredited employer)
                   </label>
                   <select id="nzAccreditedOffer" name="nzAccreditedOffer" defaultValue="unknown" className={inputClass}>
                     <option value="unknown">Don&apos;t know / no offer yet</option>
-                    <option value="yes">Yes, accredited employer offer</option>
+                    <option value="yes">Yes, approved-company offer</option>
                     <option value="no">No</option>
                   </select>
                 </div>
@@ -705,7 +732,7 @@ export default function FormPage() {
                 </div>
                 <div>
                   <label htmlFor="nzSkilledWorkYears" className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                    Skilled work experience in New Zealand (full-time, paid at/above threshold)
+                    Skilled work experience in New Zealand (full-time, paid at or above the minimum pay)
                   </label>
                   <select id="nzSkilledWorkYears" name="nzSkilledWorkYears" defaultValue="0" className={inputClass}>
                     <option value="0">None yet</option>
@@ -715,8 +742,8 @@ export default function FormPage() {
                     <option value="2">2 years or more</option>
                   </select>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    This adds SMC top-up points: 1 year = 1, 1.5 years = 2, 2 years = 3.
-                    Overseas experience adds no SMC points.
+                    This adds extra points: 1 year = 1, 1.5 years = 2, 2 years = 3.
+                    Work outside New Zealand adds no points for this route.
                   </p>
                 </div>
                 <div>
@@ -730,7 +757,7 @@ export default function FormPage() {
                 </div>
                 <div>
                   <label htmlFor="nzIqaStatus" className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                    Has NZQA assessed your qualification (IQA)?
+                    Has New Zealand checked your degree? (official name: NZQA IQA assessment)
                   </label>
                   <select id="nzIqaStatus" name="nzIqaStatus" defaultValue="unknown" className={inputClass}>
                     <option value="unknown">Don&apos;t know</option>
@@ -741,16 +768,16 @@ export default function FormPage() {
                 </div>
                 <div>
                   <label htmlFor="nzGreenListTier1" className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                    Is your exact job on the Green List Tier 1?
+                    Is your exact job on New Zealand's most-needed jobs list, fastest group? (official name: Green List Tier 1) Do not guess.
                   </label>
                   <select id="nzGreenListTier1" name="nzGreenListTier1" defaultValue="unknown" className={inputClass}>
-                    <option value="unknown">Don&apos;t know — I will check the Green List</option>
-                    <option value="yes">Yes, Tier 1 role</option>
+                    <option value="unknown">Don&apos;t know — I will check the official list</option>
+                    <option value="yes">Yes, fastest-group job</option>
                     <option value="no">No</option>
                   </select>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    We never guess your tier from your job title. Check your exact
-                    occupation on immigration.govt.nz.
+                    We never guess from your job title. Check your exact job on
+                    immigration.govt.nz.
                   </p>
                 </div>
                 <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200">
@@ -804,7 +831,7 @@ export default function FormPage() {
             </div>
             <div>
               <label htmlFor="savingsUsd" className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                Available savings (in US Dollars)
+                Money you have saved (in US dollars)
               </label>
               <input
                 id="savingsUsd"
@@ -850,10 +877,26 @@ export default function FormPage() {
         </div>
 
         {error ? (
-          <p data-testid="form-error" className="text-sm text-red-600 dark:text-red-400" role="alert">
-            {error}
-          </p>
+          <div data-testid="form-error" className="flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 px-4 py-3" role="alert">
+            <p className="flex-1 text-sm text-rose-700 dark:text-rose-300">{error}</p>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => {
+                submitByButtonRef.current = true;
+                (document.getElementById("visa-form") as HTMLFormElement | null)?.requestSubmit();
+              }}
+              className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            >
+              Try again
+            </button>
+          </div>
         ) : null}
+
+        <p className="text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+          Free. No card. We save your answers to make your result. Do not type
+          passport or bank numbers.
+        </p>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Link

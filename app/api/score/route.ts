@@ -13,6 +13,7 @@ import {
 import { auth } from "@clerk/nextjs/server";
 import { FREE_MONTHLY_LIMIT } from "@/lib/stripe";
 import { hasAiProvider, aiModelName, AI_UNAVAILABLE_MESSAGE } from "@/lib/ai-provider";
+import { isValidSubmissionKey } from "@/lib/idempotency";
 
 export async function POST(req: Request) {
   const startedAt = Date.now();
@@ -57,7 +58,7 @@ export async function POST(req: Request) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    return NextResponse.json({ error: "We could not read your answers. Please try again." }, { status: 400 });
   }
 
   const validation = profileSchema.safeParse(body);
@@ -115,7 +116,8 @@ export async function POST(req: Request) {
 
     try {
       await persistSubmission({
-        requestId,
+        // Retry-safe: same answers today reuse the key, history saves once.
+        requestId: isValidSubmissionKey(d.submissionKey) ? d.submissionKey : requestId,
         ip,
         userId: userId ?? null,
         promptVersion,

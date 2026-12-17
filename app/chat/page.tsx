@@ -207,13 +207,13 @@ export default function ChatPage() {
 
             {/* Threads List */}
             <div className="flex-1 overflow-y-auto p-3 space-y-1">
-              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="px-2 py-1 text-[13px] font-semibold uppercase tracking-wider text-slate-500">
                 Past Chats
               </div>
               {loadingThreads && threads.length === 0 ? (
-                <div className="p-4 text-xs text-slate-400 text-center">Loading your chats...</div>
+                <div className="p-4 text-xs text-slate-500 text-center">Loading your chats...</div>
               ) : threads.length === 0 ? (
-                <div className="p-4 text-xs text-slate-400 text-center">No past chats yet.</div>
+                <div className="p-4 text-xs text-slate-500 text-center">No past chats yet.</div>
               ) : (
                 threads.map((thread) => (
                   <button
@@ -225,7 +225,7 @@ export default function ChatPage() {
                         : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60"
                     }`}
                   >
-                    <svg className="w-3.5 h-3.5 flex-shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="w-3.5 h-3.5 flex-shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                     </svg>
                     <span className="truncate flex-1">{thread.title}</span>
@@ -235,7 +235,7 @@ export default function ChatPage() {
             </div>
 
             {/* Saved Account Status */}
-            <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#161616] text-[11px] text-slate-500 flex items-center justify-between">
+            <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#161616] text-[13px] text-slate-500 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 Chats saved to your account
@@ -311,7 +311,7 @@ export default function ChatPage() {
                     Borderless AI Visa Assistant
                   </h1>
                   <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto text-sm leading-relaxed">
-                    Ask any question about moving abroad. Answers come straight from official government visa rules—never guesswork.
+                    Ask any question about moving abroad. Answers use official government pages. AI can still make mistakes, so check the official link.
                   </p>
                 </div>
 
@@ -331,6 +331,13 @@ export default function ChatPage() {
                     >
                       &ldquo;Do I need a job offer for Canadian Express Entry?&rdquo;
                     </button>
+                    <button
+                      type="button"
+                      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl text-left text-sm text-slate-600 dark:text-slate-300 shadow-sm cursor-pointer hover:border-indigo-500 transition-colors sm:col-span-2"
+                      onClick={() => handleFormSubmit(undefined, "How much money must I show in my bank for a UK work visa?")}
+                    >
+                      &ldquo;How much money must I show in my bank for a UK work visa?&rdquo;
+                    </button>
                   </div>
                 ) : (
                   <div
@@ -340,9 +347,17 @@ export default function ChatPage() {
                     <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
                       Sign in to chat with the Visa Assistant
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                      Answers are backed by official government rules, and your chat history is saved safely to your account.
+                    <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                      Free account, no card. Answers use official government pages,
+                      and your chats are saved to your account.
                     </p>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {["Do I need a job offer for Germany?", "What English score do I need for Canada?", "How much money must I show for the UK?"].map((q) => (
+                        <span key={q} className="rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3 py-1.5 text-[13px] text-slate-600 dark:text-slate-300">
+                          {q}
+                        </span>
+                      ))}
+                    </div>
                     <SignInButton mode="modal">
                       <button
                         type="button"
@@ -422,17 +437,9 @@ export default function ChatPage() {
           <div className="max-w-4xl mx-auto">
             {isLoaded && !isSignedIn ? (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 px-4 py-3">
-                <span className="text-xs text-slate-600 dark:text-slate-300">
-                  Sign in to ask questions in the Visa Assistant.
+                <span className="text-[13px] text-slate-600 dark:text-slate-300">
+                  Free account, no card — use the sign-in button above to start chatting.
                 </span>
-                <SignInButton mode="modal">
-                  <button
-                    type="button"
-                    className="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium py-2 px-4 rounded-lg transition-colors"
-                  >
-                    Sign In to Continue
-                  </button>
-                </SignInButton>
               </div>
             ) : (
               <form onSubmit={handleFormSubmit} className="relative flex items-center shadow-sm rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus-within:ring-2 focus-within:ring-indigo-500/50 focus-within:border-indigo-500 transition-all">

@@ -135,7 +135,7 @@ export function SeedEvidencePanel({ countries }: { countries: SeedCountryCard[] 
             </p>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               <li>
-                {country.rowCount} official evidence rows are saved to the
+                {country.rowCount} official rule records are saved to the
                 database, marked reviewed by {country.reviewedBy}.
               </li>
               <li>Safe to click again: the same rows are updated, never duplicated.</li>
@@ -172,13 +172,13 @@ export function SeedEvidencePanel({ countries }: { countries: SeedCountryCard[] 
                 >
                   {state.kind === "working"
                     ? "Seeding… please wait"
-                    : `Seed ${country.name} evidence`}
+                    : `Save ${country.name} official rules`}
                 </button>
 
                 {state.kind === "done" && (
                   <div className="mt-4 text-sm leading-relaxed text-emerald-700 dark:text-emerald-400">
                     <p className="font-medium">
-                      Done — {state.seeded} evidence rows saved for {country.name}.
+                      Done — {state.seeded} official rule records saved for {country.name}.
                     </p>
                     <p className="mt-1 text-slate-600 dark:text-slate-300">
                       Now try the full check:{" "}

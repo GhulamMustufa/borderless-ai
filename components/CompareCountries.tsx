@@ -31,7 +31,7 @@ function Card({
           #{card.rank} {top ? "· Top 3" : ""}
         </p>
         {card.isCurrent ? (
-          <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
+          <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[13px] font-semibold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
             {isSample ? "Sample country" : "Your check"}
           </span>
         ) : null}
@@ -42,15 +42,15 @@ function Card({
       <p className="text-xs text-slate-500 dark:text-slate-400">{card.pathwayName}</p>
 
       <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-        {card.basicFit == null ? "Basic fit: needs salary" : `Basic fit: ${card.basicFit} / 100`}
+        {card.basicFit == null ? "Quick compare score: needs salary info" : `Quick compare score: ${card.basicFit} / 100`}
       </p>
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        {card.rulesMet} of {card.rulesTotal} basic rules met · not your approval chance
+        {card.rulesMet} of {card.rulesTotal} basic rules met · not your chance of approval
       </p>
 
       <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-        <span className="font-semibold text-slate-900 dark:text-white">Biggest blocker: </span>
-        {card.blocker ?? "No basic blocker found in our fixed rules."}
+        <span className="font-semibold text-slate-900 dark:text-white">Main thing holding you back: </span>
+        {card.blocker ?? "Nothing basic holding you back in our fixed rules."}
       </p>
       <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         <span className="font-semibold text-slate-900 dark:text-white">Next step: </span>
@@ -138,9 +138,10 @@ export function CompareCountries({
       </h2>
       <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         Same answers, checked against the basic fixed rules for all 7 live countries.
-        {isSample ? " This uses the sample profile." : ""} Basic fit is a quick guide only —
-        it can differ from your full Strength score above, and it is not your approval chance.
-        A job offer only counts for the country you checked.
+        {isSample ? " This uses the sample profile." : ""} Quick compare score —
+        use it only to pick a country. Your full check score above is the main
+        score. Neither score is your chance of approval. A job offer only counts
+        for the country you checked.
       </p>
 
       {!shown ? (
@@ -183,9 +184,9 @@ export function CompareCountries({
             ))}
           </div>
           <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Ranked by fewest basic blockers first, then basic fit. Countries check different
+            Ranked by fewest things holding you back first, then quick compare score. Countries check different
             numbers of basic rules, so use this to pick where to run a full check — the full
-            check uses reviewed official sources and gives your real score and plan. Guidance
+            check uses official government pages and gives your main score and plan. Guidance
             only, not legal advice.
           </p>
         </>
