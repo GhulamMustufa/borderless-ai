@@ -32,7 +32,10 @@ export type CountryPageData = {
 // researched 17 Dec 2026 and re-verified 18 Dec 2026; the SMC wage
 // threshold (NZD $35/hour from 9 Mar 2026) updates yearly. Ireland content
 // comes from official DETE/ISD pages researched 18 Dec 2026; 2026 salary
-// bands from 1 Mar 2026, indexed yearly (review Jan 2027).
+// bands from 1 Mar 2026, indexed yearly (review Jan 2027). Sweden content
+// comes from official Migrationsverket pages researched 18 Dec 2026;
+// salary gate SEK 34,470/month from 16 Jun 2026 (median resets each June,
+// Blue Card SEK 53,625 resets yearly around July — review Jun/Jul 2027).
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -855,6 +858,118 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       {
         q: "Does an Irish permit let me work in the EU or Schengen?",
         a: "No. Ireland is not in Schengen, and an Irish work permit is not EU free movement. It lets you live and work in Ireland only. For Germany or the Netherlands you need that country's own permit — see our Germany and Netherlands checkers.",
+      },
+    ],
+  },
+  {
+    slug: "sweden-work-visa-eligibility-checker",
+    country: "Sweden",
+    flag: "🇸🇪",
+    regionParam: "sweden",
+    updated: "18 December 2026",
+    h1: "Sweden Work Visa Eligibility Checker for Skilled Workers",
+    title: "Sweden Work Visa Eligibility Checker — Free Work Permit & EU Blue Card Check",
+    description:
+      "Free Sweden work visa eligibility checker. See if you fit the work permit (SEK 34,470/month, 2026) or EU Blue Card (SEK 53,625/month), what holds you back, and official Migrationsverket links. No account needed.",
+    intro:
+      "Sweden has one clear salary gate, but both routes need a Swedish job offer first — no offer, no permit. This free check scores your profile in about 2 minutes — no account, no card. Salary figures below are the 2026 figures; the median resets every June, so check Migrationsverket for the current year.",
+    whoFor:
+      "Best for workers who can get a job offer in Sweden at or above SEK 34,470/month (2026). No degree, language test, age limit, or savings rule for the ordinary work permit. Routes at a glance: Work Permit = lower salary gate, permit up to 2 years at a time, permanent residence possible after 4 years of work in 7 years. EU Blue Card = SEK 53,625/month, contract 6+ months, degree or 5 years experience, permit up to 4 years, permanent residence possible after 3 continuous years. Your spouse or partner can work in Sweden.",
+    routes: [
+      {
+        name: "Sweden Work Permit",
+        whoFits:
+          "Main route for most workers. Needs a Swedish job offer and signed agreement; your employer starts the application and the trade union gets a chance to comment on the terms.",
+        requirements: [
+          "2026 salary gate: at least SEK 34,470/month (90% of the Swedish median salary, from 16 June 2026)",
+          "2026 exempt gate: SEK 28,725/month (75% of median) only for occupations/groups on the official exempt list — for example some IT support, systems administrator, assistant nurse, childcare, welder and electrician roles. Never guess: check your exact job on the official list",
+          "Salary must also match Swedish collective-agreement level or common practice for your job — meeting SEK 34,470 alone may not be enough",
+          "Employer must arrange health, life, occupational injury and pension insurance by your start date; stays of 1 year or less also need comprehensive health insurance",
+          "No degree, English/Swedish test, age limit, or savings rule for this permit",
+        ],
+        blockers: [
+          "No Swedish job offer yet — this route cannot start without an employer and signed agreement",
+          "Salary below SEK 34,470/month (2026), or below SEK 28,725 even if exempt",
+          "You do not know if your job is exempt — we use the SEK 34,470 gate until you check the official list",
+          "Employer has not arranged insurance or the union statement, or salary is below collective-agreement level",
+          "Forest berry picker and personal assistant cannot get a work permit from 1 June 2026",
+        ],
+        documents: [
+          "Passport and signed employment agreement showing salary, job, and start date",
+          "Employer details and insurance proof; union statement is arranged by the employer",
+          "Degree or experience proof if the job needs it; family documents if spouse/children apply with you",
+          "Apply before entering Sweden; your employer starts the e-service application",
+        ],
+        waitNote: "Fee SEK 2,200 for the employee (adult family SEK 1,500, child SEK 750), no refund if refused. Check current waiting times on migrationsverket.se; do not trust a promised date from an agent.",
+        official: {
+          title: "Salary requirements for a work permit — Migrationsverket",
+          url: "https://www.migrationsverket.se/en/word-explanations/salary-requirements-for-a-work-permit.html",
+        },
+      },
+      {
+        name: "Sweden EU Blue Card",
+        whoFits:
+          "Higher-salary route for highly qualified jobs. Longer permit (up to 4 years) and permanent residence possible after 3 continuous years.",
+        requirements: [
+          "Salary at least SEK 53,625/month (1.25 times the Swedish average salary, set 15 July 2025 and unchanged 1 June 2026; resets yearly)",
+          "Signed contract of at least 6 months for a highly qualified job; vacancy advertised at least 10 days in Sweden/EU/EEA/Switzerland",
+          "Degree of about 3 years or more, or at least 5 years of relevant professional experience",
+          "Terms at collective-agreement level; employer arranges health, life, occupational injury and pension insurance",
+          "Spouse or partner and children under 18 can apply to accompany you; adult family members can work (maintenance rules apply)",
+        ],
+        blockers: [
+          "Salary below SEK 53,625/month — the ordinary work permit may still fit at SEK 34,470/month",
+          "Contract under 6 months, or no degree and under 5 years relevant experience",
+          "Employer has not advertised the vacancy for 10 days or arranged insurance",
+          "No Swedish job offer yet — there is also a 9-month job-seeker permit for master's holders to look for work, but you cannot work until you have a contract and work permit application; check Migrationsverket",
+        ],
+        documents: [
+          "Passport, signed agreement (6+ months) showing salary and job",
+          "Degree certificate or proof of 5 years relevant experience",
+          "Employer details, advert proof, and insurance proof",
+          "Family documents and maintenance proof if family applies with you",
+        ],
+        waitNote: "Fee note, plainly: the official EU Blue Card fees page lists SEK 2,000 for the employee, while the ordinary work-permit fees page lists SEK 2,200. They are two different routes with two listed fees — confirm your fee in the e-service when you apply.",
+        official: {
+          title: "EU Blue Cards for employers — Migrationsverket",
+          url: "https://www.migrationsverket.se/en/employers/you-want-to-employ/employing-someone-from-outside-the-eu-eea/employment/eu-blue-cards.html",
+        },
+      },
+    ],
+    lowersScore: [
+      "No job offer from a company in Sweden yet — both routes are blocked without one",
+      "Offered salary below SEK 34,470/month (2026 gate), or below SEK 53,625/month for the EU Blue Card",
+      "You do not know if your exact job is on the exempt list — check the official list, never guess from the job title",
+      "Employer insurance or union statement not arranged yet",
+      "Scam warning: never pay anyone for a Swedish job offer or permit. Work-linked fees can cause the agency to reject the application",
+    ],
+    improve: [
+      "Target Swedish employers and aim for salary at or above SEK 34,470/month; get the salary and contract length in writing",
+      "Check your exact job on the official exempt list before counting on the SEK 28,725 gate",
+      "Ask the employer early about collective-agreement salary level, insurance, and the union statement — these are employer steps",
+      "Plan long-term honestly: permanent residence possible after 4 years of work in 7 years (EU Blue Card: 3 continuous years), and citizenship now needs 8 years from 6 June 2026 plus income and Swedish language rules — nothing is promised",
+      "Rules changed three times in 2026 (salary 1 June, citizenship 6 June, permanent residence groups 12 July) — always check the linked Migrationsverket page before you apply or pay",
+    ],
+    faqs: [
+      {
+        q: "Can I apply for Sweden without a job offer?",
+        a: "Not for the work permit or EU Blue Card — both need a Swedish job offer and signed agreement first. Master's holders may use the 9-month job-seeker permit to look for work in Sweden, but cannot work until they have a contract and a work permit application. Check Migrationsverket for that permit.",
+      },
+      {
+        q: "Is there a language test, degree, or age limit for Sweden?",
+        a: "No degree, English or Swedish test, age limit, or savings rule for the ordinary work permit. The EU Blue Card needs a degree of about 3 years or 5 years of relevant experience. Your employer may still want English or Swedish for the job itself.",
+      },
+      {
+        q: "Can my spouse work in Sweden?",
+        a: "Yes. A spouse, registered partner, or cohabiting partner who gets a permit to accompany you is permitted to work in Sweden. Maintenance rules apply: your income must cover housing and living costs for the family.",
+      },
+      {
+        q: "When can I settle permanently and get citizenship?",
+        a: "Workers can apply for permanent residence after 4 years of work in Sweden in the past 7 years (EU Blue Card holders after 3 continuous years), if they can support themselves. Citizenship tightened on 6 June 2026: generally 8 years of residence, own income, and Swedish language and society knowledge. Each step must be applied for — nothing is automatic or promised.",
+      },
+      {
+        q: "What are the Sweden fees?",
+        a: "Ordinary work permit: SEK 2,200 for the employee. EU Blue Card: SEK 2,000 on the official Blue Card fees page. Adult family member SEK 1,500 and child SEK 750 on both. Fees are not refunded if refused, and you should never pay anyone for a job offer.",
       },
     ],
   },

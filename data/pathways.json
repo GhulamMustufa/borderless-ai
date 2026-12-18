@@ -762,4 +762,167 @@
         }
       ]
     }
+    ,
+    {
+      "id": "se-work-permit",
+      "region": "sweden",
+      "country": "Sweden",
+      "name": "Sweden Work Permit",
+      "shortDescription": "Needs a Swedish job offer and signed agreement. 2026 salary at least SEK 34,470/month (exempt occupations/groups SEK 28,725). Employer insurance + union comment. Permanent residence possible after 4 years of work in 7 years.",
+      "requirements": [
+        {
+          "id": "req-se-wp-offer",
+          "type": "hard",
+          "description": "A job offer and signed employment agreement in Sweden. No offer = no permit.",
+          "pointsAwarded": 30,
+          "resolutionActionName": "Get a job offer and signed agreement from a real employer in Sweden",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "seOfferOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-se-wp-salary",
+          "type": "hard",
+          "description": "2026 salary at least SEK 34,470/month, or SEK 28,725/month only if your exact occupation/group is on the official exempt list — don't know never gets the lower gate. Salary must also match collective-agreement level.",
+          "pointsAwarded": 40,
+          "resolutionActionName": "Reach the 2026 salary gate and check the official exempt list for your exact job",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "seWorkSalaryOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-se-wp-insurance",
+          "type": "hard",
+          "description": "Employer arranges health, life, occupational injury and pension insurance, and the trade union gets a chance to comment on terms.",
+          "pointsAwarded": 30,
+          "resolutionActionName": "Ask the employer to arrange insurance and the union statement",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "seInsuranceUnionOk",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "se-eu-blue-card",
+      "region": "sweden",
+      "country": "Sweden",
+      "name": "Sweden EU Blue Card",
+      "shortDescription": "Highly qualified job in Sweden. Salary at least SEK 53,625/month, contract 6+ months, degree or 5 years relevant experience. Permit up to 4 years; permanent residence possible after 3 continuous years.",
+      "requirements": [
+        {
+          "id": "req-se-bc-offer",
+          "type": "hard",
+          "description": "A highly qualified job offer and signed agreement in Sweden (vacancy advertised at least 10 days).",
+          "pointsAwarded": 25,
+          "resolutionActionName": "Get a highly qualified job offer in Sweden",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "seOfferOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-se-bc-salary",
+          "type": "hard",
+          "description": "Salary at least SEK 53,625/month (threshold set 15 July 2025, unchanged 1 June 2026).",
+          "pointsAwarded": 30,
+          "resolutionActionName": "Reach SEK 53,625/month or use the ordinary work permit",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "seBlueSalaryOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-se-bc-contract",
+          "type": "hard",
+          "description": "Contract of at least 6 months for the EU Blue Card.",
+          "pointsAwarded": 15,
+          "resolutionActionName": "Ask for a contract of 6 months or more",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "seBlueContractOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-se-bc-qual",
+          "type": "hard",
+          "description": "Degree (about 3 years or more) or at least 5 years of relevant professional experience.",
+          "pointsAwarded": 15,
+          "resolutionActionName": "Show your degree or 5 years of relevant experience",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "seBlueQualOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-se-bc-insurance",
+          "type": "hard",
+          "description": "Employer arranges health, life, occupational injury and pension insurance at collective-agreement level.",
+          "pointsAwarded": 15,
+          "resolutionActionName": "Ask the employer to arrange insurance",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "seInsuranceUnionOk",
+            "value": true
+          }
+        }
+      ]
+    }
 ]

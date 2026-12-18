@@ -17,6 +17,7 @@ const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "australia", value: "australia-new-zealand", label: "Australia" },
   { id: "new-zealand", value: "new-zealand", label: "New Zealand" },
   { id: "ireland", value: "ireland", label: "Ireland" },
+  { id: "sweden", value: "sweden", label: "Sweden" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany (EU Blue Card only)" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
@@ -108,7 +109,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, or Ireland." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, or Sweden." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -145,6 +146,14 @@ export default function FormPage() {
         const grad = Number(gradRaw);
         if (!Number.isInteger(grad) || grad < 1950 || grad > new Date().getFullYear())
           return { field: "ieGraduationYear", message: "Please enter the year you finished your highest degree, for example 2024." };
+      }
+    }
+    if (String(fd.get("targetRegion") ?? "") === "sweden") {
+      const salaryRaw = String(fd.get("seSalarySekMonthly") ?? "").trim();
+      if (salaryRaw) {
+        const salary = Number(salaryRaw);
+        if (!Number.isFinite(salary) || salary < 0)
+          return { field: "seSalarySekMonthly", message: "Please enter the offered salary in SEK per month (or leave it blank if you have no offer yet)." };
       }
     }
     if (String(fd.get("targetRegion") ?? "") === "netherlands") {
@@ -306,6 +315,17 @@ export default function FormPage() {
           ieCareAgriRole: (String(fd.get("ieCareAgriRole") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
         }
       : {};
+    const isSweden = targetRegion === "sweden";
+    const seSalaryFormRaw = String(fd.get("seSalarySekMonthly") ?? "").trim();
+    const seContractRaw = String(fd.get("seContractMonths") ?? "").trim();
+    const swedenAnswers = isSweden
+      ? {
+          seSalarySekMonthly: seSalaryFormRaw === "" ? null : Number(seSalaryFormRaw),
+          seContractMonths: seContractRaw === "" ? null : Number(seContractRaw),
+          seExemptOccupation: (String(fd.get("seExemptOccupation") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+          seInsuranceUnion: (String(fd.get("seInsuranceUnion") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+        }
+      : {};
     const nlSalaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
     const gradYearRaw = String(fd.get("graduationYear") ?? "").trim();
     const netherlandsAnswers = isNetherlands
@@ -338,7 +358,7 @@ export default function FormPage() {
         headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
         body: JSON.stringify({
           submissionKey: submissionKey(
-            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers },
+            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers },
             new Date().toISOString().slice(0, 10),
           ),
           nationality,
@@ -355,6 +375,7 @@ export default function FormPage() {
           ...netherlandsAnswers,
           ...newZealandAnswers,
           ...irelandAnswers,
+          ...swedenAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -389,6 +410,7 @@ export default function FormPage() {
             ...netherlandsAnswers,
             ...newZealandAnswers,
             ...irelandAnswers,
+            ...swedenAnswers,
           },
         }),
       );
@@ -482,7 +504,7 @@ export default function FormPage() {
             role="status"
           >
             Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
-            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, or Ireland below.
+            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, or Sweden below.
           </div>
         ) : null}
         {selectedRegionLabel ? (
@@ -576,7 +598,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -981,6 +1003,68 @@ export default function FormPage() {
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     Critical Skills needs 2 years or more. Shorter contracts use
                     the General permit.
+                  </p>
+                </div>
+              </div>
+            ) : null}
+            {targetRegionValue === "sweden" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">Sweden questions</p>
+                <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Both Sweden routes need a job offer in Sweden first — tick
+                  &ldquo;I already have a job offer&rdquo; above only if it is a
+                  Swedish offer. 2026 salary gate: <strong>SEK 34,470/month</strong>{" "}
+                  (exempt jobs <strong>SEK 28,725/month</strong>); EU Blue Card{" "}
+                  <strong>SEK 53,625/month</strong>. No degree or language test for
+                  the ordinary work permit. Never pay anyone for a job offer.
+                </p>
+                <div>
+                  <label htmlFor="seSalarySekMonthly" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Offered salary (SEK per month, before tax)
+                  </label>
+                  <input id="seSalarySekMonthly" name="seSalarySekMonthly" type="number" min={0} step={100}
+                    placeholder="Example: 38000 — leave blank if you don't know / no offer yet" className={inputClass} />
+                  {fieldError("seSalarySekMonthly")}
+                </div>
+                <div>
+                  <label htmlFor="seContractMonths" className="text-sm font-medium text-slate-800 dark:text-slate-200">Contract length</label>
+                  <select id="seContractMonths" name="seContractMonths" defaultValue="" className={inputClass}>
+                    <option value="">Don&apos;t know / no offer yet</option>
+                    <option value="3">Under 6 months</option>
+                    <option value="6">6 to under 12 months</option>
+                    <option value="12">1 to under 2 years</option>
+                    <option value="24">2 years or more / permanent</option>
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">EU Blue Card needs 6 months or more.</p>
+                </div>
+                <div>
+                  <label htmlFor="seExemptOccupation" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Is your exact job on Sweden&apos;s exempt list (lower SEK 28,725 gate)? Do not guess.
+                  </label>
+                  <select id="seExemptOccupation" name="seExemptOccupation" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — I will check the official list</option>
+                    <option value="yes">Yes, my exact job/group is exempt</option>
+                    <option value="no">No, it is not exempt</option>
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Examples: some IT support, systems administrator, assistant nurse,
+                    childcare, welder and electrician roles. Don&apos;t know means we
+                    use the SEK 34,470 gate. Check{" "}
+                    <a href="https://www.migrationsverket.se/en/word-explanations/salary-requirements-for-a-work-permit.html" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">official salary rules ↗</a>.
+                  </p>
+                </div>
+                <div>
+                  <label htmlFor="seInsuranceUnion" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Has the employer arranged insurance and the union statement?
+                  </label>
+                  <select id="seInsuranceUnion" name="seInsuranceUnion" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know yet</option>
+                    <option value="yes">Yes, insurance + union comment arranged</option>
+                    <option value="no">No, not arranged</option>
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Employer must arrange health, life, injury and pension insurance,
+                    and the trade union must get a chance to comment on terms.
                   </p>
                 </div>
               </div>

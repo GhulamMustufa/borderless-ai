@@ -111,6 +111,12 @@ export function findMatchingDomainPathway(
   if (/\bgeneral employment permit\b|\bgep\b/i.test(nameLower)) {
     return sameCountry.find((p) => p.id === "ie-general");
   }
+  if (/\bsweden\b.*\bblue card\b|\bse-eu-blue-card\b/i.test(nameLower)) {
+    return sameCountry.find((p) => p.id === "se-eu-blue-card");
+  }
+  if (/\bswedish work permit\b|\bsweden work permit\b/i.test(nameLower)) {
+    return sameCountry.find((p) => p.id === "se-work-permit");
+  }
 
   return sameCountry.find(
     (p) => nameLower.includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(nameLower)
