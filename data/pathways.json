@@ -1630,5 +1630,167 @@
         }
       }
     ]
-  }
+  },
+    {
+      "id": "kr-e7",
+      "region": "south-korea",
+      "country": "South Korea",
+      "name": "South Korea E-7 (E-7-1 / E-7-2 / E-7-3)",
+      "shortDescription": "Job offer in Korea for a job on the E-7 list, degree/experience rule, and pay at or above the 2026 floor: E-7-1 KRW 31,120,000/year, E-7-2/E-7-3 KRW 25,890,000/year. Floors expire 31 Dec 2026; review Jan 2027. Some jobs have their own pay rule.",
+      "requirements": [
+        {
+          "id": "req-kr-e7-offer",
+          "type": "hard",
+          "description": "A job offer from an employer in Korea. No Korean employer = no E-7.",
+          "pointsAwarded": 25,
+          "resolutionActionName": "Get a job offer in Korea first",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "krOfferOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-kr-e7-listed",
+          "type": "hard",
+          "description": "Your exact job is on Korea's E-7 job list. If it is not on the list, E-7 cannot be used for that job. Don't know never passes.",
+          "pointsAwarded": 25,
+          "resolutionActionName": "Check your exact job on the E-7 list",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "krJobListedOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-kr-e7-salary",
+          "type": "hard",
+          "description": "Yearly pay at or above the 2026 floor for your E-7 type: E-7-1 KRW 31,120,000, E-7-2/E-7-3 KRW 25,890,000. Floors expire 31 Dec 2026; review Jan 2027. Some jobs have their own pay rule.",
+          "pointsAwarded": 25,
+          "resolutionActionName": "Reach the E-7 pay floor for your type",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "krSalaryOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-kr-e7-qual",
+          "type": "hard",
+          "description": "Degree/experience rule: related master or higher, or related bachelor + 1 year related experience, or 5 years related experience.",
+          "pointsAwarded": 15,
+          "resolutionActionName": "Meet the degree/experience rule",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "krQualExpOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-kr-e7-employer",
+          "type": "conditional",
+          "description": "Employer side we cannot check: company checks, any ministry recommendation for your job, and whether your exact job has its own pay rule. Immigration makes the final decision. Spouse cannot work on F-3 family visa alone.",
+          "pointsAwarded": 10,
+          "resolutionActionName": "Employer confirms company checks",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "krEmployerChecked",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kr-f2-7",
+      "region": "south-korea",
+      "country": "South Korea",
+      "name": "South Korea F-2-7 Points Residence \u2014 step-up inside Korea",
+      "shortDescription": "Only for people already in Korea. Common points for age, education, Korean TOPIK and last-year Korea income; 80 points to pass, shown before bonus (bonus up to +40, checked by immigration). Category gate also applies.",
+      "requirements": [
+        {
+          "id": "req-kr-f27-inkorea",
+          "type": "hard",
+          "description": "You already live in Korea. From outside Korea, start with E-7 \u2014 F-2-7 is a step-up inside Korea.",
+          "pointsAwarded": 25,
+          "resolutionActionName": "Move to Korea on a work/study status first",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "krInKoreaOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-kr-f27-points",
+          "type": "hard",
+          "description": "At least 80 common points before bonus: age, education, Korean TOPIK level, and last-year Korea income from your tax paper. Bonus up to +40 is checked by immigration and not counted here.",
+          "pointsAwarded": 50,
+          "resolutionActionName": "Reach 80 points \u2014 income and Korean decide most cases",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "krF27PointsOk",
+            "value": true
+          }
+        },
+        {
+          "id": "req-kr-f27-category",
+          "type": "conditional",
+          "description": "Category gate we cannot check: you must also fit an F-2-7 category for people already working or studying in Korea. Points alone are not enough; immigration decides.",
+          "pointsAwarded": 25,
+          "resolutionActionName": "Immigration checks your F-2-7 category",
+          "actionMetrics": {
+            "cost": 2,
+            "time": 4,
+            "difficulty": 4,
+            "certainty": 3
+          },
+          "condition": {
+            "operator": "===",
+            "field": "krF27CategoryChecked",
+            "value": true
+          }
+        }
+      ]
+    }
 ]

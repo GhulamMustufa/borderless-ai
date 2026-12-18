@@ -39,7 +39,7 @@ export type CountryPageData = {
 // from official u.ae/ICP/GDRFA/MOFA/ADDED researched 19 Dec 2026; NO PR. Spain
 // official UGE/BOE/INE researched 19 Dec 2026; PAC salary UNKNOWN info-only. Japan
 // official ISA/MOJ researched 19 Dec 2026; J-Find/J-Skip info-only, PR tighten 1 Apr 2027. Singapore
-// official MOM/ICA researched 19 Dec 2026; COMPASS known points only, PR discretionary. Malaysia official ESD/MIDA/MDEC/TalentCorp/MOTAC researched 19 Dec 2026; EP bands 1 Jun 2026, DE Rantau 1 Dec 2026, no automatic PR, RP-T conditional, MM2H info-only.
+// official MOM/ICA researched 19 Dec 2026; COMPASS known points only, PR discretionary. Malaysia official ESD/MIDA/MDEC/TalentCorp/MOTAC researched 19 Dec 2026; EP bands 1 Jun 2026, DE Rantau 1 Dec 2026, no automatic PR, RP-T conditional, MM2H info-only. South Korea official MOJ/HiKorea/law.go.kr/Visa Portal/Work24 researched 19 Dec 2026; E-7 floors expire 31 Dec 2026 review Jan 2027, F-2-7 before bonus, E-7-4/F-2-R/D-10/E-9 info-only.
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -1421,6 +1421,96 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       { q: "Can I work remotely from Malaysia on DE Rantau?", a: "Yes, for foreign employers or clients only. From 1 December 2026 you need USD36,000/year for tech work or USD60,000/year for non-tech, with a signed contract started at least 3 months ago. Max stay is 48 months. Spouse cannot work on this pass, tax may apply in Malaysia, and DE Rantau does not lead to PR." },
       { q: "Can my spouse work in Malaysia?", a: "On Employment Pass Dependant Pass: spouse cannot work; they need their own Employment Pass. On DE Rantau: spouse cannot work. On Residence Pass-Talent: spouse can work without an Employment Pass. That RP-T difference is real, but RP-T is conditional and not permanent residence." },
       { q: "Do I need a language test, and what are the fees?", a: "No government language test was found for EP, DE Rantau or RP-T; your employer decides job language and papers must be in English. EP ESD fee is RM2,160 including SST plus endorsement RM200/year and RM125 processing. DE Rantau is RM1,080 per applicant and RM540 per dependant, non-refundable. Scam warning: never pay for a guaranteed pass." },
+    ],
+  },
+  {
+    slug: "south-korea-work-visa-eligibility-checker",
+    country: "South Korea",
+    flag: "🇰🇷",
+    regionParam: "south-korea",
+    updated: "19 December 2026",
+    h1: "South Korea Work Visa Eligibility Checker for Skilled Workers",
+    title: "South Korea Work Visa Eligibility Checker — Free E-7 Pay Floor + F-2-7 Points Check",
+    description:
+      "Free South Korea checker. E-7 needs a Korean job offer, a job on the E-7 list, and pay at or above KRW 31,120,000/year (E-7-1) or KRW 25,890,000/year (E-7-2/E-7-3) in 2026. Floors expire 31 December 2026. F-2-7 points step-up inside Korea only. Official MOJ/HiKorea links.",
+    intro:
+      "South Korea is job-offer first: no Korean employer, no E-7. Your job must be on Korea's E-7 list and pay must reach the 2026 floor. There is no open points visa from outside Korea — F-2-7 points residence is a step-up for people already in Korea. Free check, about 2 minutes, no account, no card.",
+    whoFor:
+      "Best for skilled workers with a job offer in Korea, and people already working or studying in Korea checking the F-2-7 step-up. Pakistan EPS factory/farm path is real but info-only here.",
+    routes: [
+      {
+        name: "South Korea E-7 (E-7-1 / E-7-2 / E-7-3)",
+        whoFits: "Skilled workers with a job offer from an employer in Korea, for a job on the government E-7 list.",
+        requirements: [
+          "Job offer in Korea; your exact job must be on Korea's E-7 list — if it is not on the list, E-7 cannot be used for that job",
+          "Pay at or above the 2026 floor: E-7-1 Professional KRW 31,120,000/year; E-7-2 Semi-professional KRW 25,890,000/year; E-7-3 General skilled KRW 25,890,000/year",
+          "These pay floors expire on 31 December 2026 — we review them in January 2027 and will not guess the new number",
+          "Some jobs have their own pay rule instead of the general floor — check your exact job",
+          "Degree/experience: related master or higher, or related bachelor + 1 year related experience, or 5 years related experience",
+          "Your employer must also pass company checks; immigration makes the final decision",
+        ],
+        blockers: [
+          "No Korean employer yet — E-7 cannot start; never pay for a job offer",
+          "Job not on the E-7 list, or pay below the floor for your E-7 type",
+          "Don't know your E-7 type or listed job — we never guess; that needs a check first",
+        ],
+        documents: ["Offer letter showing yearly pay in KRW and exact job title", "Degree and related experience proof", "Employer confirms E-7 list job and company checks"],
+        waitNote: "Fees: visa outside Korea single-entry 91+ days USD 60 (check your Korean embassy, fees differ by country). Inside Korea, change of status KRW 100,000, extension KRW 60,000, residence card KRW 35,000. Spouse and children under 19 can live with you on F-3, but spouse cannot work on the F-3 family visa alone.",
+        official: { title: "HiKorea immigration manuals notice", url: "https://www.hikorea.go.kr/board/BoardNtcDetailR.pt?BBS_GB_CD=BS10&BBS_SEQ=1&NTCCTT_SEQ=1062" },
+      },
+      {
+        name: "F-2-7 Points Residence — step-up inside Korea only",
+        whoFits: "People already working or studying in Korea who fit an F-2-7 category. From outside Korea, start with E-7.",
+        requirements: [
+          "80 points or more to pass, shown before bonus — bonus up to +40 more, checked by immigration",
+          "Common points: age up to 25, education up to 25 (higher for science/engineering), Korean TOPIK up to 20, last-year Korea income up to 60",
+          "Income points use your tax income paper, not your contract salary: KRW 40,000,000 to under 50,000,000 gives 40 points",
+          "Category gate also applies — points alone are not enough",
+          "Income and Korean decide most cases: TOPIK 3 gives 10 points, TOPIK 5 or higher gives 20",
+        ],
+        blockers: [
+          "Outside Korea — F-2-7 cannot start from Pakistan or India; check E-7 first",
+          "Under 80 points before bonus, or no Korean and low Korea income",
+        ],
+        documents: ["Tax income certificate for last year in Korea", "Degree certificate", "TOPIK result if you claim Korean points"],
+        waitNote: "Change of status fee inside Korea KRW 100,000. Permanent residence F-5 is separate: about KRW 105 million/year income (about double average national income) plus a Korean test. No promise.",
+        official: { title: "Korea Visa Portal fees", url: "https://www.visa.go.kr/openPage.do?LLANG=EN&MENU_ID=10103" },
+      },
+      {
+        name: "E-7-4, F-2-R, D-10 and E-9 — info-only, never scored",
+        whoFits: "Other Korea routes we explain but never score or rank in this checker.",
+        requirements: [
+          "E-7-4 skilled worker: step-up after years in Korea on E-9/E-10/H-2 — info-only here",
+          "F-2-R regional talent: province recommendation, live/work in that area 5+ years, TOPIK 3+ — info-only, places are capped",
+          "D-10 job seeker: lets you look for work in Korea, it is not a work visa — info-only, most people outside Korea cannot simply apply",
+          "E-9 EPS: Pakistan is an official EPS sending country through government selection and EPS-TOPIK test; India is not on the EPS list — info-only",
+          "We never score or rank E-7-4, F-2-R, D-10 or E-9",
+        ],
+        blockers: ["Scam warning: anyone selling E-9 for India, or a guaranteed Korea visa or job, is a scam sign. Pakistan EPS is real only through the official government system"],
+        documents: ["Check the official Work24 EPS page and HiKorea manuals"],
+        official: { title: "Work24 Employment Permit System", url: "https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systClId=SC00000335&systId=SI00000332" },
+      },
+    ],
+    lowersScore: [
+      "No job offer in Korea — South Korea needs a Korean job offer and salary, no score yet",
+      "Pay below KRW 31,120,000/year for E-7-1, or below KRW 25,890,000/year for E-7-2/E-7-3",
+      "Job not on the E-7 list, or don't know your E-7 type — we never guess",
+      "Pay floors expire 31 December 2026; some jobs have their own pay rule",
+      "Expecting F-2-7 from outside Korea, or expecting PR — F-5 needs about KRW 105 million/year plus Korean test, no promise",
+      "Scam warning: never pay large sums for a job offer, E-9 for India, or a guaranteed visa",
+    ],
+    improve: [
+      "Get a real offer in Korea for a job on the E-7 list, pay at or above the floor for your type",
+      "Check your exact job on the official E-7 list and ask if it has its own pay rule",
+      "Start learning Korean early — you may start some E-7 jobs without Korean, but staying long term needs Korean",
+      "If already in Korea, raise TOPIK level and Korea income to reach 80 F-2-7 points before bonus",
+    ],
+    faqs: [
+      { q: "Do I need a job offer in Korea first?", a: "Yes. E-7 needs a Korean employer, a job on Korea's E-7 list, the degree/experience rule, and pay at or above the 2026 floor: E-7-1 KRW 31,120,000/year, E-7-2 and E-7-3 KRW 25,890,000/year. Without an offer we show no score. These floors expire on 31 December 2026 and we review them in January 2027; some jobs have their own pay rule." },
+      { q: "What is F-2-7 points residence?", a: "A step-up only for people already in Korea who fit an F-2-7 category. You need 80 points or more from age, education, Korean TOPIK and last-year Korea income. We show points before bonus; bonus up to +40 is checked by immigration. From outside Korea, check E-7 first." },
+      { q: "Can my spouse work in South Korea?", a: "Your spouse can live with you on the F-3 family visa, but spouse cannot work on the F-3 visa alone. Your spouse needs permission for work outside that status or their own work visa, for example their own E-7. Working first and asking later is illegal work." },
+      { q: "Is there permanent residence in South Korea?", a: "Yes, F-5 permanent residence exists, but for most workers the income bar is about double average national income, about KRW 105 million a year at 2026 levels, plus a Korean test (KIIP stage 5 or the PR test). Plan for years of work and Korean study. No promise — nobody can guarantee PR." },
+      { q: "What are the fees, and what about Pakistan EPS?", a: "Visa outside Korea: single-entry 91+ days USD 60 on the Korea Visa Portal; check your Korean embassy because fees differ by country. Inside Korea: change of status KRW 100,000, extension KRW 60,000, residence card KRW 35,000. Pakistan is an official EPS sending country for E-9 through government selection; India is not on the EPS list. Scam warning: never pay for E-9 for India or a guaranteed visa." },
     ],
   },
 ];

@@ -14,6 +14,7 @@ export type TargetRegion =
   | "japan"
   | "singapore"
   | "malaysia"
+  | "south-korea"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -105,6 +106,17 @@ export type VisaProfile = {
   myRemoteContract3Months?: "yes" | "no" | "unknown";
   myEpYears?: number | null;
   myTax2Years?: "yes" | "no" | "unknown";
+  // South Korea-only answers.
+  krSalaryKrwYearly?: number | null;
+  krE7Type?: "e7_1" | "e7_2" | "e7_3" | "unknown";
+  krJobListed?: "yes" | "no" | "unknown";
+  krDegreeRelated?: "yes" | "no" | "unknown";
+  krDegreeStem?: "yes" | "no" | "unknown";
+  krRelatedExpYears?: number | null;
+  krTopik?: "none" | "1" | "2" | "3" | "4" | "5" | "6";
+  krInKorea?: "yes" | "no";
+  krYearsInKorea?: number | null;
+  krLastYearIncomeKrw?: number | null;
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -209,6 +221,16 @@ export type NormalizedProfile = {
   myRptSalaryOk?: boolean; myRptEpYearsOk?: boolean; myRptExpOk?: boolean;
   myRptQualOk?: boolean; myRptTaxOk?: boolean; myRptMinimumsOk?: boolean;
   myRptPanelChecked?: boolean; myWording?: string;
+  krOfferOk?: boolean; krSalaryKnown?: boolean; krE7TypeKnown?: boolean;
+  krFloorKrw?: number; krSalaryOk?: boolean; krSalaryGapKrw?: number;
+  krNeedsTypeCheck?: boolean; krFloorExpired?: boolean;
+  krJobListedOk?: boolean; krJobListedKnown?: boolean;
+  krQualExpOk?: boolean; krQualExpGapYears?: number; krE7Ok?: boolean;
+  krEmployerChecked?: boolean; krInKoreaOk?: boolean;
+  krF27AgePoints?: number; krF27EducationPoints?: number;
+  krF27TopikPoints?: number; krF27IncomePoints?: number; krF27IncomeKnown?: boolean;
+  krF27Points?: number; krF27Gap80?: number; krF27PointsOk?: boolean;
+  krF27CategoryChecked?: boolean; krWording?: string;
 };
 
 export type VisaOption = {

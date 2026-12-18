@@ -24,6 +24,7 @@ export const CANONICAL_COUNTRIES = {
   JAPAN: "Japan",
   SINGAPORE: "Singapore",
   MALAYSIA: "Malaysia",
+  SOUTH_KOREA: "South Korea",
 } as const;
 
 export type CanonicalCountry = typeof CANONICAL_COUNTRIES[keyof typeof CANONICAL_COUNTRIES];
@@ -115,6 +116,9 @@ const SINGLE_COUNTRY_MAP: Record<string, CanonicalCountry> = {
   "sg": "Singapore",
   "malaysia": "Malaysia",
   "my": "Malaysia",
+  "south korea": "South Korea",
+  "korea": "South Korea",
+  "kr": "South Korea",
 };
 
 // Multi-country regional groupings (explicitly maps regional slugs to discrete countries)
@@ -202,6 +206,10 @@ export function resolveRegionCountries(input: string | null | undefined): Canoni
   if (cleaned === "germany nordics") {
     return ["Germany"];
   }
+  // Legacy id from before South Korea got its own checker.
+  if (cleaned === "jp kr") {
+    return ["South Korea"];
+  }
 
   // 1. Check multi-country regions
   if (MULTI_COUNTRY_REGIONS[cleaned]) {
@@ -234,6 +242,7 @@ const ALIAS_TO_COUNTRY: Array<[RegExp, CanonicalCountry]> = [
   [/\b(?:japan|japanese)\b/i, "Japan"],
   [/\b(?:singapore|singaporean)\b/i, "Singapore"],
   [/\b(?:malaysia|malaysian)\b/i, "Malaysia"],
+  [/\b(?:south korea|korea|korean)\b/i, "South Korea"],
 ];
 
 function extractCountriesFromText(text: string): Set<CanonicalCountry> {
@@ -267,7 +276,7 @@ export function detectCountriesFromQuery(query: string): CanonicalCountry[] {
   const originCountries = new Set<CanonicalCountry>();
   const originPatterns = [
     /\b(?:from|citizen\s+of|citizenship\s+(?:in|of)|national\s+of|nationality\s+is|living\s+in|live\s+in|currently\s+in|currently\s+living\s+in|based\s+in|resident\s+of|passport\s+from)\s+([a-z\s\-]+?)(?=\s+(?:(?:and|but)\s+want|(?:and|but)\s+would|(?:and|but)\s+need|how\s+can|how\s+do|want\s+to|moving\s+to|move\s+to|relocating\s+to|immigrating\s+to|looking\s+to|to\b)|\.|\?|,|$)/gi,
-    /\b(us|american|uk|british|canadian|australian|german|swedish|danish|norwegian|finnish|dutch|pakistani|indian|nigerian|malaysian|singaporean)\s+(?:citizens?|citizenship|nationals?|nationality|residents?|residency|passports?|origin)\b/gi,
+    /\b(us|american|uk|british|canadian|australian|german|swedish|danish|norwegian|finnish|dutch|pakistani|indian|nigerian|malaysian|singaporean|korean)\s+(?:citizens?|citizenship|nationals?|nationality|residents?|residency|passports?|origin)\b/gi,
   ];
 
   for (const pattern of originPatterns) {
@@ -303,7 +312,7 @@ export function detectCountriesFromQuery(query: string): CanonicalCountry[] {
     /\b(?:work\s+in|working\s+in|study\s+in|studying\s+in|job\s+in|jobs\s+in)\s+([a-z\s\.\-]+)/gi,
     /\b(?:visa|visas|permit|permits|pr|pathway|pathways|requirements|rules|guidance|entry|criteria)\s+(?:for|in|to)\s+([a-z\s\.\-]+)/gi,
     /\b(?:apply\s+(?:for|to)\s+(?:a\s+)?(?:visa\s+)?in)\s+([a-z\s\.\-]+)/gi,
-    /\b(united states|usa|us|united kingdom|uk|britain|canada|canadian|australia|australian|new zealand|germany|german|sweden|swedish|denmark|danish|norway|norwegian|finland|finnish|netherlands|dutch|holland|ireland|irish|uae|united arab emirates|dubai|spain|spanish|japan|japanese|singapore|singaporean|malaysia|malaysian)\s+(?:skilled worker|express entry|blue card|green card|work visa|visitor visa|student visa|pr|permanent residen|immigration|pathway|visa requirements|visa rules|requirements|rules)\b/gi,
+    /\b(united states|usa|us|united kingdom|uk|britain|canada|canadian|australia|australian|new zealand|germany|german|sweden|swedish|denmark|danish|norway|norwegian|finland|finnish|netherlands|dutch|holland|ireland|irish|uae|united arab emirates|dubai|spain|spanish|japan|japanese|singapore|singaporean|malaysia|malaysian|south korea|korea|korean)\s+(?:skilled worker|express entry|blue card|green card|work visa|visitor visa|student visa|pr|permanent residen|immigration|pathway|visa requirements|visa rules|requirements|rules)\b/gi,
   ];
 
   for (const pattern of destinationPatterns) {
@@ -347,7 +356,6 @@ const UNSUPPORTED_COUNTRY_ALIASES: Array<[RegExp, string]> = [
   [/\bportugal\b/i, "Portugal"],
   [/\bfrance\b/i, "France"],
   [/\bitaly\b/i, "Italy"],
-  [/\bsouth korea\b|\bkorea\b/i, "South Korea"],
   [/\bswitzerland\b/i, "Switzerland"],
   [/\baustria\b/i, "Austria"],
   [/\bbelgium\b/i, "Belgium"],
@@ -385,7 +393,7 @@ function extractUnsupportedMatches(text: string): Set<string> {
 
 /**
  * Detects explicitly targeted destination countries outside Borderless AI's
- * certified database coverage (e.g. Portugal, South Korea), while still
+ * certified database coverage (e.g. Portugal), while still
  * ignoring origin/residence clauses (e.g. "I live in Malaysia" when asking about Singapore).
  */
 export function detectUnsupportedCountryFromQuery(query: string): string[] {

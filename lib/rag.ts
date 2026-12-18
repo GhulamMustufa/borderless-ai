@@ -235,15 +235,14 @@ const SOURCES: RagSource[] = [
   },
   {
     id: "hikorea",
-    region: "jp-kr",
+    region: "south-korea",
     title: "HiKorea Immigration Portal",
     url: "https://www.hikorea.go.kr/",
     summary: "Korean immigration portal for visas and status management.",
-    criteria: `- E-7 (Specific Activities): job offer in designated professional category + relevant degree required
-- TOPIK Level 4+ Korean proficiency strongly required for most E-7 categories
-- Minimum salary: must meet Korean minimum wage (KRW 2,060,740/month as of 2024)
-- F-2 Resident status: requires 2+ years on E-7 + sufficient points on merit-based assessment
-- Points system for F-2: education, age, Korean income, Korean language ability assessed`,
+    criteria: `- E-7: Korean employer offer + job on E-7 list + degree/experience rule (related master, related bachelor+1y, or 5y related) + 2026 pay floor E-7-1 KRW 31,120,000/year, E-7-2/E-7-3 KRW 25,890,000/year; floors expire 31 Dec 2026, review Jan 2027; some jobs have their own pay rule
+- F-2-7 points residence step-up inside Korea only: 80 common points (age/education/TOPIK/income), before bonus up to +40, category gate applies
+- E-7-4/F-2-R/D-10/E-9 info-only, never scored. Pakistan EPS real, India not on EPS list
+- Spouse cannot work on F-3 alone. F-5 PR about KRW 105M/year income + Korean test, no promise. Fees USD 60 visa, KRW 100,000 change of status`,
   },
   {
     id: "iata-travel-centre",
