@@ -160,6 +160,29 @@ ${JSON.stringify({
         sgCompassWording: profile.sgCompassWording,
         sgNote: "Singapore: Singapore offer first, employer applies. EP Stage 1 salary floor by age/sector, date-switched 1 Jan 2027 (general S$6,000-11,500, finance S$6,600-12,700); exact floor/gap given. COMPASS needs 40: quote sgCompassWording exactly for known/still needed; C1 unknown never guess, C3/C4/C6 firm unscored, NEVER say the person passes COMPASS; employer runs MOM SAT; exempt >=S$22,500. S Pass floor exact, quota/levy S$650 employer info only. Family gate S$6,000. No English test. FCF 14-day ad. PR discretionary, never promise or score PR. Tech.Pass closes 27 Jan 2027 23:59 info-only, ONE Pass info-only, never score/rank them.",
       }
+    : {}),
+  ...(profile.original.targetRegion === "malaysia"
+    ? {
+        mySalaryRmMonthly: profile.original.mySalaryRmMonthly ?? null,
+        myManufacturing: profile.original.myManufacturing ?? "unknown",
+        myQualification: profile.original.myQualification ?? "unknown",
+        myRemoteIncomeUsdYearly: profile.original.myRemoteIncomeUsdYearly ?? null,
+        myRemoteTech: profile.original.myRemoteTech ?? "unknown",
+        myForeignEmployer: profile.original.myForeignEmployer ?? "unknown",
+        myRemoteContract3Months: profile.original.myRemoteContract3Months ?? "unknown",
+        myEpYears: profile.original.myEpYears ?? null,
+        myTax2Years: profile.original.myTax2Years ?? "unknown",
+        myEpCategory: profile.myEpCategory, myEpFloorRm: profile.myEpFloorRm,
+        myEpSalaryOk: profile.myEpSalaryOk, myEpGapRm: profile.myEpGapRm,
+        myEpNeedsSectorCheck: profile.myEpNeedsSectorCheck,
+        myQualExpOk: profile.myQualExpOk, myQualExpGapYears: profile.myQualExpGapYears,
+        myRemoteThresholdUsd: profile.myRemoteThresholdUsd,
+        myRemoteIncomeOk: profile.myRemoteIncomeOk, myRemoteGapUsd: profile.myRemoteGapUsd,
+        myRemoteTechConditional: profile.myRemoteTechConditional,
+        myDeRantauOk: profile.myDeRantauOk, myRptMinimumsOk: profile.myRptMinimumsOk,
+        myWording: profile.myWording,
+        myNote: "Malaysia: NO automatic PR from EP/DE Rantau/RP-T/MM2H, never promise or score PR. EP basic salary only from 1 Jun 2026 I RM20,000+, II RM10,000-19,999, III RM5,000-9,999, manufacturing III RM7,000-9,999; allowances/bonus excluded; Malaysian employer applies; succession plan II/III from 1 Jan 2027; spouse cannot work on Dependant Pass. DE Rantau from 1 Dec 2026 tech USD36,000/yr non-tech USD60,000/yr, foreign employer/clients only, contract 3+ months, max 48 months, spouse cannot work, tax may apply. Tech unknown never guess. RP-T conditional only 3y EP+RM15,000+5y exp+qual+2y tax, panel decides, not PR, spouse can work. MM2H/PVP info-only, never score/rank. No government language test found. State exact RM/USD gaps.",
+      }
     : {})
 }, null, 2)}
 

@@ -6,7 +6,7 @@ import { auth } from "@clerk/nextjs/server";
 
 const GOALS = ["work", "study", "pr"] as const;
 const REGIONS = [
-  "canada", "uk", "australia-new-zealand", "germany-nordics", "netherlands", "new-zealand", "ireland", "sweden", "uae", "spain", "japan", "singapore",
+  "canada", "uk", "australia-new-zealand", "germany-nordics", "netherlands", "new-zealand", "ireland", "sweden", "uae", "spain", "japan", "singapore", "malaysia",
   "southern-europe", "middle-east", "usa", "sg-my", "jp-kr", "easy-entry",
   "latam", "eastern-europe", "greater-china", "africa"
 ] as const;

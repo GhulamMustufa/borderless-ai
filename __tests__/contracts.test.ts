@@ -58,7 +58,7 @@ describe("Platform Contract & Regression Suite", () => {
     expect(getPathwaysForRegion("non-existent-region" as any)).toEqual([]);
   });
 
-  it("Country scoping separates unsupported destinations (Malaysia) from supported Singapore", () => {
+  it("Country scoping separates origin Malaysia from supported Singapore destination", () => {
     const q = "What are the visa requirements to work in Singapore?";
     expect(detectCountriesFromQuery(q)).toEqual(["Singapore"]);
     expect(detectUnsupportedCountryFromQuery(q)).toEqual([]);

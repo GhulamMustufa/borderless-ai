@@ -73,7 +73,7 @@ export default function ExplorePage() {
           Explore Visa Options by Region
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
-          Compare how expensive, tough, and fast each region is. Live scoring is ready for 13 regions; the other 9 are coming soon — you can still read their pros and cons.
+          Compare how expensive, tough, and fast each region is. Live scoring is ready for 14 regions; the other 8 are coming soon — you can still read their pros and cons.
         </p>
       </div>
 
@@ -286,6 +286,11 @@ export default function ExplorePage() {
                 {region.id === "singapore" && (
                   <Link href="/singapore-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
                     Singapore guide →
+                  </Link>
+                )}
+                {region.id === "malaysia" && (
+                  <Link href="/malaysia-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    Malaysia guide (no automatic PR) →
                   </Link>
                 )}
                 {region.id === "japan" && (

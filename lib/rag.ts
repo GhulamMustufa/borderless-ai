@@ -213,15 +213,14 @@ const SOURCES: RagSource[] = [
   },
   {
     id: "imi-malaysia",
-    region: "sg-my",
+    region: "malaysia",
     title: "Malaysia Immigration Department",
     url: "https://www.imi.gov.my/",
     summary: "Official source for visas, passes, and immigration procedures in Malaysia.",
-    criteria: `- Employment Pass Cat I: min RM 10,000/month; degree + relevant experience required
-- Employment Pass Cat II: RM 5,000–9,999/month; 2+ years experience required
-- MM2H (My Second Home): min offshore income RM 40,000/month + fixed deposit; 5-year renewable
-- No IELTS requirement for work pass; English proficiency checked informally during processing
-- Processing: 1–3 months for Employment Pass with complete documents`,
+    criteria: `- Employment Pass from 1 Jun 2026 basic salary only: Cat I RM20,000+/month, Cat II RM10,000-19,999, Cat III RM5,000-9,999 (manufacturing RM7,000-9,999); allowances/bonus do not count; Malaysian employer applies; succession plan Cat II/III from 1 Jan 2027
+- DE Rantau from 1 Dec 2026: tech USD36,000/year, non-tech USD60,000/year, foreign employer/clients only, contract 3+ months, max 48 months, spouse cannot work, no PR pathway
+- RP-T conditional: 3y EP + RM15,000 basic + 5y experience + qualification + 2y tax, panel decides, 10-year pass not PR, spouse can work
+- MM2H info-only: Silver USD150,000 deposit + buy home RM600,000+, cannot work; only Platinum may work. No automatic PR from any pass. No government language test found`,
   },
   {
     id: "isa-japan",

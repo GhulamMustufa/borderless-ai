@@ -98,16 +98,16 @@ describe("Ireland fixed rules (2026, from 1 Mar 2026)", () => {
 });
 
 describe("Ireland wiring", () => {
-  it("13 live, 9 coming soon, 22 regions", () => {
-    expect(CERTIFIED_TARGET_REGIONS.size).toBe(13);
+  it("14 live, 8 coming soon, 22 regions", () => {
+    expect(CERTIFIED_TARGET_REGIONS.size).toBe(14);
     expect(CERTIFIED_TARGET_REGIONS.has("ireland")).toBe(true);
     expect(REGIONS).toHaveLength(22);
     const live = REGIONS.filter((r) => {
       const m = EXPLORE_TO_FORM_REGION_MAP[r.id];
       return m && CERTIFIED_TARGET_REGIONS.has(m.targetRegion);
     });
-    expect(live).toHaveLength(13);
-    expect(REGIONS.length - live.length).toBe(9);
+    expect(live).toHaveLength(14);
+    expect(REGIONS.length - live.length).toBe(8);
     expect(EXPLORE_TO_FORM_REGION_MAP["ireland"].targetRegion).toBe("ireland");
     expect(resolveRegionCountries("ireland")).toEqual(["Ireland"]);
   });
@@ -126,7 +126,7 @@ describe("Ireland wiring", () => {
     expect(ie?.regionParam).toBe("ireland");
     expect(ie?.faqs).toHaveLength(5);
     expect(ie?.updated).toBe("18 December 2026");
-    expect(COUNTRY_PAGES).toHaveLength(13);
+    expect(COUNTRY_PAGES).toHaveLength(14);
     const text = JSON.stringify(ie);
     for (const s of ["40,904", "36,848", "68,911", "36,605", "34,009", "32,691", "40,909", "Stamp 4", "21 months", "57 months", "Stamp 1G", "Schengen", "1,000"]) {
       expect(text).toContain(s);
@@ -134,7 +134,7 @@ describe("Ireland wiring", () => {
   });
   it("compare from another country: 12 cards, Ireland needs offer+salary, no fake number", () => {
     const cards = compareCountries({ ...base, targetRegion: "canada" });
-    expect(cards).toHaveLength(13);
+    expect(cards).toHaveLength(14);
     const ie = cards.find((c) => c.country === "Ireland");
     expect(ie?.basicFit).toBeNull();
     expect(ie?.needsInfo).toMatch(/needs an Ireland job offer and salary/i);

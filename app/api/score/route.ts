@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   const d = validation.data;
   const profile: VisaProfile = {
     nationality: d.nationality,
-    targetRegion: d.targetRegion,
+    targetRegion: d.targetRegion === "sg-my" ? "malaysia" : d.targetRegion, // legacy id
     age: Math.round(d.age),
     education: d.education,
     yearsExperience: Math.round(d.yearsExperience),
@@ -121,6 +121,9 @@ export async function POST(req: Request) {
       : {}),
     ...(d.targetRegion === "singapore"
       ? { sgSalarySgdMonthly: d.sgSalarySgdMonthly ?? null, sgFinancialSector: d.sgFinancialSector ?? "unknown", sgDegreeTier: d.sgDegreeTier ?? "unknown", sgShortageOccupation: d.sgShortageOccupation ?? "unknown" }
+      : {}),
+    ...((d.targetRegion === "malaysia" || d.targetRegion === "sg-my")
+      ? { mySalaryRmMonthly: d.mySalaryRmMonthly ?? null, myManufacturing: d.myManufacturing ?? "unknown", myQualification: d.myQualification ?? "unknown", myRemoteIncomeUsdYearly: d.myRemoteIncomeUsdYearly ?? null, myRemoteTech: d.myRemoteTech ?? "unknown", myForeignEmployer: d.myForeignEmployer ?? "unknown", myRemoteContract3Months: d.myRemoteContract3Months ?? "unknown", myEpYears: d.myEpYears ?? null, myTax2Years: d.myTax2Years ?? "unknown" }
       : {}),
     ...(d.targetRegion === "japan"
       ? { jpSalaryJpyYearly: d.jpSalaryJpyYearly ?? null, jpJobType: d.jpJobType ?? "other", jpDegreeRelated: d.jpDegreeRelated ?? "no", jpRelatedExpYears: d.jpRelatedExpYears ?? null, jpJlpt: d.jpJlpt ?? "none", jpJapaneseDegree: d.jpJapaneseDegree ?? "no", jpListedUniversity: d.jpListedUniversity ?? "unknown", jpMba: d.jpMba ?? "no" }
