@@ -39,7 +39,7 @@ export type CountryPageData = {
 // from official u.ae/ICP/GDRFA/MOFA/ADDED researched 19 Dec 2026; NO PR. Spain
 // official UGE/BOE/INE researched 19 Dec 2026; PAC salary UNKNOWN info-only. Japan
 // official ISA/MOJ researched 19 Dec 2026; J-Find/J-Skip info-only, PR tighten 1 Apr 2027. Singapore
-// official MOM/ICA researched 19 Dec 2026; COMPASS known points only, PR discretionary.
+// official MOM/ICA researched 19 Dec 2026; COMPASS known points only, PR discretionary. Malaysia official ESD/MIDA/MDEC/TalentCorp/MOTAC researched 19 Dec 2026; EP bands 1 Jun 2026, DE Rantau 1 Dec 2026, no automatic PR, RP-T conditional, MM2H info-only.
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -1316,6 +1316,111 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       { q: "Is there PR in Singapore?", a: "EP and S Pass holders may apply for PR, but Singapore PR is discretionary and not points-based. ICA decides each case on its own. Nobody can promise you PR \u2014 be careful of agents who do. We never score or promise PR." },
       { q: "Can my spouse and children join me?", a: "Yes, on Dependant's Pass if your fixed salary is at least S$6,000/month. Below S$6,000 they cannot join on that pass \u2014 a young EP holder near the floor can be below the family gate. Parents need S$12,000/month or more." },
       { q: "Do I need an English test, and what are the fees?", a: "No English test is required for EP. EP fees are S$105 application + S$225 issuance, paid through the employer process. Your employer must usually advertise the job for 14 days first. Scam warning: never pay large sums for an EP or a job offer." },
+    ],
+  },
+  {
+    slug: "malaysia-work-visa-eligibility-checker",
+    country: "Malaysia",
+    flag: "🇲🇾",
+    regionParam: "malaysia",
+    updated: "19 December 2026",
+    h1: "Malaysia Work Visa Eligibility Checker for Skilled Workers",
+    title: "Malaysia Work Visa Eligibility Checker — Free EP RM Salary + DE Rantau Remote Check (No Automatic PR)",
+    description:
+      "Free Malaysia checker. Employment Pass basic salary from 1 June 2026: RM20,000 / RM10,000-RM19,999 / RM5,000-RM9,999, manufacturing RM7,000. DE Rantau remote USD36,000 tech / USD60,000 non-tech from 1 December 2026. No automatic PR. Official ESD/MDEC links.",
+    intro:
+      "Malaysia has no automatic PR from work passes — read that first. Two real work routes: a Malaysian job offer on the Employment Pass, or remote work for a foreign employer on DE Rantau. Salary bands roughly doubled on 1 June 2026, so old guides with RM3,000 are wrong. Free check, about 2 minutes, no account, no card.",
+    whoFor:
+      "Best for skilled workers with a Malaysian offer, or remote workers paid by a foreign employer or clients who want to live in Malaysia. Not a PR route.",
+    routes: [
+      {
+        name: "Malaysia Employment Pass (EP)",
+        whoFits: "Professionals with a job offer from a company in Malaysia. Your employer applies — you cannot apply alone.",
+        requirements: [
+          "Basic salary only, from 1 June 2026: Category I RM20,000/month or more; Category II RM10,000-RM19,999; Category III RM5,000-RM9,999",
+          "Manufacturing and manufacturing-related services: Category III floor is RM7,000-RM9,999",
+          "Allowances, incentives and bonus do not count — basic salary only, paid and taxed in Malaysia",
+          "Qualification plus relevant experience: degree + 3 years, diploma + 5 years, or technical certificate + 7 years",
+          "From 1 January 2027, employer must submit a succession (local replacement) plan for Category II/III",
+          "No government language test found for this pass; papers must be in English",
+        ],
+        blockers: [
+          "No Malaysian employer yet — EP cannot start; never pay for a job offer",
+          "Basic salary below RM5,000/month (RM7,000 manufacturing) — EP is not possible at this salary",
+          "Expecting PR — Malaysia work passes do not turn into PR automatically",
+        ],
+        documents: ["Offer letter showing basic salary in RM per month", "Degree, diploma or certificate proof", "Employer does ESD registration and application"],
+        waitNote: "Fees: ESD application RM2,160 including SST, endorsement RM200/year + RM125 processing. Ask your employer who pays. Family can join on Dependant Pass, including Category III from 1 June 2026, but spouse cannot work on Dependant Pass.",
+        official: { title: "ESD Revised Expatriate Salary Policy (1 June 2026)", url: "https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf" },
+      },
+      {
+        name: "Malaysia DE Rantau Nomad Pass",
+        whoFits: "Remote workers and freelancers paid by foreign employers or clients only, living in Peninsular Malaysia or Labuan.",
+        requirements: [
+          "Remote income from 1 December 2026: tech USD36,000/year, non-tech USD60,000/year",
+          "Foreign employer or clients only — employer must not be registered in Malaysia; max 3 overseas clients/employers",
+          "Signed contract started at least 3 months before applying, with payslips or invoices and bank proof",
+          "Age over 18; initial pass up to 12 months, renewals to max 48 months total",
+          "Spouse can join as dependant but spouse cannot work in Malaysia on this pass",
+        ],
+        blockers: [
+          "Malaysian employer or Malaysian client income — that is Employment Pass, not DE Rantau",
+          "Income below USD36,000 tech / USD60,000 non-tech, or contract under 3 months",
+          "Expecting PR — DE Rantau does not provide a pathway to permanent residence or citizenship",
+        ],
+        documents: ["Remote contract showing foreign employer, title and USD salary", "Last 3 months payslips or invoices", "Last 3 months bank statements"],
+        waitNote: "Fees: RM1,080 per applicant including SST, RM540 per dependant, non-refundable, plus pass fee RM360/year. Staying and working from Malaysia can make remote income taxable in Malaysia — get tax advice, do not assume tax-free.",
+        official: { title: "MDEC DE Rantau", url: "https://mdec.my/derantau" },
+      },
+      {
+        name: "Residence Pass-Talent (RP-T) — conditional, not PR",
+        whoFits: "People already working in Malaysia on an Employment Pass who want a longer pass not tied to one employer.",
+        requirements: [
+          "Worked in Malaysia on Employment Pass for 3 consecutive years",
+          "Basic salary RM15,000/month or more; at least 5 years total work experience",
+          "Degree, diploma or recognised certificate; Malaysian tax paid for most recent 2 years",
+          "10-year renewable pass; spouse can work without an Employment Pass",
+          "Panel decides — meeting the minimums does not guarantee approval",
+        ],
+        blockers: ["Calling RP-T permanent residence — it is not permanent residence and renewal still needs salary, contract and tax rules"],
+        documents: ["Current Employment Pass proof", "Salary and tax proof", "Qualification proof"],
+        official: { title: "TalentCorp RP-T eligibility", url: "https://rpt.talentcorp.com.my/eligibility/" },
+      },
+      {
+        name: "MM2H and Professional Visit Pass — info-only, never scored",
+        whoFits: "MM2H is for people with large savings who buy a home. Professional Visit Pass is a short project pass, max 12 months.",
+        requirements: [
+          "MM2H Silver: fixed deposit USD150,000 + must buy home RM600,000 or more, 5 years, cannot work",
+          "MM2H Gold USD500,000 / home RM1,000,000+, Platinum USD1,000,000 / home RM2,000,000+; only Platinum may work or do business",
+          "MM2H is not permanent residence and Silver/Gold cannot work in Malaysia on MM2H",
+          "Professional Visit Pass: max 12 months for a project with a Malaysian host, no Dependant Pass, not a job-seeker route",
+          "We never score or rank MM2H or Professional Visit Pass in this work checker",
+        ],
+        blockers: ["Do not pay an agent who sells MM2H Silver or Gold as a work permit or PR route"],
+        documents: ["Check the official MOTAC MM2H page"],
+        official: { title: "MOTAC MM2H programme", url: "https://www.motac.gov.my/en/program-kementerian/malaysia-my-second-home-mm2h/" },
+      },
+    ],
+    lowersScore: [
+      "No Malaysian offer and no foreign remote income — Malaysia needs one of these, no score yet",
+      "Basic salary below RM5,000/month, or below RM7,000 in manufacturing",
+      "Counting allowances or bonus toward the EP salary band — basic salary only counts",
+      "Remote income below USD36,000 tech / USD60,000 non-tech, or Malaysian clients on DE Rantau",
+      "Expecting PR — no automatic PR from EP, DE Rantau, RP-T or MM2H",
+      "Scam warning: employer applies for EP, official fees are listed above. Never pay large sums for a job offer or a guaranteed pass",
+    ],
+    improve: [
+      "Get a real Malaysian offer with basic salary at or above RM5,000/month (RM7,000 manufacturing)",
+      "For remote work, reach USD36,000/year tech or USD60,000/year non-tech from foreign employers/clients, contract 3+ months",
+      "Keep degree, payslip, invoice and bank proof ready in English",
+      "If PR is your main goal, compare PR countries first — Malaysia is a work and lifestyle route, not a PR route",
+    ],
+    faqs: [
+      { q: "Is there PR in Malaysia from a work pass?", a: "No automatic PR. Employment Pass, DE Rantau, Residence Pass-Talent and MM2H are passes, not permanent residence. Permanent residence (Entry Permit) is separate and discretionary, and years on a work pass do not guarantee it. We never score or promise Malaysia PR. If PR is your main goal, check PR countries first." },
+      { q: "What salary do I need for Malaysia Employment Pass?", a: "Basic salary only, from 1 June 2026: Category I RM20,000/month or more, Category II RM10,000-RM19,999, Category III RM5,000-RM9,999. Manufacturing Category III is RM7,000-RM9,999. Allowances and bonus do not count. Your Malaysian employer applies, and from 1 January 2027 Category II/III employers must submit a succession plan." },
+      { q: "Can I work remotely from Malaysia on DE Rantau?", a: "Yes, for foreign employers or clients only. From 1 December 2026 you need USD36,000/year for tech work or USD60,000/year for non-tech, with a signed contract started at least 3 months ago. Max stay is 48 months. Spouse cannot work on this pass, tax may apply in Malaysia, and DE Rantau does not lead to PR." },
+      { q: "Can my spouse work in Malaysia?", a: "On Employment Pass Dependant Pass: spouse cannot work; they need their own Employment Pass. On DE Rantau: spouse cannot work. On Residence Pass-Talent: spouse can work without an Employment Pass. That RP-T difference is real, but RP-T is conditional and not permanent residence." },
+      { q: "Do I need a language test, and what are the fees?", a: "No government language test was found for EP, DE Rantau or RP-T; your employer decides job language and papers must be in English. EP ESD fee is RM2,160 including SST plus endorsement RM200/year and RM125 processing. DE Rantau is RM1,080 per applicant and RM540 per dependant, non-refundable. Scam warning: never pay for a guaranteed pass." },
     ],
   },
 ];

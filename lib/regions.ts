@@ -330,24 +330,24 @@ export const REGIONS: RegionMeta[] = [
     ],
   },
   {
-    id: "sg-my",
+    id: "malaysia",
     name: "Malaysia",
     countries: ["Malaysia"],
-    shortDescription: "Malaysia is coming soon \u2014 not scored yet. Singapore has its own checker. Read the guide for now.",
+    shortDescription: "Employment Pass basic salary from RM5,000/month (manufacturing RM7,000) or DE Rantau remote USD36,000 tech / USD60,000 non-tech. No automatic PR.",
     cost: "Medium",
     difficulty: "Medium",
     speed: "Fast",
     bestFor:
-      "Workers looking at Malaysia. Live scoring is coming soon, no date yet.",
+      "Workers with a Malaysian job offer at RM5,000/month basic or more (from 1 Jun 2026), or remote workers earning USD36,000/year tech or USD60,000/year non-tech from foreign employers (from 1 Dec 2026).",
     pros: [
-      "English-friendly workplaces in major cities",
-      "Easy transition for workers already based in Asia",
-      "Singapore checker is live if you have a Singapore offer",
+      "Two clear routes: Malaysian employer Employment Pass, or foreign remote DE Rantau",
+      "No government language test found for these passes; English-friendly workplaces",
+      "Family can join on Employment Pass, including Category III from 1 Jun 2026",
     ],
     cons: [
-      "Coming soon in Borderless \u2014 no score yet, do not rely on a guess",
-      "Almost all work passes depend on having an employer",
-      "Permanent residency is selective and not guaranteed",
+      "No automatic PR: EP, DE Rantau, RP-T and MM2H are passes, not permanent residence",
+      "EP salary floors roughly doubled on 1 Jun 2026; allowances and bonus do not count",
+      "Spouse cannot work on Dependant Pass or DE Rantau; RP-T spouse can work",
     ],
   },
   {
@@ -492,12 +492,14 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   spain: { targetRegion: "spain", label: "Spain" },
   japan: { targetRegion: "japan", label: "Japan" },
   singapore: { targetRegion: "singapore", label: "Singapore" },
+  malaysia: { targetRegion: "malaysia", label: "Malaysia" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany (EU Blue Card only)" },
   netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
   "middle-east": { targetRegion: "middle-east", label: "Middle East" },
   usa: { targetRegion: "usa", label: "USA" },
-  "sg-my": { targetRegion: "sg-my", label: "Malaysia" },
+  // Legacy id from before Malaysia got its own checker.
+  "sg-my": { targetRegion: "malaysia", label: "Malaysia" },
   "jp-kr": { targetRegion: "jp-kr", label: "South Korea" },
   "easy-entry": { targetRegion: "easy-entry", label: "Easy Entry Countries" },
   latam: { targetRegion: "latam", label: "Latin America" },
@@ -521,6 +523,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "spain",
   "japan",
   "singapore",
+  "malaysia",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */

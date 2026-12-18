@@ -13,6 +13,7 @@ export type TargetRegion =
   | "spain"
   | "japan"
   | "singapore"
+  | "malaysia"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -94,6 +95,16 @@ export type VisaProfile = {
   sgFinancialSector?: "yes" | "no" | "unknown";
   sgDegreeTier?: "top_tier" | "other_degree" | "none" | "unknown";
   sgShortageOccupation?: "yes" | "no" | "unknown";
+  // Malaysia-only answers.
+  mySalaryRmMonthly?: number | null;
+  myManufacturing?: "yes" | "no" | "unknown";
+  myQualification?: "degree" | "diploma" | "certificate" | "none" | "unknown";
+  myRemoteIncomeUsdYearly?: number | null;
+  myRemoteTech?: "tech" | "non_tech" | "unknown";
+  myForeignEmployer?: "yes" | "no" | "unknown";
+  myRemoteContract3Months?: "yes" | "no" | "unknown";
+  myEpYears?: number | null;
+  myTax2Years?: "yes" | "no" | "unknown";
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -187,6 +198,17 @@ export type NormalizedProfile = {
   sgStillNeededMin?: number; sgStillNeededMax?: number;
   sgCompassExempt?: boolean; sgCompassCheckedOrExempt?: boolean;
   sgQuotaChecked?: boolean; sgFamilySalaryOk?: boolean; sgCompassWording?: string;
+  myOfferOk?: boolean; mySalaryKnown?: boolean; myManufacturingKnown?: boolean;
+  myEpCategory?: "I" | "II" | "III" | null; myEpFloorRm?: number;
+  myEpSalaryOk?: boolean; myEpGapRm?: number; myEpNeedsSectorCheck?: boolean;
+  myQualExpOk?: boolean; myQualExpGapYears?: number; myEpOk?: boolean;
+  myEmployerChecked?: boolean; myRemoteKnown?: boolean; myRemoteThresholdUsd?: number;
+  myRemoteIncomeOk?: boolean; myRemoteGapUsd?: number; myRemoteTechConditional?: boolean;
+  myForeignEmployerOk?: boolean; myContractOk?: boolean; myAgeOk?: boolean;
+  myDeRantauOk?: boolean; myDeApprovalChecked?: boolean;
+  myRptSalaryOk?: boolean; myRptEpYearsOk?: boolean; myRptExpOk?: boolean;
+  myRptQualOk?: boolean; myRptTaxOk?: boolean; myRptMinimumsOk?: boolean;
+  myRptPanelChecked?: boolean; myWording?: string;
 };
 
 export type VisaOption = {

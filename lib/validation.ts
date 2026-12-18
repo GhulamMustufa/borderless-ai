@@ -14,6 +14,7 @@ const REGIONS = [
   "spain",
   "japan",
   "singapore",
+  "malaysia",
   "southern-europe",
   "middle-east",
   "usa",
@@ -101,6 +102,15 @@ export const profileSchema = z
     sgFinancialSector: z.enum(["yes", "no", "unknown"]).optional(),
     sgDegreeTier: z.enum(["top_tier", "other_degree", "none", "unknown"]).optional(),
     sgShortageOccupation: z.enum(["yes", "no", "unknown"]).optional(),
+    mySalaryRmMonthly: z.coerce.number().min(0).max(10000000).nullable().optional(),
+    myManufacturing: z.enum(["yes", "no", "unknown"]).optional(),
+    myQualification: z.enum(["degree", "diploma", "certificate", "none", "unknown"]).optional(),
+    myRemoteIncomeUsdYearly: z.coerce.number().min(0).max(10000000).nullable().optional(),
+    myRemoteTech: z.enum(["tech", "non_tech", "unknown"]).optional(),
+    myForeignEmployer: z.enum(["yes", "no", "unknown"]).optional(),
+    myRemoteContract3Months: z.enum(["yes", "no", "unknown"]).optional(),
+    myEpYears: z.coerce.number().min(0).max(60).nullable().optional(),
+    myTax2Years: z.enum(["yes", "no", "unknown"]).optional(),
     submissionKey: z.string().max(64).optional(),
   })
   .superRefine((val, ctx) => {

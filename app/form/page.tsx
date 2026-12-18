@@ -22,12 +22,12 @@ const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "spain", value: "spain", label: "Spain" },
   { id: "japan", value: "japan", label: "Japan" },
   { id: "singapore", value: "singapore", label: "Singapore" },
+  { id: "malaysia", value: "malaysia", label: "Malaysia (No automatic PR)" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany (EU Blue Card only)" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
   { id: "middle-east", value: "middle-east", label: "Middle East" },
   { id: "usa", value: "usa", label: "USA" },
-  { id: "sg-my", value: "sg-my", label: "Malaysia" },
   { id: "jp-kr", value: "jp-kr", label: "South Korea" },
   { id: "easy-entry", value: "easy-entry", label: "Easy Entry Countries" },
   { id: "latam", value: "latam", label: "Latin America" },
@@ -113,7 +113,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, or Singapore." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, or Malaysia." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -185,6 +185,20 @@ export default function FormPage() {
           return { field: "sgSalarySgdMonthly", message: "Please enter the offered salary in S$ per month (or leave blank if no offer yet)." };
         if (salary > 0 && salary < 1000)
           return { field: "sgSalarySgdMonthly", message: "This looks too low for monthly S$. Singapore checks fixed salary per month \u2014 example 8000." }; }
+    }
+    if (String(fd.get("targetRegion") ?? "") === "malaysia") {
+      const salaryRaw = String(fd.get("mySalaryRmMonthly") ?? "").trim();
+      if (salaryRaw) { const salary = Number(salaryRaw);
+        if (!Number.isFinite(salary) || salary < 0)
+          return { field: "mySalaryRmMonthly", message: "Please enter basic salary in RM per month (or leave blank if no Malaysian offer)." };
+        if (salary > 0 && salary < 1000)
+          return { field: "mySalaryRmMonthly", message: "This looks too low for monthly RM. Malaysia checks basic salary per month \u2014 example 8000." }; }
+      const incRaw = String(fd.get("myRemoteIncomeUsdYearly") ?? "").trim();
+      if (incRaw) { const inc = Number(incRaw);
+        if (!Number.isFinite(inc) || inc < 0)
+          return { field: "myRemoteIncomeUsdYearly", message: "Please enter remote income in USD per year (or leave blank)." };
+        if (inc > 0 && inc < 5000)
+          return { field: "myRemoteIncomeUsdYearly", message: "This looks like monthly income. DE Rantau checks USD per year \u2014 example 40000." }; }
     }
     if (String(fd.get("targetRegion") ?? "") === "japan") {
       const salaryRaw = String(fd.get("jpSalaryJpyYearly") ?? "").trim();
@@ -396,6 +410,21 @@ export default function FormPage() {
       sgDegreeTier: (String(fd.get("sgDegreeTier") ?? "unknown") || "unknown") as "top_tier" | "other_degree" | "none" | "unknown",
       sgShortageOccupation: (String(fd.get("sgShortageOccupation") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
     } : {};
+    const isMalaysia = targetRegion === "malaysia";
+    const mySalaryRaw = String(fd.get("mySalaryRmMonthly") ?? "").trim();
+    const myRemoteRaw = String(fd.get("myRemoteIncomeUsdYearly") ?? "").trim();
+    const myEpYearsRaw = String(fd.get("myEpYears") ?? "").trim();
+    const malaysiaAnswers = isMalaysia ? {
+      mySalaryRmMonthly: mySalaryRaw === "" ? null : Number(mySalaryRaw),
+      myManufacturing: (String(fd.get("myManufacturing") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      myQualification: (String(fd.get("myQualification") ?? "unknown") || "unknown") as "degree" | "diploma" | "certificate" | "none" | "unknown",
+      myRemoteIncomeUsdYearly: myRemoteRaw === "" ? null : Number(myRemoteRaw),
+      myRemoteTech: (String(fd.get("myRemoteTech") ?? "unknown") || "unknown") as "tech" | "non_tech" | "unknown",
+      myForeignEmployer: (String(fd.get("myForeignEmployer") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      myRemoteContract3Months: (String(fd.get("myRemoteContract3Months") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      myEpYears: myEpYearsRaw === "" ? null : Number(myEpYearsRaw),
+      myTax2Years: (String(fd.get("myTax2Years") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+    } : {};
     const isJapan = targetRegion === "japan";
     const jpSalaryRaw = String(fd.get("jpSalaryJpyYearly") ?? "").trim();
     const jpExpRaw = String(fd.get("jpRelatedExpYears") ?? "").trim();
@@ -441,7 +470,7 @@ export default function FormPage() {
         headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
         body: JSON.stringify({
           submissionKey: submissionKey(
-            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers, ...japanAnswers, ...singaporeAnswers },
+            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers, ...japanAnswers, ...singaporeAnswers, ...malaysiaAnswers },
             new Date().toISOString().slice(0, 10),
           ),
           nationality,
@@ -463,6 +492,7 @@ export default function FormPage() {
           ...spainAnswers,
           ...japanAnswers,
           ...singaporeAnswers,
+          ...malaysiaAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -502,6 +532,7 @@ export default function FormPage() {
             ...spainAnswers,
             ...japanAnswers,
             ...singaporeAnswers,
+            ...malaysiaAnswers,
           },
         }),
       );
@@ -595,7 +626,7 @@ export default function FormPage() {
             role="status"
           >
             Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
-            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, or Singapore below.
+            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, or Malaysia below.
           </div>
         ) : null}
         {selectedRegionLabel ? (
@@ -689,7 +720,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -1245,6 +1276,83 @@ export default function FormPage() {
                   <select id="sgShortageOccupation" name="sgShortageOccupation" defaultValue="unknown" className={inputClass}>
                     <option value="unknown">Don&apos;t know — counts as 0 bonus</option>
                     <option value="yes">Yes (+10 to +20 points, depends on firm)</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+              </div>
+            ) : null}
+            {targetRegionValue === "malaysia" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">Malaysia questions</p>
+                <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Malaysia has <strong>no automatic PR</strong> from work passes. Tick the
+                  job-offer box above only for a <strong>Malaysian</strong> offer.
+                  Employment Pass needs <strong>basic salary RM5,000/month or more</strong> from
+                  1 Jun 2026 (manufacturing RM7,000) — allowances and bonus do not count.
+                  Remote DE Rantau needs <strong>USD36,000/year tech</strong> or{" "}
+                  <strong>USD60,000/year non-tech</strong> from a foreign employer, from 1 Dec 2026.
+                </p>
+                <div>
+                  <label htmlFor="mySalaryRmMonthly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Malaysian offer basic salary (RM per MONTH, no allowances/bonus)</label>
+                  <input id="mySalaryRmMonthly" name="mySalaryRmMonthly" type="number" min={0} step={100} placeholder="Example: 8000 — leave blank if no Malaysian offer" className={inputClass} />
+                  {fieldError("mySalaryRmMonthly")}
+                </div>
+                <div>
+                  <label htmlFor="myManufacturing" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is the Malaysian job in manufacturing?</label>
+                  <select id="myManufacturing" name="myManufacturing" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — RM5,000-6,999 needs a sector check</option>
+                    <option value="yes">Yes, manufacturing (floor RM7,000)</option>
+                    <option value="no">No, other sector (floor RM5,000)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="myQualification" className="text-sm font-medium text-slate-800 dark:text-slate-200">Your highest qualification</label>
+                  <select id="myQualification" name="myQualification" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know</option>
+                    <option value="degree">Degree or above (needs 3+ years relevant experience)</option>
+                    <option value="diploma">Diploma (needs 5+ years)</option>
+                    <option value="certificate">Technical certificate (needs 7+ years)</option>
+                    <option value="none">None of these</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="myRemoteIncomeUsdYearly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Remote income (USD per YEAR, foreign employer/clients)</label>
+                  <input id="myRemoteIncomeUsdYearly" name="myRemoteIncomeUsdYearly" type="number" min={0} step={1000} placeholder="Example: 40000 — leave blank if no remote work" className={inputClass} />
+                  {fieldError("myRemoteIncomeUsdYearly")}
+                </div>
+                <div>
+                  <label htmlFor="myRemoteTech" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your remote job tech/digital or non-tech?</label>
+                  <select id="myRemoteTech" name="myRemoteTech" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — we use the USD60,000 bar, never guess tech</option>
+                    <option value="tech">Tech/digital (USD36,000/year)</option>
+                    <option value="non_tech">Non-tech (USD60,000/year)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="myForeignEmployer" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your remote employer/clients outside Malaysia?</label>
+                  <select id="myForeignEmployer" name="myForeignEmployer" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know</option>
+                    <option value="yes">Yes, foreign employer/clients only</option>
+                    <option value="no">No, Malaysian employer/clients</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="myRemoteContract3Months" className="text-sm font-medium text-slate-800 dark:text-slate-200">Did your remote contract start 3+ months ago?</label>
+                  <select id="myRemoteContract3Months" name="myRemoteContract3Months" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know</option>
+                    <option value="yes">Yes, 3+ months ago</option>
+                    <option value="no">No, under 3 months</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="myEpYears" className="text-sm font-medium text-slate-800 dark:text-slate-200">Years already on Malaysia Employment Pass (for RP-T, optional)</label>
+                  <input id="myEpYears" name="myEpYears" type="number" min={0} step={1} placeholder="Example: 3 — leave blank if never" className={inputClass} />
+                </div>
+                <div>
+                  <label htmlFor="myTax2Years" className="text-sm font-medium text-slate-800 dark:text-slate-200">Paid Malaysia tax for the last 2 years? (for RP-T)</label>
+                  <select id="myTax2Years" name="myTax2Years" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know / not yet</option>
+                    <option value="yes">Yes, last 2 years</option>
                     <option value="no">No</option>
                   </select>
                 </div>

@@ -58,11 +58,11 @@ describe("Spain fixed rules", () => {
   });
 });
 describe("Spain wiring", () => {
-  it("13 live, 9 coming, 22 regions, southern-europe split Portugal stays", () => {
-    expect(CERTIFIED_TARGET_REGIONS.size).toBe(13);
+  it("14 live, 8 coming, 22 regions, southern-europe split Portugal stays", () => {
+    expect(CERTIFIED_TARGET_REGIONS.size).toBe(14);
     expect(REGIONS).toHaveLength(22);
     const live = REGIONS.filter(r => { const m = EXPLORE_TO_FORM_REGION_MAP[r.id]; return m && CERTIFIED_TARGET_REGIONS.has(m.targetRegion); });
-    expect(live).toHaveLength(13); expect(REGIONS.length - live.length).toBe(9);
+    expect(live).toHaveLength(14); expect(REGIONS.length - live.length).toBe(8);
     expect(resolveRegionCountries("spain")).toEqual(["Spain"]);
     const se = REGIONS.find(r => r.id === "southern-europe");
     expect(se?.countries).not.toContain("Spain"); expect(se?.countries).toContain("Portugal");
@@ -75,13 +75,13 @@ describe("Spain wiring", () => {
   });
   it("country page honesty", () => {
     const p = COUNTRY_PAGES.find(x => x.slug === "spain-work-visa-eligibility-checker");
-    expect(p?.regionParam).toBe("spain"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(13);
+    expect(p?.regionParam).toBe("spain"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(14);
     const t = JSON.stringify(p).toLowerCase();
     for (const s of ["41,356.36", "33,085.09", "2,442", "5 years", "10 years", "pac", "info-only", "spanish a2"]) expect(t).toContain(s);
   });
   it("compare unknown needs offer/remote, 12 cards; from Spain uses answers", () => {
     const cards = compareCountries({ ...base, targetRegion: "canada" });
-    expect(cards).toHaveLength(13);
+    expect(cards).toHaveLength(14);
     const es = cards.find(c => c.country === "Spain");
     expect(es?.basicFit).toBeNull(); expect(es?.needsInfo).toMatch(/spain/i);
     const cur = compareCountries(base).find(c => c.country === "Spain");

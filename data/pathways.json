@@ -155,29 +155,155 @@
     ]
   },
   {
-    "id": "my-digital-nomad",
-    "region": "sg-my",
+    "id": "my-employment-pass",
+    "region": "malaysia",
     "country": "Malaysia",
-    "name": "DE Rantau Nomad Pass",
-    "shortDescription": "Remote work visa for tech and digital workers earning a minimum income.",
+    "name": "Malaysia Employment Pass (EP)",
+    "shortDescription": "Malaysian job offer plus basic salary from 1 Jun 2026: Category I RM20,000/month or more, II RM10,000-19,999, III RM5,000-9,999 (manufacturing RM7,000-9,999). Allowances and bonus do not count. Employer applies. No automatic PR.",
     "requirements": [
       {
-        "id": "req-my-income",
+        "id": "req-my-ep-offer",
         "type": "hard",
-        "description": "Minimum yearly income of $24,000 USD.",
-        "pointsAwarded": 50,
-        "resolutionActionName": "Earn at least $24,000 USD per year in a remote job",
-        "actionMetrics": { "cost": 1, "time": 4, "difficulty": 4, "certainty": 3 },
-        "condition": { "operator": ">=", "field": "original.savingsUsd", "value": 2000 }
+        "description": "A job offer from a Malaysian employer. Only the employer applies; no Malaysian offer = no Employment Pass.",
+        "pointsAwarded": 30,
+        "resolutionActionName": "Get a Malaysian job offer first",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myOfferOk", "value": true }
       },
       {
-        "id": "req-my-profession",
+        "id": "req-my-ep-salary",
         "type": "hard",
-        "description": "Must work in tech, software, or digital fields.",
-        "pointsAwarded": 50,
-        "resolutionActionName": "Work in an IT or digital role",
-        "actionMetrics": { "cost": 3, "time": 5, "difficulty": 4, "certainty": 2 },
-        "condition": { "operator": "===", "field": "isSTEM", "value": true }
+        "description": "Basic monthly salary in a Category I/II/III band from 1 Jun 2026 (manufacturing Category III floor RM7,000). Below the floor, EP is not possible at this salary.",
+        "pointsAwarded": 30,
+        "resolutionActionName": "Reach the EP basic salary floor",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myEpSalaryOk", "value": true }
+      },
+      {
+        "id": "req-my-ep-qual",
+        "type": "hard",
+        "description": "Qualification plus relevant experience: degree + 3 years, diploma + 5 years, or technical certificate + 7 years. Employer and agency decide relevance.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Meet qualification and experience minimum",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myQualExpOk", "value": true }
+      },
+      {
+        "id": "req-my-ep-employer",
+        "type": "conditional",
+        "description": "Employer side we cannot check: ESD registration and capital rules, approving agency or Expatriate Committee, and succession plan for Category II/III from 1 Jan 2027.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Employer confirms ESD steps",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myEmployerChecked", "value": true }
+      }
+    ]
+  },
+  {
+    "id": "my-de-rantau",
+    "region": "malaysia",
+    "country": "Malaysia",
+    "name": "Malaysia DE Rantau Nomad Pass",
+    "shortDescription": "Remote work from Malaysia for foreign employers or clients only. From 1 Dec 2026: tech USD36,000/year, non-tech USD60,000/year, contract started 3+ months ago. Max 48 months. No PR pathway.",
+    "requirements": [
+      {
+        "id": "req-my-de-income",
+        "type": "hard",
+        "description": "Remote income at or above USD36,000/year for tech or USD60,000/year for non-tech, from 1 Dec 2026. Unknown job type uses the USD60,000 bar.",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Reach DE Rantau remote income",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myRemoteIncomeOk", "value": true }
+      },
+      {
+        "id": "req-my-de-foreign",
+        "type": "hard",
+        "description": "Employer or clients are outside Malaysia. Malaysian employer or client income does not fit DE Rantau; look at Employment Pass instead.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Use foreign employer or clients only",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myForeignEmployerOk", "value": true }
+      },
+      {
+        "id": "req-my-de-contract",
+        "type": "hard",
+        "description": "Signed remote contract started at least 3 months before applying, with payslips or invoices and bank proof.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Show 3+ month remote contract",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myContractOk", "value": true }
+      },
+      {
+        "id": "req-my-de-approval",
+        "type": "conditional",
+        "description": "MDEC and Immigration decide; meeting income does not guarantee approval. Spouse cannot work on this pass, and it does not lead to PR.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "MDEC checks your documents",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myDeApprovalChecked", "value": true }
+      }
+    ]
+  },
+  {
+    "id": "my-residence-pass-talent",
+    "region": "malaysia",
+    "country": "Malaysia",
+    "name": "Malaysia Residence Pass-Talent (RP-T) — conditional",
+    "shortDescription": "Conditional step-up after working in Malaysia: 3 years on Employment Pass, basic salary RM15,000/month or more, 5 years experience, qualification, 2 years Malaysian tax. 10-year pass, not permanent residence. Panel decides.",
+    "requirements": [
+      {
+        "id": "req-my-rpt-salary",
+        "type": "hard",
+        "description": "Basic monthly salary RM15,000 or more, without allowances and bonus.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Reach RM15,000 basic salary",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myRptSalaryOk", "value": true }
+      },
+      {
+        "id": "req-my-rpt-ep",
+        "type": "hard",
+        "description": "Worked in Malaysia on an Employment Pass for 3 consecutive years.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Complete 3 years on Malaysia EP",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myRptEpYearsOk", "value": true }
+      },
+      {
+        "id": "req-my-rpt-exp",
+        "type": "hard",
+        "description": "At least 5 years total work experience.",
+        "pointsAwarded": 15,
+        "resolutionActionName": "Reach 5 years experience",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myRptExpOk", "value": true }
+      },
+      {
+        "id": "req-my-rpt-qual",
+        "type": "hard",
+        "description": "Degree, diploma, or recognised professional certificate.",
+        "pointsAwarded": 10,
+        "resolutionActionName": "Show qualification proof",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myRptQualOk", "value": true }
+      },
+      {
+        "id": "req-my-rpt-tax",
+        "type": "hard",
+        "description": "Malaysian tax paid for the most recent 2 years.",
+        "pointsAwarded": 10,
+        "resolutionActionName": "Show 2 years Malaysian tax",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myRptTaxOk", "value": true }
+      },
+      {
+        "id": "req-my-rpt-panel",
+        "type": "conditional",
+        "description": "Panel decides. Meeting the minimums does not guarantee approval. RP-T is not PR; renewal still needs salary, contract and tax rules.",
+        "pointsAwarded": 15,
+        "resolutionActionName": "Panel reviews RP-T application",
+        "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+        "condition": { "operator": "===", "field": "myRptPanelChecked", "value": true }
       }
     ]
   },
