@@ -23,6 +23,7 @@ import {
   SWEDEN_EVIDENCE_REVIEWED_BY,
 } from "./sweden-evidence-data";
 import { UAE_EVIDENCE, UAE_EVIDENCE_REVIEWED_BY } from "./uae-evidence-data";
+import { SPAIN_EVIDENCE, SPAIN_EVIDENCE_REVIEWED_BY } from "./spain-evidence-data";
 
 /**
  * Registry of countries whose official evidence rows can be seeded from the
@@ -165,6 +166,15 @@ export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
     checkLabel: "Check UAE chances",
     reviewedBy: UAE_EVIDENCE_REVIEWED_BY,
     evidence: UAE_EVIDENCE,
+  },
+  {
+    id: "spain",
+    name: "Spain",
+    note: "Official UGE / BOE / INE rows. After seeding, the full Spain check stops saying \u201cnot ready\u201d and scores normally. PAC route info-only.",
+    checkHref: "/form?region=spain",
+    checkLabel: "Check Spain chances",
+    reviewedBy: SPAIN_EVIDENCE_REVIEWED_BY,
+    evidence: SPAIN_EVIDENCE,
   },
 ];
 

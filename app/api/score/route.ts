@@ -116,6 +116,9 @@ export async function POST(req: Request) {
     ...(d.targetRegion === "uae"
       ? { aeSalaryAedMonthly: d.aeSalaryAedMonthly ?? null, aeMohreLevel: d.aeMohreLevel ?? "unknown", aeAlreadyInUae: d.aeAlreadyInUae ?? "no" }
       : {}),
+    ...(d.targetRegion === "spain"
+      ? { esSalaryEurYearly: d.esSalaryEurYearly ?? null, esContractMonths: d.esContractMonths ?? null, esGraduationYear: d.esGraduationYear ?? null, esHardToFillListed: d.esHardToFillListed ?? "unknown", esRemoteWork: d.esRemoteWork ?? "no", esRemoteIncomeEurMonthly: d.esRemoteIncomeEurMonthly ?? null, esRemoteMonths: d.esRemoteMonths ?? null, esSpanishClientsShare: d.esSpanishClientsShare ?? "none", esFamilyCount: d.esFamilyCount ?? 0 }
+      : {}),
     ...(d.targetRegion === "ireland"
       ? {
           ieSalaryEurYearly: d.ieSalaryEurYearly ?? null,

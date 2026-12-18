@@ -162,6 +162,27 @@ export const REGIONS: RegionMeta[] = [
     ],
   },
   {
+    id: "spain",
+    name: "Spain",
+    countries: ["Spain"],
+    shortDescription: "EU Blue Card \u20ac41,356.36/year (2026) or remote teleworker \u20ac2,442/month. PR after 5 years.",
+    cost: "Medium",
+    difficulty: "Medium",
+    speed: "Medium",
+    bestFor:
+      "Skilled workers with a Spanish job offer at/above \u20ac41,356.36/year (2026, reduced \u20ac33,085.09 for recent graduates / some hard-to-fill jobs), or remote workers earning \u20ac2,442/month from outside Spain.",
+    pros: [
+      "EU Blue Card decision in 20 days on the official sheet; family can live and work",
+      "Teleworker route needs no Spanish employer — foreign remote income \u20ac2,442/month (2026)",
+      "Permanent residence possible after 5 years legal residence",
+    ],
+    cons: [
+      "Citizenship is a 10-year road for Pakistan/India plus Spanish A2 — not a fast passport",
+      "Salary figures move yearly (INE wage survey / SMI) — always check the year",
+      "Spanish needed for daily life, most jobs and citizenship; documents need sworn translation",
+    ],
+  },
+  {
     id: "germany-nordics",
     name: "Germany",
     countries: ["Germany"],
@@ -206,8 +227,8 @@ export const REGIONS: RegionMeta[] = [
   {
     id: "southern-europe",
     name: "Southern Europe",
-    countries: ["Portugal", "Spain", "Italy", "Greece", "Malta"],
-    shortDescription: "Options include study visas, remote worker permits, and seasonal work.",
+    countries: ["Portugal", "Italy", "Greece", "Malta"],
+    shortDescription: "Portugal, Italy, Greece and Malta. Spain has its own checker. Study visas, remote worker permits, and seasonal work.",
     cost: "Medium",
     difficulty: "Medium",
     speed: "Slow",
@@ -426,6 +447,7 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   ireland: { targetRegion: "ireland", label: "Ireland" },
   sweden: { targetRegion: "sweden", label: "Sweden" },
   uae: { targetRegion: "uae", label: "UAE" },
+  spain: { targetRegion: "spain", label: "Spain" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany (EU Blue Card only)" },
   netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
@@ -452,6 +474,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "ireland",
   "sweden",
   "uae",
+  "spain",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */

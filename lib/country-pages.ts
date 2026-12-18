@@ -36,7 +36,8 @@ export type CountryPageData = {
 // comes from official Migrationsverket pages researched 18 Dec 2026;
 // salary gate SEK 34,470/month from 16 Jun 2026 (median resets each June,
 // Blue Card SEK 53,625 resets yearly around July — review Jun/Jul 2027). UAE content
-// from official u.ae/ICP/GDRFA/MOFA/ADDED researched 19 Dec 2026; NO PR.
+// from official u.ae/ICP/GDRFA/MOFA/ADDED researched 19 Dec 2026; NO PR. Spain
+// official UGE/BOE/INE researched 19 Dec 2026; PAC salary UNKNOWN info-only.
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -1063,6 +1064,90 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       { q: "What salary do I need for Green and Golden?", a: "Green skilled: AED 15,000/month + bachelor's + MoHRE level 1–3 (verified ICP and GDRFA). Golden skilled: AED 30,000/month + bachelor's + level 1–2 (official MOFA and Abu Dhabi ADDED; check ICP/GDRFA for your emirate). Standard route has no official minimum salary found." },
       { q: "Can my family join me in the UAE?", a: "Yes, conditions apply. Standard family sponsorship needs salary AED 4,000/month, or AED 3,000 + accommodation. Green holders can sponsor spouse/children and first-degree relatives. Family residence is not PR." },
       { q: "Is there an English test or degree rule?", a: "No English test in the official criteria for standard, Green or Golden skilled. Standard route has no official degree rule found. Green and Golden skilled need a bachelor's degree minimum. Your employer may still ask for English or a degree for the job itself." },
+    ],
+  },
+  {
+    slug: "spain-work-visa-eligibility-checker",
+    country: "Spain",
+    flag: "🇪🇸",
+    regionParam: "spain",
+    updated: "19 December 2026",
+    h1: "Spain Work Visa Eligibility Checker for Skilled Workers",
+    title: "Spain Work Visa Eligibility Checker — Free Blue Card & Teleworker Check",
+    description:
+      "Free Spain checker. EU Blue Card \u20ac41,356.36/year (2026, reduced \u20ac33,085.09), teleworker \u20ac2,442/month. PR after 5 years, citizenship 10 years for Pakistan/India. Official UGE links.",
+    intro:
+      "Spain has two clear skilled routes we can score: EU Blue Card with a Spanish job offer, and teleworker with foreign remote income. Permanent residence is possible after 5 years. Citizenship is a 10-year road for Pakistan/India plus Spanish A2. Free check, about 2 minutes, no account, no card.",
+    whoFor:
+      "Best for skilled workers with a Spanish offer at/above \u20ac41,356.36/year (2026), recent graduates near \u20ac33,085.09, or remote workers earning \u20ac2,442/month from outside Spain.",
+    routes: [
+      {
+        name: "Spain EU Blue Card (3 years)",
+        whoFits: "Highly qualified workers with a Spanish contract or firm offer, 6 months or more.",
+        requirements: [
+          "Gross salary at least \u20ac41,356.36/year in 2026 (1.4x INE mean pay)",
+          "Reduced \u20ac33,085.09/year only if qualification within 3 years, or hard-to-fill manager/professional job — we ask, never guess",
+          "Degree 3+ years, or 5 years relevant experience (ICT: 3 years in last 7)",
+          "Decision 20 days on official sheet; family can live and work",
+        ],
+        blockers: [
+          "No Spanish job offer yet — Blue Card cannot start",
+          "Salary below \u20ac33,085.09/year, or contract under 6 months",
+          "Regulated job degree not officially recognised in Spain yet",
+        ],
+        documents: ["Signed contract/offer showing yearly gross salary", "Degree or experience proof, sworn Spanish translation", "Passport, health cover, family documents if they join", "TIE identity card step within 1 month after social-security registration"],
+        waitNote: "Fee form modelo 790 code 038; exact amount was not read on an official page, so we show no fee number. Consulate visa about \u20ac80 in local currency — check your consulate.",
+        official: { title: "UGE authorisations — Inclusion (Spain)", url: "https://inclusion.gob.es/web/unidadgrandesempresas/autorizaciones-y-requisitos" },
+      },
+      {
+        name: "Spain International Teleworker (digital nomad)",
+        whoFits: "Remote employees/freelancers paid by companies or clients outside Spain.",
+        requirements: [
+          "Monthly gross income at least \u20ac2,442/month in 2026 (200% of minimum wage)",
+          "Family adds: first member +\u20ac916/month, each extra +\u20ac305/month (2026)",
+          "With foreign employer/clients 3+ months; company active 1+ year, remote work allowed in writing",
+          "Degree, or 3 years similar experience; Spanish clients max 20% if self-employed",
+        ],
+        blockers: [
+          "Income below \u20ac2,442/month for you alone (more with family)",
+          "Employer is Spanish as an employee, or Spanish clients over 20%",
+          "Visa is max 1 year; 3-year residence permit is applied for inside Spain",
+        ],
+        documents: ["Remote-work letter with role and salary in euros", "Payslips/invoices + bank proof for last 3 months", "Degree or 3 years experience proof, sworn translation", "Health insurance authorised in Spain, no co-pay/waiting-period policy"],
+        waitNote: "Check the exact monthly figure with consulate/UGE before applying — consulates present it differently. Savings can cover a shortfall for the permit period (official tip).",
+        official: { title: "UGE teleworker documents — Inclusion (Spain)", url: "https://inclusion.gob.es/documents/d/unidadgrandesempresas/informacion-documentacion-pagina-web-titular-v2" },
+      },
+      {
+        name: "PAC Highly Qualified National Route — info-only",
+        whoFits: "Another highly-qualified route with a lower qualification gate (diploma level or 3 years experience).",
+        requirements: [
+          "Info-only in Borderless: exact 2026 salary was not read on an official page, so we show no number and give no score",
+          "Check the official UGE page for the current PAC salary before you rely on it",
+        ],
+        blockers: ["Do not pay an agent who quotes a PAC salary without the official UGE note"],
+        documents: ["Contract, qualification/experience proof — check official UGE list"],
+        official: { title: "UGE authorisations — Inclusion (Spain)", url: "https://inclusion.gob.es/web/unidadgrandesempresas/autorizaciones-y-requisitos" },
+      },
+    ],
+    lowersScore: [
+      "No Spanish offer for Blue Card, and no foreign remote income for teleworker",
+      "Salary below \u20ac41,356.36/year without reduced-rate proof",
+      "Teleworker income below \u20ac2,442/month, or family adds not covered",
+      "Expecting fast citizenship — it is 10 years for Pakistan/India plus Spanish A2",
+      "Scam warning: never pay for a job offer. Check salary yearly vs monthly units",
+    ],
+    improve: [
+      "Blue Card: reach \u20ac41,356.36/year, or prove reduced \u20ac33,085.09 rate",
+      "Teleworker: reach \u20ac2,442/month alone, plus family adds, with 3 months proof",
+      "Start Spanish early — no test to enter, needed for life, jobs and citizenship",
+      "Get documents apostilled and sworn-translated into Spanish early",
+    ],
+    faqs: [
+      { q: "What salary do I need for Spain EU Blue Card?", a: "\u20ac41,356.36 gross per year in 2026. Reduced \u20ac33,085.09 only if your qualification is within 3 years or your manager/professional job is on the hard-to-fill list. Contract or firm offer must be 6 months or more." },
+      { q: "What income do I need as a teleworker?", a: "\u20ac2,442/month gross in 2026 for you alone. First family member adds \u20ac916/month, each extra adds \u20ac305/month. Foreign employer/clients for 3+ months, degree or 3 years experience." },
+      { q: "Is there PR and citizenship in Spain?", a: "Permanent residence is possible after 5 years legal continuous residence if absence limits are met — not automatic. Citizenship for Pakistan/India is 10 years residence plus Spanish A2 and a civics test. Spain is not a fast-passport country for you." },
+      { q: "Do I need Spanish to enter?", a: "No Spanish test is listed for Blue Card or teleworker entry. You will need Spanish for daily life, most jobs, documents in Spanish, and citizenship (DELE A2). Start learning early." },
+      { q: "What is the PAC route?", a: "PAC national is another highly-qualified route. It is info-only here because its exact 2026 salary was not read on an official page in our research. We show no number and no score until that official amount is captured. Check UGE." },
     ],
   },
 ];

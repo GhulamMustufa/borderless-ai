@@ -19,6 +19,7 @@ const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "ireland", value: "ireland", label: "Ireland" },
   { id: "sweden", value: "sweden", label: "Sweden" },
   { id: "uae", value: "uae", label: "UAE (No PR)" },
+  { id: "spain", value: "spain", label: "Spain" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany (EU Blue Card only)" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
@@ -110,7 +111,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, or UAE." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, or Spain." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -162,6 +163,18 @@ export default function FormPage() {
       if (salaryRaw) { const salary = Number(salaryRaw);
         if (!Number.isFinite(salary) || salary < 0)
           return { field: "aeSalaryAedMonthly", message: "Please enter the offered salary in AED per month (or leave blank if no offer yet)." }; }
+    }
+    if (String(fd.get("targetRegion") ?? "") === "spain") {
+      const salaryRaw = String(fd.get("esSalaryEurYearly") ?? "").trim();
+      if (salaryRaw) { const salary = Number(salaryRaw);
+        if (!Number.isFinite(salary) || salary < 0)
+          return { field: "esSalaryEurYearly", message: "Please enter the offered salary in euros per year (or leave blank if no offer yet)." };
+        if (salary > 0 && salary < 10000)
+          return { field: "esSalaryEurYearly", message: "This looks like a monthly salary. Spain Blue Card checks yearly gross — example 45000." }; }
+      const incRaw = String(fd.get("esRemoteIncomeEurMonthly") ?? "").trim();
+      if (incRaw) { const inc = Number(incRaw);
+        if (!Number.isFinite(inc) || inc < 0)
+          return { field: "esRemoteIncomeEurMonthly", message: "Please enter remote income in euros per month (or leave blank)." }; }
     }
     if (String(fd.get("targetRegion") ?? "") === "netherlands") {
       const salaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
@@ -340,6 +353,23 @@ export default function FormPage() {
       aeMohreLevel: (String(fd.get("aeMohreLevel") ?? "unknown") || "unknown") as "1" | "2" | "3" | "4_5" | "unknown",
       aeAlreadyInUae: (String(fd.get("aeAlreadyInUae") ?? "no") || "no") as "yes" | "no",
     } : {};
+    const isSpain = targetRegion === "spain";
+    const esSalaryRaw = String(fd.get("esSalaryEurYearly") ?? "").trim();
+    const esContractRaw = String(fd.get("esContractMonths") ?? "").trim();
+    const esGradRaw = String(fd.get("esGraduationYear") ?? "").trim();
+    const esIncomeRaw = String(fd.get("esRemoteIncomeEurMonthly") ?? "").trim();
+    const esMonthsRaw = String(fd.get("esRemoteMonths") ?? "").trim();
+    const spainAnswers = isSpain ? {
+      esSalaryEurYearly: esSalaryRaw === "" ? null : Number(esSalaryRaw),
+      esContractMonths: esContractRaw === "" ? null : Number(esContractRaw),
+      esGraduationYear: esGradRaw === "" ? null : Number(esGradRaw),
+      esHardToFillListed: (String(fd.get("esHardToFillListed") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      esRemoteWork: (String(fd.get("esRemoteWork") ?? "no") || "no") as "yes" | "no",
+      esRemoteIncomeEurMonthly: esIncomeRaw === "" ? null : Number(esIncomeRaw),
+      esRemoteMonths: esMonthsRaw === "" ? null : Number(esMonthsRaw),
+      esSpanishClientsShare: (String(fd.get("esSpanishClientsShare") ?? "none") || "none") as "none" | "up_to_20" | "over_20",
+      esFamilyCount: Number(fd.get("esFamilyCount") ?? 0),
+    } : {};
     const nlSalaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
     const gradYearRaw = String(fd.get("graduationYear") ?? "").trim();
     const netherlandsAnswers = isNetherlands
@@ -372,7 +402,7 @@ export default function FormPage() {
         headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
         body: JSON.stringify({
           submissionKey: submissionKey(
-            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers },
+            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers },
             new Date().toISOString().slice(0, 10),
           ),
           nationality,
@@ -391,6 +421,7 @@ export default function FormPage() {
           ...irelandAnswers,
           ...swedenAnswers,
           ...uaeAnswers,
+          ...spainAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -427,7 +458,7 @@ export default function FormPage() {
             ...irelandAnswers,
             ...swedenAnswers,
             ...uaeAnswers,
-          ...uaeAnswers,
+            ...spainAnswers,
           },
         }),
       );
@@ -521,7 +552,7 @@ export default function FormPage() {
             role="status"
           >
             Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
-            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, or UAE below.
+            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, or Spain below.
           </div>
         ) : null}
         {selectedRegionLabel ? (
@@ -615,7 +646,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -1056,6 +1087,79 @@ export default function FormPage() {
                   <select id="aeAlreadyInUae" name="aeAlreadyInUae" defaultValue="no" className={inputClass}>
                     <option value="no">No</option>
                     <option value="yes">Yes, already in UAE</option>
+                  </select>
+                </div>
+              </div>
+            ) : null}
+            {targetRegionValue === "spain" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">Spain questions</p>
+                <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Two routes: <strong>EU Blue Card</strong> needs a Spanish offer,
+                  salary <strong>€41,356.36/year</strong> in 2026 (reduced
+                  €33,085.09 recent graduate / hard-to-fill). <strong>Teleworker</strong> needs
+                  foreign remote income <strong>€2,442/month</strong>. Yearly vs
+                  monthly — check units. PR after 5 years, citizenship 10 years.
+                </p>
+                <div>
+                  <label htmlFor="esSalaryEurYearly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Spanish offer salary (euros per YEAR, gross)</label>
+                  <input id="esSalaryEurYearly" name="esSalaryEurYearly" type="number" min={0} step={100} placeholder="Example: 45000 — leave blank if no Spanish offer" className={inputClass} />
+                  {fieldError("esSalaryEurYearly")}
+                </div>
+                <div>
+                  <label htmlFor="esContractMonths" className="text-sm font-medium text-slate-800 dark:text-slate-200">Spanish contract length</label>
+                  <select id="esContractMonths" name="esContractMonths" defaultValue="" className={inputClass}>
+                    <option value="">Don&apos;t know / no offer yet</option>
+                    <option value="3">Under 6 months</option>
+                    <option value="6">6 to under 12 months</option>
+                    <option value="12">1 year or more / permanent</option>
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Blue Card needs 6 months or more.</p>
+                </div>
+                <div>
+                  <label htmlFor="esGraduationYear" className="text-sm font-medium text-slate-800 dark:text-slate-200">Year you finished your highest qualification</label>
+                  <input id="esGraduationYear" name="esGraduationYear" type="number" min={1950} max={2026} placeholder="Example: 2024" className={inputClass} />
+                </div>
+                <div>
+                  <label htmlFor="esHardToFillListed" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your job a manager/professional role on Spain&apos;s hard-to-fill list? Do not guess.</label>
+                  <select id="esHardToFillListed" name="esHardToFillListed" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — check official list</option>
+                    <option value="yes">Yes, exact job is listed</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="esRemoteWork" className="text-sm font-medium text-slate-800 dark:text-slate-200">Do you work remotely for a company/clients outside Spain?</label>
+                  <select id="esRemoteWork" name="esRemoteWork" defaultValue="no" className={inputClass}>
+                    <option value="no">No</option>
+                    <option value="yes">Yes, foreign remote work</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="esRemoteIncomeEurMonthly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Remote income (euros per MONTH, gross)</label>
+                  <input id="esRemoteIncomeEurMonthly" name="esRemoteIncomeEurMonthly" type="number" min={0} step={50} placeholder="Example: 3000 — leave blank if none" className={inputClass} />
+                  {fieldError("esRemoteIncomeEurMonthly")}
+                </div>
+                <div>
+                  <label htmlFor="esRemoteMonths" className="text-sm font-medium text-slate-800 dark:text-slate-200">Months with this foreign employer/clients</label>
+                  <input id="esRemoteMonths" name="esRemoteMonths" type="number" min={0} max={600} placeholder="Example: 12" className={inputClass} />
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Teleworker needs 3 months or more.</p>
+                </div>
+                <div>
+                  <label htmlFor="esSpanishClientsShare" className="text-sm font-medium text-slate-800 dark:text-slate-200">If self-employed, share of work for Spanish clients</label>
+                  <select id="esSpanishClientsShare" name="esSpanishClientsShare" defaultValue="none" className={inputClass}>
+                    <option value="none">None / I am an employee</option>
+                    <option value="up_to_20">1–20%</option>
+                    <option value="over_20">Over 20%</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="esFamilyCount" className="text-sm font-medium text-slate-800 dark:text-slate-200">Family members coming with you (teleworker income adds)</label>
+                  <select id="esFamilyCount" name="esFamilyCount" defaultValue="0" className={inputClass}>
+                    <option value="0">Just me</option>
+                    <option value="1">1 family member (+€916/month)</option>
+                    <option value="2">2 family members</option>
+                    <option value="3">3 or more</option>
                   </select>
                 </div>
               </div>

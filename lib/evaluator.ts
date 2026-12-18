@@ -120,6 +120,8 @@ export function findMatchingDomainPathway(
   if (/\bgreen visa\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "ae-green-skilled");
   if (/\bgolden visa\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "ae-golden-skilled");
   if (/\bstandard employment\b|\buae work\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "ae-standard-employment");
+  if (/\bteleworker\b|\bdigital nomad\b/i.test(nameLower) && /spain/i.test(nameLower)) return sameCountry.find((p) => p.id === "es-teleworker");
+  if (/\bblue card\b/i.test(nameLower) && /spain/i.test(nameLower)) return sameCountry.find((p) => p.id === "es-eu-blue-card");
 
   return sameCountry.find(
     (p) => nameLower.includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(nameLower)
