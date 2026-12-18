@@ -19,6 +19,7 @@ export const CANONICAL_COUNTRIES = {
   FINLAND: "Finland",
   NETHERLANDS: "Netherlands",
   IRELAND: "Ireland",
+  UNITED_ARAB_EMIRATES: "United Arab Emirates",
 } as const;
 
 export type CanonicalCountry = typeof CANONICAL_COUNTRIES[keyof typeof CANONICAL_COUNTRIES];
@@ -99,6 +100,9 @@ const SINGLE_COUNTRY_MAP: Record<string, CanonicalCountry> = {
   "ireland": "Ireland",
   "republic of ireland": "Ireland",
   "ie": "Ireland",
+  "uae": "United Arab Emirates",
+  "united arab emirates": "United Arab Emirates",
+  "emirates": "United Arab Emirates",
 };
 
 // Multi-country regional groupings (explicitly maps regional slugs to discrete countries)
@@ -213,6 +217,7 @@ const ALIAS_TO_COUNTRY: Array<[RegExp, CanonicalCountry]> = [
   [/\b(?:finland|finnish)\b/i, "Finland"],
   [/\b(?:netherlands|dutch|holland)\b/i, "Netherlands"],
   [/(?<!northern )\b(?:ireland|irish)\b/i, "Ireland"],
+  [/\b(?:uae|u\.a\.e\.?|united arab emirates|dubai|abu dhabi)\b/i, "United Arab Emirates"],
 ];
 
 function extractCountriesFromText(text: string): Set<CanonicalCountry> {
@@ -282,7 +287,7 @@ export function detectCountriesFromQuery(query: string): CanonicalCountry[] {
     /\b(?:work\s+in|working\s+in|study\s+in|studying\s+in|job\s+in|jobs\s+in)\s+([a-z\s\.\-]+)/gi,
     /\b(?:visa|visas|permit|permits|pr|pathway|pathways|requirements|rules|guidance|entry|criteria)\s+(?:for|in|to)\s+([a-z\s\.\-]+)/gi,
     /\b(?:apply\s+(?:for|to)\s+(?:a\s+)?(?:visa\s+)?in)\s+([a-z\s\.\-]+)/gi,
-    /\b(united states|usa|us|united kingdom|uk|britain|canada|canadian|australia|australian|new zealand|germany|german|sweden|swedish|denmark|danish|norway|norwegian|finland|finnish|netherlands|dutch|holland|ireland|irish)\s+(?:skilled worker|express entry|blue card|green card|work visa|visitor visa|student visa|pr|permanent residen|immigration|pathway|visa requirements|visa rules|requirements|rules)\b/gi,
+    /\b(united states|usa|us|united kingdom|uk|britain|canada|canadian|australia|australian|new zealand|germany|german|sweden|swedish|denmark|danish|norway|norwegian|finland|finnish|netherlands|dutch|holland|ireland|irish|uae|united arab emirates|dubai)\s+(?:skilled worker|express entry|blue card|green card|work visa|visitor visa|student visa|pr|permanent residen|immigration|pathway|visa requirements|visa rules|requirements|rules)\b/gi,
   ];
 
   for (const pattern of destinationPatterns) {
@@ -325,7 +330,6 @@ export function detectCountriesFromQuery(query: string): CanonicalCountry[] {
 const UNSUPPORTED_COUNTRY_ALIASES: Array<[RegExp, string]> = [
   [/\bsingapore\b/i, "Singapore"],
   [/\bmalaysia\b/i, "Malaysia"],
-  [/\b(?:uae|u\.a\.e\.?|united arab emirates|dubai|abu dhabi)\b/i, "United Arab Emirates"],
   [/\bspain\b/i, "Spain"],
   [/\bportugal\b/i, "Portugal"],
   [/\bfrance\b/i, "France"],
@@ -369,7 +373,7 @@ function extractUnsupportedMatches(text: string): Set<string> {
 
 /**
  * Detects explicitly targeted destination countries outside Borderless AI's
- * certified database coverage (e.g. Singapore, UAE, Japan), while still
+ * certified database coverage (e.g. Singapore, Spain, Japan), while still
  * ignoring origin/residence clauses (e.g. "I live in Malaysia").
  */
 export function detectUnsupportedCountryFromQuery(query: string): string[] {

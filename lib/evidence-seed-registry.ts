@@ -22,6 +22,7 @@ import {
   SWEDEN_EVIDENCE,
   SWEDEN_EVIDENCE_REVIEWED_BY,
 } from "./sweden-evidence-data";
+import { UAE_EVIDENCE, UAE_EVIDENCE_REVIEWED_BY } from "./uae-evidence-data";
 
 /**
  * Registry of countries whose official evidence rows can be seeded from the
@@ -155,6 +156,15 @@ export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
     checkLabel: "Check Sweden chances",
     reviewedBy: SWEDEN_EVIDENCE_REVIEWED_BY,
     evidence: SWEDEN_EVIDENCE,
+  },
+  {
+    id: "uae",
+    name: "UAE",
+    note: "Official u.ae / ICP / GDRFA / MOFA / ADDED rows. After seeding, the full UAE check stops saying \u201cnot ready\u201d and scores normally. No PR.",
+    checkHref: "/form?region=uae",
+    checkLabel: "Check UAE chances",
+    reviewedBy: UAE_EVIDENCE_REVIEWED_BY,
+    evidence: UAE_EVIDENCE,
   },
 ];
 

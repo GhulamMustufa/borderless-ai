@@ -18,6 +18,7 @@ const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "new-zealand", value: "new-zealand", label: "New Zealand" },
   { id: "ireland", value: "ireland", label: "Ireland" },
   { id: "sweden", value: "sweden", label: "Sweden" },
+  { id: "uae", value: "uae", label: "UAE (No PR)" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany (EU Blue Card only)" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
@@ -109,7 +110,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, or Sweden." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, or UAE." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -155,6 +156,12 @@ export default function FormPage() {
         if (!Number.isFinite(salary) || salary < 0)
           return { field: "seSalarySekMonthly", message: "Please enter the offered salary in SEK per month (or leave it blank if you have no offer yet)." };
       }
+    }
+    if (String(fd.get("targetRegion") ?? "") === "uae") {
+      const salaryRaw = String(fd.get("aeSalaryAedMonthly") ?? "").trim();
+      if (salaryRaw) { const salary = Number(salaryRaw);
+        if (!Number.isFinite(salary) || salary < 0)
+          return { field: "aeSalaryAedMonthly", message: "Please enter the offered salary in AED per month (or leave blank if no offer yet)." }; }
     }
     if (String(fd.get("targetRegion") ?? "") === "netherlands") {
       const salaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
@@ -326,6 +333,13 @@ export default function FormPage() {
           seInsuranceUnion: (String(fd.get("seInsuranceUnion") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
         }
       : {};
+    const isUae = targetRegion === "uae";
+    const aeSalaryRaw = String(fd.get("aeSalaryAedMonthly") ?? "").trim();
+    const uaeAnswers = isUae ? {
+      aeSalaryAedMonthly: aeSalaryRaw === "" ? null : Number(aeSalaryRaw),
+      aeMohreLevel: (String(fd.get("aeMohreLevel") ?? "unknown") || "unknown") as "1" | "2" | "3" | "4_5" | "unknown",
+      aeAlreadyInUae: (String(fd.get("aeAlreadyInUae") ?? "no") || "no") as "yes" | "no",
+    } : {};
     const nlSalaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
     const gradYearRaw = String(fd.get("graduationYear") ?? "").trim();
     const netherlandsAnswers = isNetherlands
@@ -358,7 +372,7 @@ export default function FormPage() {
         headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
         body: JSON.stringify({
           submissionKey: submissionKey(
-            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers },
+            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers },
             new Date().toISOString().slice(0, 10),
           ),
           nationality,
@@ -376,6 +390,7 @@ export default function FormPage() {
           ...newZealandAnswers,
           ...irelandAnswers,
           ...swedenAnswers,
+          ...uaeAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -411,6 +426,8 @@ export default function FormPage() {
             ...newZealandAnswers,
             ...irelandAnswers,
             ...swedenAnswers,
+            ...uaeAnswers,
+          ...uaeAnswers,
           },
         }),
       );
@@ -504,7 +521,7 @@ export default function FormPage() {
             role="status"
           >
             Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
-            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, or Sweden below.
+            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, or UAE below.
           </div>
         ) : null}
         {selectedRegionLabel ? (
@@ -598,7 +615,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -1004,6 +1021,42 @@ export default function FormPage() {
                     Critical Skills needs 2 years or more. Shorter contracts use
                     the General permit.
                   </p>
+                </div>
+              </div>
+            ) : null}
+            {targetRegionValue === "uae" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">UAE questions — no PR</p>
+                <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  UAE is job-first and gives <strong>no PR</strong>. Tick &ldquo;I already
+                  have a job offer&rdquo; above only for a UAE offer. Green Visa:{" "}
+                  <strong>AED 15,000/month</strong>. Golden skilled:{" "}
+                  <strong>AED 30,000/month</strong>. Family: AED 4,000/month.
+                  Employer applies — never pay an agent for a visa.
+                </p>
+                <div>
+                  <label htmlFor="aeSalaryAedMonthly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Offered salary (AED per month, in your UAE contract)</label>
+                  <input id="aeSalaryAedMonthly" name="aeSalaryAedMonthly" type="number" min={0} step={100}
+                    placeholder="Example: 15000 — leave blank if no offer yet" className={inputClass} />
+                  {fieldError("aeSalaryAedMonthly")}
+                </div>
+                <div>
+                  <label htmlFor="aeMohreLevel" className="text-sm font-medium text-slate-800 dark:text-slate-200">Your MoHRE job level? Do not guess from job title.</label>
+                  <select id="aeMohreLevel" name="aeMohreLevel" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — check permit/offer</option>
+                    <option value="1">Level 1 — manager / executive</option>
+                    <option value="2">Level 2 — professional</option>
+                    <option value="3">Level 3</option>
+                    <option value="4_5">Level 4 or 5</option>
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Green needs level 1–3. Golden needs level 1–2. Don&apos;t know never passes.</p>
+                </div>
+                <div>
+                  <label htmlFor="aeAlreadyInUae" className="text-sm font-medium text-slate-800 dark:text-slate-200">Are you already in the UAE with a valid contract/permit?</label>
+                  <select id="aeAlreadyInUae" name="aeAlreadyInUae" defaultValue="no" className={inputClass}>
+                    <option value="no">No</option>
+                    <option value="yes">Yes, already in UAE</option>
+                  </select>
                 </div>
               </div>
             ) : null}

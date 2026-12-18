@@ -35,7 +35,8 @@ export type CountryPageData = {
 // bands from 1 Mar 2026, indexed yearly (review Jan 2027). Sweden content
 // comes from official Migrationsverket pages researched 18 Dec 2026;
 // salary gate SEK 34,470/month from 16 Jun 2026 (median resets each June,
-// Blue Card SEK 53,625 resets yearly around July — review Jun/Jul 2027).
+// Blue Card SEK 53,625 resets yearly around July — review Jun/Jul 2027). UAE content
+// from official u.ae/ICP/GDRFA/MOFA/ADDED researched 19 Dec 2026; NO PR.
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -971,6 +972,97 @@ export const COUNTRY_PAGES: CountryPageData[] = [
         q: "What are the Sweden fees?",
         a: "Ordinary work permit: SEK 2,200 for the employee. EU Blue Card: SEK 2,000 on the official Blue Card fees page. Adult family member SEK 1,500 and child SEK 750 on both. Fees are not refunded if refused, and you should never pay anyone for a job offer.",
       },
+    ],
+  },
+  {
+    slug: "uae-work-visa-eligibility-checker",
+    country: "UAE",
+    flag: "🇦🇪",
+    regionParam: "uae",
+    updated: "19 December 2026",
+    h1: "UAE Work Visa Eligibility Checker for Skilled Workers",
+    title: "UAE Work Visa Eligibility Checker — Free Green & Golden Visa Check (No PR)",
+    description:
+      "Free UAE work visa checker. Standard visa (employer applies), Green Visa AED 15,000/month, Golden skilled AED 30,000/month. Plain truth: no PR. Official u.ae, ICP and GDRFA links.",
+    intro:
+      "UAE is a job-first country: get a UAE job offer, the employer applies. There is no PR through these routes — residence is 2, 5 or 10 years, renewable only if conditions still hold. This free check takes about 2 minutes, no account, no card.",
+    whoFor:
+      "Best for workers with a UAE offer who want to know: is my salary enough for Green (AED 15,000/month) or Golden (AED 30,000/month), and can family join (AED 4,000/month)? If your goal is PR, UAE is a weak fit — pick a PR country instead.",
+    routes: [
+      {
+        name: "UAE Standard Employment Visa (2 years)",
+        whoFits: "Most workers with a UAE job. Your employer applies for the work permit and visa — you do not apply alone.",
+        requirements: [
+          "A signed UAE job offer; employer must apply (u.ae, updated 7 August 2026)",
+          "Age 18+; your job matches the company activity; company licence valid",
+          "No official minimum salary, degree or English test found — we invent none",
+          "Offer in Arabic, English and a language you understand; contract registered within 14 days",
+        ],
+        blockers: [
+          "No UAE job offer yet — this route cannot start",
+          "Paying an agent for a visa — employer applies, signed offer first",
+          "Goal is PR — this route gives no PR, ever",
+        ],
+        documents: ["Passport and signed job offer/contract", "Degree and experience letters if the job asks", "Medical fitness test after arrival as required", "Family documents if spouse/children join (AED 4,000/month, or AED 3,000 + accommodation)"],
+        waitNote: "Work permit fee AED 250–3,450 by company class — employer-side process, not a worker total. Check your emirate/free zone; Dubai is GDRFA, other emirates ICP.",
+        official: { title: "Residence visa for working in the UAE — u.ae", url: "https://u.ae/en/information-and-services/visa-and-emirates-id/Types-of-visas/residence-visa-for-working-in-the-uae" },
+      },
+      {
+        name: "UAE Green Visa — Skilled Workers (5 years)",
+        whoFits: "Skilled workers who want 5-year self-sponsored residence and family sponsorship.",
+        requirements: [
+          "Valid UAE employment contract",
+          "Monthly salary at least AED 15,000 (verified on ICP and GDRFA Dubai)",
+          "Bachelor's degree minimum and MoHRE skill level 1, 2 or 3",
+          "Spouse/children can be sponsored; no sponsor needed for your residence",
+        ],
+        blockers: [
+          "Salary below AED 15,000/month — standard route may still fit",
+          "No bachelor's degree, or MoHRE level 4–5 / don't know",
+          "Salary counting (basic vs total) is not stated — check how ICP/GDRFA counts yours",
+        ],
+        documents: ["UAE contract showing salary AED 15,000+", "Bachelor's degree certificate", "Work permit showing MoHRE level 1–3", "Family documents if sponsoring spouse/children"],
+        waitNote: "5 years renewable if conditions still hold. Not PR. Check your emirate: Dubai GDRFA, others ICP.",
+        official: { title: "Green Residency — ICP", url: "https://icp.gov.ae/en/green-residency" },
+      },
+      {
+        name: "UAE Golden Visa — Skilled Professionals (10 years)",
+        whoFits: "Higher-paid professionals and managers who want 10-year residence.",
+        requirements: [
+          "Valid UAE employment contract and monthly salary at least AED 30,000",
+          "MoHRE level 1 (managers/executives) or 2 (professionals) — level 3 does not fit",
+          "Bachelor's degree or equivalent (attested in Abu Dhabi detail); licence if your job needs one",
+          "Salary AED 30,000 is from official MOFA + Abu Dhabi ADDED pages — check ICP/GDRFA for your emirate",
+        ],
+        blockers: [
+          "Salary below AED 30,000/month — Green at AED 15,000 may fit",
+          "MoHRE level 3, 4–5 or don't know",
+          "Expecting PR or citizenship — Golden is 10-year residence only, no PR",
+        ],
+        documents: ["UAE contract showing salary AED 30,000+", "Attested bachelor's degree", "Salary certificate + 6 months bank statements (Abu Dhabi detail)", "Practising licence if your job needs one"],
+        waitNote: "Golden fee on primary pages: not confirmed — never trust a summed total from an agent. Check ICP/GDRFA for your emirate.",
+        official: { title: "Golden Residence — ICP", url: "https://icp.gov.ae/en/golden-residence/" },
+      },
+    ],
+    lowersScore: [
+      "No UAE job offer yet — every route is blocked without one",
+      "Salary below AED 15,000/month for Green, or below AED 30,000/month for Golden",
+      "MoHRE level unknown — don't know never passes Green/Golden",
+      "Goal is PR — UAE gives no PR through work routes",
+      "Scam warning: never pay anyone for a UAE visa. Employer applies, signed offer first",
+    ],
+    improve: [
+      "Apply to real UAE employers; get salary and job level in the signed offer",
+      "Aim for AED 15,000/month for Green, AED 30,000/month for Golden; check your MoHRE level",
+      "Family plan: AED 4,000/month sponsor salary, or AED 3,000 + accommodation",
+      "Check your emirate before you apply: Dubai GDRFA, other emirates ICP, free zones differ",
+    ],
+    faqs: [
+      { q: "Is there PR in the UAE?", a: "No PR through these work routes. Standard is 2 years, Green 5 years, Golden skilled 10 years — all time-limited residence, renewable only if conditions still hold. Citizenship is a separate law with no work-route promise. If PR is your goal, UAE is a weak fit." },
+      { q: "Can I apply for UAE without a job offer?", a: "No for these routes. The employer applies for the standard visa, and Green/Golden skilled need a valid UAE contract. First step is a real UAE job offer. Never pay an agent for a visa." },
+      { q: "What salary do I need for Green and Golden?", a: "Green skilled: AED 15,000/month + bachelor's + MoHRE level 1–3 (verified ICP and GDRFA). Golden skilled: AED 30,000/month + bachelor's + level 1–2 (official MOFA and Abu Dhabi ADDED; check ICP/GDRFA for your emirate). Standard route has no official minimum salary found." },
+      { q: "Can my family join me in the UAE?", a: "Yes, conditions apply. Standard family sponsorship needs salary AED 4,000/month, or AED 3,000 + accommodation. Green holders can sponsor spouse/children and first-degree relatives. Family residence is not PR." },
+      { q: "Is there an English test or degree rule?", a: "No English test in the official criteria for standard, Green or Golden skilled. Standard route has no official degree rule found. Green and Golden skilled need a bachelor's degree minimum. Your employer may still ask for English or a degree for the job itself." },
     ],
   },
 ];

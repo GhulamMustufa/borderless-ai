@@ -8,8 +8,8 @@ import type { TargetRegion, VisaProfile } from "./types";
  * Compare-my-best-countries, honest by design.
  *
  * The full check score comes from one AI assessment per country, grounded in
- * reviewed evidence. Running that for all 9 live countries would mean 8 extra
- * paid AI calls (plus evidence lookups) for every compare tap (9 live countries).
+ * reviewed evidence. Running that for all 10 live countries would mean 9 extra
+ * paid AI calls (plus evidence lookups) for every compare tap (10 live countries).
  *
  * Instead this reuses the checker's own fixed-rules engine
  * (evaluateDomainRequirements over data/pathways.json) in the browser:
@@ -73,6 +73,9 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
             seExemptOccupation: "unknown" as const,
             seInsuranceUnion: "unknown" as const,
           }
+        : {}),
+      ...(region !== profile.targetRegion
+        ? { aeSalaryAedMonthly: null, aeMohreLevel: "unknown" as const, aeAlreadyInUae: "no" as const }
         : {}),
       // Ireland offer/salary answers only exist if Ireland was checked.
       ...(region !== profile.targetRegion
@@ -158,6 +161,14 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
       const wp = evaluated.find((e) => e.pathway.id === "se-work-permit");
       if (wp) best = wp;
     }
+    const aeOfferUnknown =
+      region === "uae" &&
+      (profile.targetRegion !== "uae" || !adjusted.hasJobOffer ||
+        adjusted.aeSalaryAedMonthly == null || !Number.isFinite(adjusted.aeSalaryAedMonthly));
+    if (aeOfferUnknown) {
+      const green = evaluated.find((e) => e.pathway.id === "ae-green-skilled");
+      if (green) best = green;
+    }
     const needsInfo = nlSalaryUnknown
       ? "Salary needed: the Netherlands score depends on the offered salary (2026 minimum \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance). Run the Netherlands check with a salary to judge it fairly."
       : nzOfferUnknown
@@ -166,7 +177,9 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
           ? "Quick compare score: needs an Ireland job offer and salary. Both Ireland routes need an Irish employer offer first (2026 salary bands from \u20ac36,605/year). Run the Ireland check with your offer details to judge it fairly."
           : seOfferUnknown
             ? "Quick compare score: needs a Sweden job offer and salary. Both Sweden routes need a Swedish employer offer first (2026 salary gate SEK 34,470/month). Run the Sweden check with your offer details to judge it fairly."
-            : undefined;
+            : aeOfferUnknown
+              ? "UAE needs your job offer + salary to check — no score yet. Job-first country, no PR. Green Visa needs AED 15,000/month. Run the UAE check with your offer details."
+              : undefined;
     const { result } = best;
 
     const blocker = needsInfo
@@ -182,6 +195,8 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
           ? "Run the Ireland check and enter your Irish job offer and salary in euros per year."
           : seOfferUnknown
             ? "Run the Sweden check and enter your Swedish job offer and salary in SEK per month."
+            : aeOfferUnknown
+              ? "Run the UAE check and enter your UAE job offer and salary in AED per month."
       : result.marginalImprovements[0]?.actionName ??
       (blocker
         ? "Run the full check for this country to see the exact next step."
