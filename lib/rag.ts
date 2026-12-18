@@ -148,8 +148,7 @@ const SOURCES: RagSource[] = [
     title: "EU Immigration Portal",
     url: "https://immigration-portal.ec.europa.eu/index_en",
     summary: "Official EU country-by-country migration information and process links.",
-    criteria: `- Portugal D7 Passive Income Visa: ~€760/month passive income; no job offer needed; leads to PR
-- Italy Decreto Flussi quota: annual work permit (very competitive; quota fills within minutes of opening)
+    criteria: `- Italy Decreto Flussi quota: annual work permit (very competitive; quota fills within minutes of opening)
 - Greece Golden Visa: €250,000 property investment minimum; 5-year renewable; PR pathway
 - Most Southern EU work visas require job offer + recognized qualifications + local language B1+`,
   },
@@ -243,6 +242,19 @@ const SOURCES: RagSource[] = [
 - F-2-7 points residence step-up inside Korea only: 80 common points (age/education/TOPIK/income), before bonus up to +40, category gate applies
 - E-7-4/F-2-R/D-10/E-9 info-only, never scored. Pakistan EPS real, India not on EPS list
 - Spouse cannot work on F-3 alone. F-5 PR about KRW 105M/year income + Korean test, no promise. Fees USD 60 visa, KRW 100,000 change of status`,
+  },
+  {
+    id: "aima-portugal",
+    region: "portugal",
+    title: "AIMA Portugal Work and Remote Residence",
+    url: "https://aima.gov.pt/en/trabalhar",
+    summary: "Official Portugal D1, D3, Tech Visa and D8 rules. Job-seeker suspended.",
+    criteria: `- D1 work: Portuguese offer, salary at least EUR 920/month in 2026
+- D3 highly qualified: offer 6+ months, degree or 5y experience, EUR 1,611.39/month (3x IAS) amber needs consulate check, EUR 2,157 AIMA reference is stale 2023 data
+- Tech Visa certified employer only: EUR 1,342.83/month, 12+ month contract
+- D8 remote: foreign income EUR 3,680/month average last 3 months plus family
+- Job-seeker visa suspended, cannot apply today. Spouse waits 2 years on D1/D8, D3/Blue Card no wait
+- PR 5 years + Portuguese A2; citizenship 10 years Pakistan/India since May 2026`,
   },
   {
     id: "iata-travel-centre",

@@ -9,6 +9,7 @@ import { deriveJapan } from "./japan";
 import { deriveSingapore } from "./singapore";
 import { deriveMalaysia } from "./malaysia";
 import { deriveSouthKorea } from "./south-korea";
+import { derivePortugal } from "./portugal";
 
 function normalizeOccupation(raw: string): string {
   const s = raw.toLowerCase().trim();
@@ -74,5 +75,6 @@ export function normalizeProfile(profile: VisaProfile): NormalizedProfile {
     ...deriveSingapore(profile),
     ...deriveMalaysia(profile),
     ...deriveSouthKorea(profile),
+    ...derivePortugal(profile),
   };
 }

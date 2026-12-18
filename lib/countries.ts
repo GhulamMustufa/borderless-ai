@@ -25,6 +25,7 @@ export const CANONICAL_COUNTRIES = {
   SINGAPORE: "Singapore",
   MALAYSIA: "Malaysia",
   SOUTH_KOREA: "South Korea",
+  PORTUGAL: "Portugal",
 } as const;
 
 export type CanonicalCountry = typeof CANONICAL_COUNTRIES[keyof typeof CANONICAL_COUNTRIES];
@@ -119,6 +120,8 @@ const SINGLE_COUNTRY_MAP: Record<string, CanonicalCountry> = {
   "south korea": "South Korea",
   "korea": "South Korea",
   "kr": "South Korea",
+  "portugal": "Portugal",
+  "pt": "Portugal",
 };
 
 // Multi-country regional groupings (explicitly maps regional slugs to discrete countries)
@@ -243,6 +246,7 @@ const ALIAS_TO_COUNTRY: Array<[RegExp, CanonicalCountry]> = [
   [/\b(?:singapore|singaporean)\b/i, "Singapore"],
   [/\b(?:malaysia|malaysian)\b/i, "Malaysia"],
   [/\b(?:south korea|korea|korean)\b/i, "South Korea"],
+  [/\b(?:portugal|portuguese)\b/i, "Portugal"],
 ];
 
 function extractCountriesFromText(text: string): Set<CanonicalCountry> {
@@ -353,7 +357,6 @@ export function detectCountriesFromQuery(query: string): CanonicalCountry[] {
 }
 
 const UNSUPPORTED_COUNTRY_ALIASES: Array<[RegExp, string]> = [
-  [/\bportugal\b/i, "Portugal"],
   [/\bfrance\b/i, "France"],
   [/\bitaly\b/i, "Italy"],
   [/\bswitzerland\b/i, "Switzerland"],
@@ -393,7 +396,7 @@ function extractUnsupportedMatches(text: string): Set<string> {
 
 /**
  * Detects explicitly targeted destination countries outside Borderless AI's
- * certified database coverage (e.g. Portugal), while still
+ * certified database coverage (e.g. France), while still
  * ignoring origin/residence clauses (e.g. "I live in Malaysia" when asking about Singapore).
  */
 export function detectUnsupportedCountryFromQuery(query: string): string[] {

@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Terms",
   description:
-    "Borderless AI terms in plain words: guidance only, not legal advice, no guarantee, and how Free and Pro ($9/mo) work.",
+    "Borderless AI terms in plain words: guidance only, not legal advice, no guarantee, and how Free works and Pro coming soon.",
   alternates: { canonical: "https://borderless.ghulam-mustafa.com/terms" },
 };
 
@@ -24,8 +24,8 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Free and Pro",
     body: [
-      "Your first visa check is free, with no card and no account. AI chat needs a free account. Signed-in Free accounts include 5 visa checks per month. Pro is $9 per month and includes unlimited visa checks, billed through Stripe.",
-      "You can manage or cancel Pro from the billing portal linked on your dashboard (\"Manage billing\"). If something goes wrong with a payment or you need a refund, email ghulammustafa.mf@gmail.com and we will look at it with you.",
+      "Your first visa check is free, with no card and no account. AI chat needs a free account. Signed-in Free accounts include 5 visa checks per month. Pro is coming soon and is not for sale yet. Free first: guest and Free account checks stay free within their limits, with no card. You can join the Pro waitlist from your dashboard; joining costs nothing and does not start a subscription.",
+      "When Pro opens, its price and payment provider will be shown before you pay anything. Questions: email ghulammustafa.mf@gmail.com.",
     ],
   },
   {
@@ -43,7 +43,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Changes to these terms",
     body: [
-      "We may update these terms as the product changes. The current version is always on this page. Last updated: 17 December 2026.",
+      "We may update these terms as the product changes. The current version is always on this page. Last updated: 19 December 2026.",
     ],
   },
 ];

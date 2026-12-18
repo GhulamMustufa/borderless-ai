@@ -205,6 +205,25 @@ ${JSON.stringify({
         krWording: profile.krWording,
         krNote: "South Korea: Korean offer first, job on E-7 list (unknown/no never passes, never guess type or listed job). 2026 floors E-7-1 KRW 31,120,000/year, E-7-2/E-7-3 KRW 25,890,000/year, expire 31 Dec 2026, review Jan 2027; some jobs have their own pay rule. Degree rule: related master+, related bachelor+1y related exp, or 5y related exp. Employer company checks unscored. F-2-7 step-up ONLY if in Korea: common points given, pass 80, label before bonus up to +40, category gate unscored. E-7-4/F-2-R/D-10/E-9 info-only, never score/rank. Spouse cannot work on F-3 alone. F-5 PR about 2x GNI about KRW 105M/year + Korean test, no promise, never score PR. Fees USD 60 visa 91+ days, KRW 100,000 change of status. Pakistan EPS real, India not on EPS list, E-9 for India is scam. State exact KRW/points gaps.",
       }
+    : {}),
+  ...(profile.original.targetRegion === "portugal"
+    ? {
+        ptSalaryEurMonthly: profile.original.ptSalaryEurMonthly ?? null,
+        ptContractMonths: profile.original.ptContractMonths ?? null,
+        ptTechVisaCertified: profile.original.ptTechVisaCertified ?? "unknown",
+        ptRemoteWork: profile.original.ptRemoteWork ?? "no",
+        ptRemoteIncomeEurMonthly: profile.original.ptRemoteIncomeEurMonthly ?? null,
+        ptRemoteForeign: profile.original.ptRemoteForeign ?? "unknown",
+        ptFamilyCount: profile.original.ptFamilyCount ?? null,
+        ptPortugueseLevel: profile.original.ptPortugueseLevel ?? "none",
+        ptD1Ok: profile.ptD1Ok, ptD1GapEur: profile.ptD1GapEur,
+        ptD3Band: profile.ptD3Band, ptD3NeedsCheck: profile.ptD3NeedsCheck,
+        ptD3GapEur: profile.ptD3GapEur, ptD3Ok: profile.ptD3Ok,
+        ptTechOk: profile.ptTechOk, ptTechGapEur: profile.ptTechGapEur,
+        ptD8ThresholdEur: profile.ptD8ThresholdEur, ptD8GapEur: profile.ptD8GapEur, ptD8Ok: profile.ptD8Ok,
+        ptWording: profile.ptWording,
+        ptNote: "Portugal 2026: D1 offer + EUR 920/month. D3 offer 6+ months + degree/5y + EUR 1,611.39/month amber needs consulate check, EUR 2,157 clear reference is stale 2023 AIMA data, never present as confirmed 2026. Tech Visa certified employer only EUR 1,342.83 + 12 months, unknown never passes. D8 foreign remote EUR 3,680/month avg last 3 months + family. Job-seeker suspended cannot apply today, D2 info-only never score. Spouse waits 2 years D1/D8, D3/Blue Card no wait. PR 5 years + Portuguese A2, citizenship 10 years Pakistan/India. Fee EUR 110 visa, AIMA fees check table. State exact EUR gaps.",
+      }
     : {})
 }, null, 2)}
 

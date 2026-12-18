@@ -93,12 +93,12 @@ describe("Japan HSP (i)(b) points exact", () => {
   });
 });
 describe("Japan wiring", () => {
-  it("15 live, 7 coming, 22 regions, JP/KR split South Korea now live PR21", () => {
-    expect(CERTIFIED_TARGET_REGIONS.size).toBe(15);
+  it("16 live, 7 coming, 23 regions, JP/KR split South Korea now live PR21", () => {
+    expect(CERTIFIED_TARGET_REGIONS.size).toBe(16);
     expect(CERTIFIED_TARGET_REGIONS.has("japan")).toBe(true);
-    expect(REGIONS).toHaveLength(22);
+    expect(REGIONS).toHaveLength(23);
     const live = REGIONS.filter(r => { const m = EXPLORE_TO_FORM_REGION_MAP[r.id]; return m && CERTIFIED_TARGET_REGIONS.has(m.targetRegion); });
-    expect(live).toHaveLength(15); expect(REGIONS.length - live.length).toBe(7);
+    expect(live).toHaveLength(16); expect(REGIONS.length - live.length).toBe(7);
     expect(resolveRegionCountries("japan")).toEqual(["Japan"]);
     const kr = REGIONS.find(r => r.id === "south-korea");
     expect(kr?.countries).toEqual(["South Korea"]);
@@ -113,13 +113,13 @@ describe("Japan wiring", () => {
   });
   it("country page honesty", () => {
     const p = COUNTRY_PAGES.find(x => x.slug === "japan-work-visa-eligibility-checker");
-    expect(p?.regionParam).toBe("japan"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(15);
+    expect(p?.regionParam).toBe("japan"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(16);
     const t = JSON.stringify(p).toLowerCase();
     for (const s of ["3,000,000", "70 points", "80 points", "10 years", "j-find", "j-skip", "info-only", "1 april 2027", "200,000", "spouse", "28 hours"]) expect(t).toContain(s);
   });
   it("compare other-country exact needsInfo, basicFit null, 12 cards; salary unknown", () => {
     const cards = compareCountries({ ...base, targetRegion: "canada" });
-    expect(cards).toHaveLength(15);
+    expect(cards).toHaveLength(16);
     const jp = cards.find(c => c.country === "Japan");
     expect(jp?.basicFit).toBeNull();
     expect(jp?.needsInfo).toBe("Japan needs a Japanese job offer first — no score yet");

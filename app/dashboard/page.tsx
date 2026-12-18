@@ -94,14 +94,12 @@ export default async function DashboardPage({
           </div>
 
           {!isPro ? (
-            <form action="/api/create-checkout" method="POST">
-              <button
-                type="submit"
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-5 text-sm font-medium text-white shadow-soft hover:bg-indigo-600 transition-colors"
-              >
-                Upgrade to Pro — $9/mo
-              </button>
-            </form>
+            <a
+              href="mailto:ghulammustafa.mf@gmail.com?subject=Borderless%20Pro%20waitlist&body=Please%20add%20me%20to%20the%20Borderless%20Pro%20waitlist."
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-5 text-sm font-medium text-white shadow-soft hover:bg-indigo-600 transition-colors"
+            >
+              Pro coming soon — join waitlist
+            </a>
           ) : (
             <form action="/api/create-portal" method="POST">
               <button
@@ -123,7 +121,7 @@ export default async function DashboardPage({
               />
             </div>
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              Pro gives you unlimited visa checks + priority support.
+              Pro is coming soon. Free first: your free checks reset each month. Join the waitlist and we will email you when Pro opens — no card today.
             </p>
           </div>
         )}

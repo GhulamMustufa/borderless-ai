@@ -28,6 +28,7 @@ import { JAPAN_EVIDENCE, JAPAN_EVIDENCE_REVIEWED_BY } from "./japan-evidence-dat
 import { SINGAPORE_EVIDENCE, SINGAPORE_EVIDENCE_REVIEWED_BY } from "./singapore-evidence-data";
 import { MALAYSIA_EVIDENCE, MALAYSIA_EVIDENCE_REVIEWED_BY } from "./malaysia-evidence-data";
 import { SOUTH_KOREA_EVIDENCE, SOUTH_KOREA_EVIDENCE_REVIEWED_BY } from "./south-korea-evidence-data";
+import { PORTUGAL_EVIDENCE, PORTUGAL_EVIDENCE_REVIEWED_BY } from "./portugal-evidence-data";
 
 /**
  * Registry of countries whose official evidence rows can be seeded from the
@@ -215,6 +216,15 @@ export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
     checkLabel: "Check South Korea chances",
     reviewedBy: SOUTH_KOREA_EVIDENCE_REVIEWED_BY,
     evidence: SOUTH_KOREA_EVIDENCE,
+  },
+  {
+    id: "portugal",
+    name: "Portugal",
+    note: "Official AIMA / MNE / Diario da Republica / DGERT rows. After seeding, the full Portugal check stops saying \u201cnot ready\u201d and scores normally. Job-seeker suspended; D3 amber stale AIMA reference; review minimum wage + IAS every January.",
+    checkHref: "/form?region=portugal",
+    checkLabel: "Check Portugal chances",
+    reviewedBy: PORTUGAL_EVIDENCE_REVIEWED_BY,
+    evidence: PORTUGAL_EVIDENCE,
   },
 ];
 

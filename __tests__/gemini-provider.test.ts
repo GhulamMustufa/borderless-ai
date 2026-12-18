@@ -104,15 +104,15 @@ describe("Gemini AI provider (PR 10)", () => {
     expect(body.generationConfig.maxOutputTokens).toBe(500);
   });
 
-  it("registry has all 15 live countries with official URLs for Gemini reseed", () => {
+  it("registry has all 16 live countries with official URLs for Gemini reseed", () => {
     const ids = SEEDABLE_COUNTRIES.map((c) => c.id).sort();
-    expect(ids).toEqual(["australia", "canada", "germany", "ireland", "japan", "malaysia", "netherlands", "new-zealand", "singapore", "south-korea", "spain", "sweden", "uae", "uk", "usa"]);
+    expect(ids).toEqual(["australia", "canada", "germany", "ireland", "japan", "malaysia", "netherlands", "new-zealand", "portugal", "singapore", "south-korea", "spain", "sweden", "uae", "uk", "usa"]);
     for (const country of SEEDABLE_COUNTRIES) {
       expect(country.evidence.length).toBeGreaterThan(0);
       for (const row of country.evidence) {
         expect(row.source_url).toMatch(/^https:\/\//);
         expect(row.source_url).toMatch(
-          /(canada\.ca|gov\.uk|uscis\.gov|homeaffairs\.gov\.au|bamf\.de|make-it-in-germany\.com|ind\.nl|immigration\.govt\.nz|enterprise\.gov\.ie|irishimmigration\.ie|migrationsverket\.se|icp\.gov\.ae|gdrfad\.gov\.ae|u\.ae|mofa\.gov\.ae|added\.gov\.ae|inclusion\.gob\.es|boe\.es|ine\.es|mjusticia\.gob\.es|moj\.go\.jp|mom\.gov\.sg|ica\.gov\.sg|esd\.imi\.gov\.my|mida\.gov\.my|mdec\.my|talentcorp\.com\.my|motac\.gov\.my|immigration\.go\.kr|hikorea\.go\.kr|law\.go\.kr|visa\.go\.kr|work24\.go\.kr)/
+          /(canada\.ca|gov\.uk|uscis\.gov|homeaffairs\.gov\.au|bamf\.de|make-it-in-germany\.com|ind\.nl|immigration\.govt\.nz|enterprise\.gov\.ie|irishimmigration\.ie|migrationsverket\.se|icp\.gov\.ae|gdrfad\.gov\.ae|u\.ae|mofa\.gov\.ae|added\.gov\.ae|inclusion\.gob\.es|boe\.es|ine\.es|mjusticia\.gob\.es|moj\.go\.jp|mom\.gov\.sg|ica\.gov\.sg|esd\.imi\.gov\.my|mida\.gov\.my|mdec\.my|talentcorp\.com\.my|motac\.gov\.my|immigration\.go\.kr|hikorea\.go\.kr|law\.go\.kr|visa\.go\.kr|work24\.go\.kr|aima\.gov\.pt|mne\.gov\.pt|diariodarepublica\.pt|dgert\.gov\.pt)/
         );
         expect(row.content.length).toBeGreaterThan(40);
       }

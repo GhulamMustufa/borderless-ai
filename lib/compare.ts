@@ -8,8 +8,8 @@ import type { TargetRegion, VisaProfile } from "./types";
  * Compare-my-best-countries, honest by design.
  *
  * The full check score comes from one AI assessment per country, grounded in
- * reviewed evidence. Running that for all 15 live countries would mean 14 extra
- * paid AI calls (plus evidence lookups) for every compare tap (15 live countries).
+ * reviewed evidence. Running that for all 16 live countries would mean 15 extra
+ * paid AI calls (plus evidence lookups) for every compare tap (16 live countries).
  *
  * Instead this reuses the checker's own fixed-rules engine
  * (evaluateDomainRequirements over data/pathways.json) in the browser:
@@ -88,6 +88,9 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
         : {}),
       ...(region !== profile.targetRegion
         ? { krSalaryKrwYearly: null, krE7Type: "unknown" as const, krJobListed: "unknown" as const, krDegreeRelated: "unknown" as const, krDegreeStem: "unknown" as const, krRelatedExpYears: null, krTopik: "none" as const, krInKorea: "no" as const, krYearsInKorea: null, krLastYearIncomeKrw: null }
+        : {}),
+      ...(region !== profile.targetRegion
+        ? { ptSalaryEurMonthly: null, ptContractMonths: null, ptTechVisaCertified: "unknown" as const, ptRemoteWork: "no" as const, ptRemoteIncomeEurMonthly: null, ptRemoteForeign: "unknown" as const, ptFamilyCount: null, ptPortugueseLevel: "none" as const }
         : {}),
       ...(region !== profile.targetRegion
         ? { jpSalaryJpyYearly: null, jpJobType: "other" as const, jpDegreeRelated: "no" as const, jpRelatedExpYears: null, jpJlpt: "none" as const, jpJapaneseDegree: "no" as const, jpListedUniversity: "unknown" as const, jpMba: "no" as const }
@@ -224,6 +227,15 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
       const e7 = evaluated.find((e) => e.pathway.id === "kr-e7");
       if (e7) best = e7;
     }
+    const ptUnknown =
+      region === "portugal" &&
+      (profile.targetRegion !== "portugal" ||
+        ((!adjusted.hasJobOffer || adjusted.ptSalaryEurMonthly == null) &&
+          adjusted.ptRemoteIncomeEurMonthly == null));
+    if (ptUnknown) {
+      const d1 = evaluated.find((e) => e.pathway.id === "pt-d1");
+      if (d1) best = d1;
+    }
     const needsInfo = nlSalaryUnknown
       ? "Salary needed: the Netherlands score depends on the offered salary (2026 minimum \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance). Run the Netherlands check with a salary to judge it fairly."
       : nzOfferUnknown
@@ -244,6 +256,8 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
                         ? "Singapore needs a Singapore job offer and offered salary in S$ per month \u2014 no score yet. EP floor rises with age (from 1 Jan 2027 S$6,000 at 23 or below to S$11,500 at 45+). PR: discretionary, no promise. Run the Singapore check with your offer details."
                         : krUnknown
                           ? "South Korea needs a job offer in Korea and yearly pay in won (KRW) \u2014 no score yet. 2026 floor: E-7-1 KRW 31,120,000/year, E-7-2/E-7-3 KRW 25,890,000/year; floors expire 31 Dec 2026, review Jan 2027, some jobs have their own pay rule. Job must be on the E-7 list. F-2-7 is a step-up inside Korea only. Run the South Korea check with your offer details."
+                          : ptUnknown
+                          ? "Portugal needs a Portugal job offer and salary, or remote income of \u20ac3,680/month \u2014 no score yet. D1 from \u20ac920/month, D3 from \u20ac1,611.39/month amber needs consulate check. Job-seeker visa is suspended. Run the Portugal check with your details."
                           : myUnknown
                           ? "Malaysia needs a Malaysian job offer + basic salary in RM per month, or remote income in USD per year \u2014 no score yet. EP lowest band RM5,000/month basic (RM7,000 manufacturing) from 1 Jun 2026. DE Rantau from 1 Dec 2026: USD36,000/year tech, USD60,000/year non-tech, foreign employer/clients only. No automatic PR. RP-T 10-year pass is not PR. Run the Malaysia check with your details."
                           : undefined;
@@ -272,6 +286,8 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
                     ? "Run the Singapore check with a Singapore job offer and salary in S$ per month."
                     : krUnknown
                       ? "Run the South Korea check with a Korean job offer and yearly pay in KRW."
+                      : ptUnknown
+                      ? "Run the Portugal check with a Portuguese offer salary, or remote income in euros per month."
                       : myUnknown
                       ? "Run the Malaysia check with a Malaysian offer salary in RM per month, or remote income in USD per year."
       : result.marginalImprovements[0]?.actionName ??

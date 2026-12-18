@@ -48,7 +48,7 @@ export async function POST(req: Request) {
       if (used >= FREE_MONTHLY_LIMIT) {
         return NextResponse.json(
           {
-            error: `You've used all ${FREE_MONTHLY_LIMIT} free visa checks this month. Upgrade to Pro for unlimited checks.`,
+            error: `You've used all ${FREE_MONTHLY_LIMIT} free visa checks this month. Pro is coming soon — join the waitlist from your dashboard. Your free checks reset next month.`,
             upgradeRequired: true,
           },
           { status: 402 },
@@ -127,6 +127,9 @@ export async function POST(req: Request) {
       : {}),
     ...((d.targetRegion === "south-korea" || d.targetRegion === "jp-kr")
       ? { krSalaryKrwYearly: d.krSalaryKrwYearly ?? null, krE7Type: d.krE7Type ?? "unknown", krJobListed: d.krJobListed ?? "unknown", krDegreeRelated: d.krDegreeRelated ?? "unknown", krDegreeStem: d.krDegreeStem ?? "unknown", krRelatedExpYears: d.krRelatedExpYears ?? null, krTopik: d.krTopik ?? "none", krInKorea: d.krInKorea ?? "no", krYearsInKorea: d.krYearsInKorea ?? null, krLastYearIncomeKrw: d.krLastYearIncomeKrw ?? null }
+      : {}),
+    ...(d.targetRegion === "portugal"
+      ? { ptSalaryEurMonthly: d.ptSalaryEurMonthly ?? null, ptContractMonths: d.ptContractMonths ?? null, ptTechVisaCertified: d.ptTechVisaCertified ?? "unknown", ptRemoteWork: d.ptRemoteWork ?? "no", ptRemoteIncomeEurMonthly: d.ptRemoteIncomeEurMonthly ?? null, ptRemoteForeign: d.ptRemoteForeign ?? "unknown", ptFamilyCount: d.ptFamilyCount ?? null, ptPortugueseLevel: d.ptPortugueseLevel ?? "none" }
       : {}),
     ...(d.targetRegion === "japan"
       ? { jpSalaryJpyYearly: d.jpSalaryJpyYearly ?? null, jpJobType: d.jpJobType ?? "other", jpDegreeRelated: d.jpDegreeRelated ?? "no", jpRelatedExpYears: d.jpRelatedExpYears ?? null, jpJlpt: d.jpJlpt ?? "none", jpJapaneseDegree: d.jpJapaneseDegree ?? "no", jpListedUniversity: d.jpListedUniversity ?? "unknown", jpMba: d.jpMba ?? "no" }

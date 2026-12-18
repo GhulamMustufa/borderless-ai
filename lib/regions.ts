@@ -267,10 +267,31 @@ export const REGIONS: RegionMeta[] = [
     ],
   },
   {
+    id: "portugal",
+    name: "Portugal",
+    countries: ["Portugal"],
+    shortDescription: "D1 work from \u20ac920/month, D3 highly qualified from \u20ac1,611.39/month (amber, consulate check), D8 remote \u20ac3,680/month. Job-seeker visa suspended.",
+    cost: "Medium",
+    difficulty: "Medium",
+    speed: "Slow",
+    bestFor:
+      "Workers with a Portuguese job offer, or remote workers earning \u20ac3,680/month or more from outside Portugal (2026).",
+    pros: [
+      "Three clear routes: D1 work, D3 highly qualified / Tech Visa, D8 remote",
+      "Permanent residence after 5 years with basic Portuguese (A2)",
+      "No Portuguese test to enter on D1, D3 or D8",
+    ],
+    cons: [
+      "Job-seeker visa is suspended \u2014 you cannot apply for it today",
+      "Spouse generally waits 2 years on D1/D8; D3/EU Blue Card has no wait",
+      "Citizenship is 10 years for Pakistan/India since May 2026, not 5",
+    ],
+  },
+  {
     id: "southern-europe",
     name: "Southern Europe",
-    countries: ["Portugal", "Italy", "Greece", "Malta"],
-    shortDescription: "Portugal, Italy, Greece and Malta. Spain has its own checker. Study visas, remote worker permits, and seasonal work.",
+    countries: ["Italy", "Greece", "Malta"],
+    shortDescription: "Italy, Greece and Malta. Spain and Portugal have their own checkers. Study visas, remote worker permits, and seasonal work.",
     cost: "Medium",
     difficulty: "Medium",
     speed: "Slow",
@@ -494,6 +515,7 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   singapore: { targetRegion: "singapore", label: "Singapore" },
   malaysia: { targetRegion: "malaysia", label: "Malaysia" },
   "south-korea": { targetRegion: "south-korea", label: "South Korea" },
+  portugal: { targetRegion: "portugal", label: "Portugal" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany (EU Blue Card only)" },
   netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
@@ -527,6 +549,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "singapore",
   "malaysia",
   "south-korea",
+  "portugal",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */
