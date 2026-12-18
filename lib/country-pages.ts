@@ -38,7 +38,8 @@ export type CountryPageData = {
 // Blue Card SEK 53,625 resets yearly around July — review Jun/Jul 2027). UAE content
 // from official u.ae/ICP/GDRFA/MOFA/ADDED researched 19 Dec 2026; NO PR. Spain
 // official UGE/BOE/INE researched 19 Dec 2026; PAC salary UNKNOWN info-only. Japan
-// official ISA/MOJ researched 19 Dec 2026; J-Find/J-Skip info-only, PR tighten 1 Apr 2027.
+// official ISA/MOJ researched 19 Dec 2026; J-Find/J-Skip info-only, PR tighten 1 Apr 2027. Singapore
+// official MOM/ICA researched 19 Dec 2026; COMPASS known points only, PR discretionary.
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -1234,6 +1235,87 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       { q: "Is there PR in Japan?", a: "Yes, but slow for most workers: 10 years residence normally. At 70 points PR is possible after 3 years, at 80 points after 1 year, if you keep the points. PR is discretionary, never automatic. Rules tighten from 1 April 2027, and the PR fee is \u00a5200,000 from October 2026." },
       { q: "Can my spouse work in Japan?", a: "On the Engineer route, spouse is on Dependent status: no work by default, and max 28 hours/week total with permission. HSP spouse can work full-time in specialist jobs without the normal degree/experience rules. Never assume full-time spouse work on the normal route." },
       { q: "What are J-Find and J-Skip?", a: "Info-only routes we never score or rank. J-Find: top-100 university degree within 5 years plus \u00a5200,000 savings, max 2 years job hunting. J-Skip: no points but salary \u00a520,000,000/year or more. Most people do not fit either \u2014 the real routes are Engineer and HSP." },
+    ],
+  },
+  {
+    slug: "singapore-work-visa-eligibility-checker",
+    country: "Singapore",
+    flag: "🇸🇬",
+    regionParam: "singapore",
+    updated: "19 December 2026",
+    h1: "Singapore Work Visa Eligibility Checker for Skilled Workers",
+    title: "Singapore Work Visa Eligibility Checker \u2014 Free EP Salary + COMPASS Known Points Check",
+    description:
+      "Free Singapore checker. EP salary floor from 1 Jan 2027 S$6,000-S$11,500/month by age (finance S$6,600-S$12,700), COMPASS 40 points known points only, S Pass floor, family gate S$6,000. PR discretionary. Official MOM links.",
+    intro:
+      "Singapore is job-offer first: no Singapore employer, no Employment Pass (EP) or S Pass. EP has two stages \u2014 salary floor for your age, then COMPASS 40 points. Half of COMPASS is about your employer, so we show your known points and points still needed, never a fake total. Free check, about 2 minutes, no account, no card.",
+    whoFor:
+      "Best for skilled workers with a Singapore offer who want the exact EP or S Pass salary floor for their age and sector, and their known COMPASS points.",
+    routes: [
+      {
+        name: "Singapore Employment Pass (EP) + COMPASS",
+        whoFits: "Professionals, managers and executives with a Singapore employer offer.",
+        requirements: [
+          "Singapore job offer; only the employer or their agent applies \u2014 you cannot self-apply",
+          "Stage 1 salary floor by age: from 1 January 2027 S$6,000/month at 23 or below to S$11,500 at 45+; financial services S$6,600 to S$12,700. Before 2027: S$5,600-S$10,700, finance S$6,200-S$11,800",
+          "Stage 2 COMPASS needs 40 points. Known from you: degree tier top-tier 20 / other degree 10 / none 0 (self-declared, MOM verifies), shortage-occupation job +10 to +20 depending on the firm",
+          "C1 salary benchmark and firm points C3/C4/C6 are unknown here \u2014 employer must run MOM's Self-Assessment Tool (SAT). Exempt from COMPASS at fixed salary S$22,500/month or more",
+          "No English test for EP \u2014 employer sets the English level for the job",
+        ],
+        blockers: [
+          "No Singapore employer yet \u2014 EP cannot start; never pay for a job offer",
+          "Salary below the floor for your age and sector \u2014 EP is not possible at this salary, whatever the points",
+          "Expecting us to confirm COMPASS \u2014 we cannot score your employer's firm points",
+        ],
+        documents: ["Offer letter with fixed monthly salary in S$", "Degree proof if degree points are needed", "Employer runs MOM SAT before applying"],
+        waitNote: "Fees: S$105 application + S$225 issuance. Employer must first advertise on MyCareersFuture for at least 14 days (Fair Consideration Framework) in most cases. Family Dependant's Pass needs holder salary at least S$6,000/month.",
+        official: { title: "MOM Employment Pass eligibility", url: "https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility" },
+      },
+      {
+        name: "Singapore S Pass",
+        whoFits: "Skilled workers (associate professional and technician level) with a Singapore offer.",
+        requirements: [
+          "Salary floor by age: from 1 January 2027 S$3,600/month at 23 or below to S$5,100 at 45+; financial services S$4,000 to S$5,650. Before 2027: S$3,300-S$4,800, finance S$3,800-S$5,650",
+          "Employer needs quota space (10% services, 15% some sectors) and pays levy S$650/month \u2014 employer side, info only, we cannot check quota",
+          "Family Dependant's Pass at holder salary S$6,000/month or more",
+        ],
+        blockers: ["No Singapore offer, salary below floor, or employer has no quota space"],
+        documents: ["Offer letter with fixed monthly salary in S$", "Employer confirms quota space"],
+        waitNote: "S Pass fees: S$105 application + S$100 issuance. The 14-day job ad rule also applies in most cases.",
+        official: { title: "MOM S Pass eligibility", url: "https://www.mom.gov.sg/passes-and-permits/s-pass/eligibility" },
+      },
+      {
+        name: "ONE Pass and Tech.Pass \u2014 info-only, never scored",
+        whoFits: "Very high earners and established tech leaders only.",
+        requirements: [
+          "Info-only in Borderless: ONE Pass needs about S$30,000/month or outstanding achievements, case by case",
+          "Tech.Pass closes: last applications 27 January 2027, 23:59; replaced by ONE Pass (AI and Tech) from 28 January 2027",
+          "We never score or rank these routes \u2014 almost nobody fits",
+        ],
+        blockers: ["Do not pay an agent who sells Tech.Pass or ONE Pass as a normal route"],
+        documents: ["Check the official MOM ONE Pass page"],
+        official: { title: "MOM ONE Pass eligibility", url: "https://www.mom.gov.sg/passes-and-permits/overseas-networks-expertise-pass/eligibility" },
+      },
+    ],
+    lowersScore: [
+      "No Singapore job offer \u2014 Singapore needs a Singapore job offer and salary, no score yet",
+      "Salary below the EP floor for your age and sector",
+      "Salary below S$6,000/month \u2014 spouse and children cannot join on Dependant's Pass",
+      "Expecting PR \u2014 Singapore PR is discretionary, never promise; EP only lets you apply",
+      "Scam warning: employer applies, MOM fees are small (S$105 + S$225), 14-day ad is normal. Instant EP offers are a scam sign",
+    ],
+    improve: [
+      "Get a real Singapore offer at or above the floor for your age; check finance vs general sector",
+      "Ask the employer to run MOM's free Self-Assessment Tool (SAT) \u2014 it sees firm points we cannot",
+      "Keep degree proof ready; top-tier degree is 20 known points, other degree 10",
+      "If your job is on the Shortage Occupation List, duties must match \u2014 bonus +10 to +20",
+    ],
+    faqs: [
+      { q: "Do I need a Singapore job offer first?", a: "Yes. EP and S Pass both need a Singapore employer, and only the employer or their agent applies. Without an offer and salary we show no score. ONE Pass is info-only for very high earners." },
+      { q: "How does COMPASS 40 points work here?", a: "COMPASS needs 40 points in total. We count only your known points: degree tier (top-tier 20, other degree 10, none 0, self-declared) and shortage-job bonus (+10 to +20, depends on the firm). C1 salary benchmark and firm points C3/C4/C6 are unknown, so we show known points and points still needed. Your employer must run MOM's Self-Assessment Tool. Salary S$22,500/month or more is exempt from COMPASS." },
+      { q: "Is there PR in Singapore?", a: "EP and S Pass holders may apply for PR, but Singapore PR is discretionary and not points-based. ICA decides each case on its own. Nobody can promise you PR \u2014 be careful of agents who do. We never score or promise PR." },
+      { q: "Can my spouse and children join me?", a: "Yes, on Dependant's Pass if your fixed salary is at least S$6,000/month. Below S$6,000 they cannot join on that pass \u2014 a young EP holder near the floor can be below the family gate. Parents need S$12,000/month or more." },
+      { q: "Do I need an English test, and what are the fees?", a: "No English test is required for EP. EP fees are S$105 application + S$225 issuance, paid through the employer process. Your employer must usually advertise the job for 14 days first. Scam warning: never pay large sums for an EP or a job offer." },
     ],
   },
 ];

@@ -1378,4 +1378,131 @@
       }
     ]
   }
+,
+  {
+    "id": "sg-employment-pass",
+    "region": "singapore",
+    "country": "Singapore",
+    "name": "Singapore Employment Pass (EP) + COMPASS",
+    "shortDescription": "Singapore job offer plus salary at or above the EP floor for your age and sector (from 1 Jan 2027 S$6,000-S$11,500/month, finance S$6,600-S$12,700), then COMPASS 40 points. We show known points only; employer runs MOM SAT. PR discretionary, no promise.",
+    "requirements": [
+      {
+        "id": "req-sg-ep-offer",
+        "type": "hard",
+        "description": "A job offer from a Singapore employer. Only the employer or their agent applies; no offer = no EP.",
+        "pointsAwarded": 40,
+        "resolutionActionName": "Get a Singapore job offer first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "sgOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-sg-ep-salary",
+        "type": "hard",
+        "description": "Fixed monthly salary at or above the EP floor for your age and sector. Below the floor, EP is not possible at this salary.",
+        "pointsAwarded": 40,
+        "resolutionActionName": "Reach the EP salary floor for your age",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "sgEpSalaryOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-sg-ep-compass",
+        "type": "conditional",
+        "description": "COMPASS needs 40 points. Your known points are in your result; still needed points depend on C1 salary benchmark and your employer's firm (C3/C4/C6), which we cannot score. Employer must run MOM's Self-Assessment Tool (SAT). Exempt only at fixed salary S$22,500/month or more.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Ask employer to run MOM SAT",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "sgCompassCheckedOrExempt",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "sg-s-pass",
+    "region": "singapore",
+    "country": "Singapore",
+    "name": "Singapore S Pass",
+    "shortDescription": "Singapore job offer plus salary at or above the S Pass floor for your age and sector (from 1 Jan 2027 S$3,600-S$5,100/month, finance S$4,000-S$5,650). Employer also needs quota space and pays S$650/month levy — info only, we cannot check quota. PR discretionary, no promise.",
+    "requirements": [
+      {
+        "id": "req-sg-sp-offer",
+        "type": "hard",
+        "description": "A job offer from a Singapore employer. Only the employer or their agent applies; no offer = no S Pass.",
+        "pointsAwarded": 40,
+        "resolutionActionName": "Get a Singapore job offer first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "sgOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-sg-sp-salary",
+        "type": "hard",
+        "description": "Fixed monthly salary at or above the S Pass floor for your age and sector.",
+        "pointsAwarded": 40,
+        "resolutionActionName": "Reach the S Pass salary floor for your age",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "sgSPassSalaryOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-sg-sp-quota",
+        "type": "conditional",
+        "description": "Employer quota and levy: employer needs S Pass quota space and pays S$650/month levy. We cannot check their quota — employer must confirm.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Employer confirms quota space",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "sgQuotaChecked",
+          "value": true
+        }
+      }
+    ]
+  }
 ]

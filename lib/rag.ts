@@ -202,15 +202,14 @@ const SOURCES: RagSource[] = [
   },
   {
     id: "mom-singapore",
-    region: "sg-my",
+    region: "singapore",
     title: "Singapore Ministry of Manpower Work Passes",
     url: "https://www.mom.gov.sg/passes-and-permits",
     summary: "Official permit and eligibility framework for employment in Singapore.",
-    criteria: `- Employment Pass (EP): min S$5,000/month (S$5,500 for financial services); degree required
-- S Pass: min S$3,150/month; diploma level accepted; employer quota limits apply
-- Tech.Pass: min S$22,500/month or 5+ years senior tech experience; no employer sponsor needed
-- Points-Based System (PBS) assesses age, salary, qualifications, company diversity
-- Dependent's Pass: main pass holder must earn min S$6,000/month`,
+    criteria: `- Employment Pass: Singapore offer, salary floor by age/sector (from 1 Jan 2027 S$6,000-11,500/month, finance S$6,600-12,700), then COMPASS 40 points; known person points only, employer runs MOM SAT, exempt >=S$22,500
+- S Pass: salary floor from 1 Jan 2027 S$3,600-5,100 (finance S$4,000-5,650); employer quota + S$650/month levy info only
+- No English test for EP. Employer advertises 14 days (FCF) before EP/S Pass. Fees EP S$105 + S$225
+- Family Dependant's Pass at holder salary >=S$6,000/month. PR discretionary, never promised. Tech.Pass closes 27 Jan 2027 23:59 info-only; ONE Pass info-only`,
   },
   {
     id: "imi-malaysia",

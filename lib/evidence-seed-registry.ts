@@ -25,6 +25,7 @@ import {
 import { UAE_EVIDENCE, UAE_EVIDENCE_REVIEWED_BY } from "./uae-evidence-data";
 import { SPAIN_EVIDENCE, SPAIN_EVIDENCE_REVIEWED_BY } from "./spain-evidence-data";
 import { JAPAN_EVIDENCE, JAPAN_EVIDENCE_REVIEWED_BY } from "./japan-evidence-data";
+import { SINGAPORE_EVIDENCE, SINGAPORE_EVIDENCE_REVIEWED_BY } from "./singapore-evidence-data";
 
 /**
  * Registry of countries whose official evidence rows can be seeded from the
@@ -185,6 +186,15 @@ export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
     checkLabel: "Check Japan chances",
     reviewedBy: JAPAN_EVIDENCE_REVIEWED_BY,
     evidence: JAPAN_EVIDENCE,
+  },
+  {
+    id: "singapore",
+    name: "Singapore",
+    note: "Official MOM / ICA rows. After seeding, the full Singapore check stops saying \u201cnot ready\u201d and scores normally. COMPASS known points only; PR discretionary.",
+    checkHref: "/form?region=singapore",
+    checkLabel: "Check Singapore chances",
+    reviewedBy: SINGAPORE_EVIDENCE_REVIEWED_BY,
+    evidence: SINGAPORE_EVIDENCE,
   },
 ];
 

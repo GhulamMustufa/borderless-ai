@@ -21,12 +21,13 @@ const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "uae", value: "uae", label: "UAE (No PR)" },
   { id: "spain", value: "spain", label: "Spain" },
   { id: "japan", value: "japan", label: "Japan" },
+  { id: "singapore", value: "singapore", label: "Singapore" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany (EU Blue Card only)" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
   { id: "middle-east", value: "middle-east", label: "Middle East" },
   { id: "usa", value: "usa", label: "USA" },
-  { id: "sg-my", value: "sg-my", label: "Singapore/Malaysia" },
+  { id: "sg-my", value: "sg-my", label: "Malaysia" },
   { id: "jp-kr", value: "jp-kr", label: "South Korea" },
   { id: "easy-entry", value: "easy-entry", label: "Easy Entry Countries" },
   { id: "latam", value: "latam", label: "Latin America" },
@@ -112,7 +113,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, or Japan." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, or Singapore." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -176,6 +177,14 @@ export default function FormPage() {
       if (incRaw) { const inc = Number(incRaw);
         if (!Number.isFinite(inc) || inc < 0)
           return { field: "esRemoteIncomeEurMonthly", message: "Please enter remote income in euros per month (or leave blank)." }; }
+    }
+    if (String(fd.get("targetRegion") ?? "") === "singapore") {
+      const salaryRaw = String(fd.get("sgSalarySgdMonthly") ?? "").trim();
+      if (salaryRaw) { const salary = Number(salaryRaw);
+        if (!Number.isFinite(salary) || salary < 0)
+          return { field: "sgSalarySgdMonthly", message: "Please enter the offered salary in S$ per month (or leave blank if no offer yet)." };
+        if (salary > 0 && salary < 1000)
+          return { field: "sgSalarySgdMonthly", message: "This looks too low for monthly S$. Singapore checks fixed salary per month \u2014 example 8000." }; }
     }
     if (String(fd.get("targetRegion") ?? "") === "japan") {
       const salaryRaw = String(fd.get("jpSalaryJpyYearly") ?? "").trim();
@@ -379,6 +388,14 @@ export default function FormPage() {
       esSpanishClientsShare: (String(fd.get("esSpanishClientsShare") ?? "none") || "none") as "none" | "up_to_20" | "over_20",
       esFamilyCount: Number(fd.get("esFamilyCount") ?? 0),
     } : {};
+    const isSingapore = targetRegion === "singapore";
+    const sgSalaryRaw = String(fd.get("sgSalarySgdMonthly") ?? "").trim();
+    const singaporeAnswers = isSingapore ? {
+      sgSalarySgdMonthly: sgSalaryRaw === "" ? null : Number(sgSalaryRaw),
+      sgFinancialSector: (String(fd.get("sgFinancialSector") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      sgDegreeTier: (String(fd.get("sgDegreeTier") ?? "unknown") || "unknown") as "top_tier" | "other_degree" | "none" | "unknown",
+      sgShortageOccupation: (String(fd.get("sgShortageOccupation") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+    } : {};
     const isJapan = targetRegion === "japan";
     const jpSalaryRaw = String(fd.get("jpSalaryJpyYearly") ?? "").trim();
     const jpExpRaw = String(fd.get("jpRelatedExpYears") ?? "").trim();
@@ -424,7 +441,7 @@ export default function FormPage() {
         headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
         body: JSON.stringify({
           submissionKey: submissionKey(
-            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers, ...japanAnswers },
+            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers, ...japanAnswers, ...singaporeAnswers },
             new Date().toISOString().slice(0, 10),
           ),
           nationality,
@@ -445,6 +462,7 @@ export default function FormPage() {
           ...uaeAnswers,
           ...spainAnswers,
           ...japanAnswers,
+          ...singaporeAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -483,6 +501,7 @@ export default function FormPage() {
             ...uaeAnswers,
             ...spainAnswers,
             ...japanAnswers,
+            ...singaporeAnswers,
           },
         }),
       );
@@ -576,7 +595,7 @@ export default function FormPage() {
             role="status"
           >
             Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
-            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, or Japan below.
+            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, or Singapore below.
           </div>
         ) : null}
         {selectedRegionLabel ? (
@@ -670,7 +689,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -1184,6 +1203,49 @@ export default function FormPage() {
                     <option value="1">1 family member (+€916/month)</option>
                     <option value="2">2 family members</option>
                     <option value="3">3 or more</option>
+                  </select>
+                </div>
+              </div>
+            ) : null}
+            {targetRegionValue === "singapore" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">Singapore questions</p>
+                <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Singapore needs a <strong>Singapore job offer first</strong> — tick the
+                  job-offer box above only for a Singapore offer. EP salary floor rises
+                  with age (from 1 Jan 2027 <strong>S$6,000/month</strong> at 23 or below
+                  to <strong>S$11,500</strong> at 45+). COMPASS needs 40 points; we show
+                  your <strong>known points only</strong> — your employer must run MOM SAT.
+                  PR is discretionary, no promise. No English test.
+                </p>
+                <div>
+                  <label htmlFor="sgSalarySgdMonthly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Singapore offer salary (fixed S$ per MONTH)</label>
+                  <input id="sgSalarySgdMonthly" name="sgSalarySgdMonthly" type="number" min={0} step={100} placeholder="Example: 8000 — leave blank if no Singapore offer" className={inputClass} />
+                  {fieldError("sgSalarySgdMonthly")}
+                </div>
+                <div>
+                  <label htmlFor="sgFinancialSector" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is the employer in financial services? (higher salary floor)</label>
+                  <select id="sgFinancialSector" name="sgFinancialSector" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — we show both floors</option>
+                    <option value="yes">Yes, financial services</option>
+                    <option value="no">No, other sector</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="sgDegreeTier" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your degree from a top-tier university? Do not guess.</label>
+                  <select id="sgDegreeTier" name="sgDegreeTier" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — counts as 0 known points</option>
+                    <option value="top_tier">Yes, top-tier university degree (20 known points, self-declared)</option>
+                    <option value="other_degree">No, other degree (10 known points, self-declared)</option>
+                    <option value="none">No degree (0 points)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="sgShortageOccupation" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your job on MOM&apos;s Shortage Occupation List?</label>
+                  <select id="sgShortageOccupation" name="sgShortageOccupation" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — counts as 0 bonus</option>
+                    <option value="yes">Yes (+10 to +20 points, depends on firm)</option>
+                    <option value="no">No</option>
                   </select>
                 </div>
               </div>

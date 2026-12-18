@@ -12,6 +12,7 @@ export type TargetRegion =
   | "uae"
   | "spain"
   | "japan"
+  | "singapore"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -88,6 +89,11 @@ export type VisaProfile = {
   jpJapaneseDegree?: "yes" | "no";
   jpListedUniversity?: "yes" | "no" | "unknown";
   jpMba?: "yes" | "no";
+  // Singapore-only answers.
+  sgSalarySgdMonthly?: number | null;
+  sgFinancialSector?: "yes" | "no" | "unknown";
+  sgDegreeTier?: "top_tier" | "other_degree" | "none" | "unknown";
+  sgShortageOccupation?: "yes" | "no" | "unknown";
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -171,6 +177,16 @@ export type NormalizedProfile = {
   jpHspPoints?: number; jpHspGap70?: number; jpHspGap80?: number;
   jpHspPoints70?: boolean; jpHspOk?: boolean; jpHsp80Ok?: boolean;
   jpHspBand?: "80" | "70" | "below";
+  sgOfferOk?: boolean; sgSalaryKnown?: boolean; sgSectorKnown?: boolean;
+  sgEpFloorSgd?: number; sgEpFloorGeneralSgd?: number; sgEpFloorFinanceSgd?: number;
+  sgEpSalaryOk?: boolean; sgEpGapSgd?: number; sgEpOk?: boolean;
+  sgSPassFloorSgd?: number; sgSPassFloorGeneralSgd?: number; sgSPassFloorFinanceSgd?: number;
+  sgSPassSalaryOk?: boolean; sgSPassGapSgd?: number; sgSPassOk?: boolean;
+  sgC2Points?: number; sgC5PointsMin?: number; sgC5PointsMax?: number;
+  sgKnownPointsMin?: number; sgKnownPointsMax?: number;
+  sgStillNeededMin?: number; sgStillNeededMax?: number;
+  sgCompassExempt?: boolean; sgCompassCheckedOrExempt?: boolean;
+  sgQuotaChecked?: boolean; sgFamilySalaryOk?: boolean; sgCompassWording?: string;
 };
 
 export type VisaOption = {

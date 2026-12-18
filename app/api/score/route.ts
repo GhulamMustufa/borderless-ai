@@ -119,6 +119,9 @@ export async function POST(req: Request) {
     ...(d.targetRegion === "spain"
       ? { esSalaryEurYearly: d.esSalaryEurYearly ?? null, esContractMonths: d.esContractMonths ?? null, esGraduationYear: d.esGraduationYear ?? null, esHardToFillListed: d.esHardToFillListed ?? "unknown", esRemoteWork: d.esRemoteWork ?? "no", esRemoteIncomeEurMonthly: d.esRemoteIncomeEurMonthly ?? null, esRemoteMonths: d.esRemoteMonths ?? null, esSpanishClientsShare: d.esSpanishClientsShare ?? "none", esFamilyCount: d.esFamilyCount ?? 0 }
       : {}),
+    ...(d.targetRegion === "singapore"
+      ? { sgSalarySgdMonthly: d.sgSalarySgdMonthly ?? null, sgFinancialSector: d.sgFinancialSector ?? "unknown", sgDegreeTier: d.sgDegreeTier ?? "unknown", sgShortageOccupation: d.sgShortageOccupation ?? "unknown" }
+      : {}),
     ...(d.targetRegion === "japan"
       ? { jpSalaryJpyYearly: d.jpSalaryJpyYearly ?? null, jpJobType: d.jpJobType ?? "other", jpDegreeRelated: d.jpDegreeRelated ?? "no", jpRelatedExpYears: d.jpRelatedExpYears ?? null, jpJlpt: d.jpJlpt ?? "none", jpJapaneseDegree: d.jpJapaneseDegree ?? "no", jpListedUniversity: d.jpListedUniversity ?? "unknown", jpMba: d.jpMba ?? "no" }
       : {}),

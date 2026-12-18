@@ -8,8 +8,8 @@ import type { TargetRegion, VisaProfile } from "./types";
  * Compare-my-best-countries, honest by design.
  *
  * The full check score comes from one AI assessment per country, grounded in
- * reviewed evidence. Running that for all 12 live countries would mean 11 extra
- * paid AI calls (plus evidence lookups) for every compare tap (12 live countries).
+ * reviewed evidence. Running that for all 13 live countries would mean 12 extra
+ * paid AI calls (plus evidence lookups) for every compare tap (13 live countries).
  *
  * Instead this reuses the checker's own fixed-rules engine
  * (evaluateDomainRequirements over data/pathways.json) in the browser:
@@ -79,6 +79,9 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
         : {}),
       ...(region !== profile.targetRegion
         ? { esSalaryEurYearly: null, esContractMonths: null, esHardToFillListed: "unknown" as const, esRemoteWork: "no" as const, esRemoteIncomeEurMonthly: null, esRemoteMonths: null }
+        : {}),
+      ...(region !== profile.targetRegion
+        ? { sgSalarySgdMonthly: null, sgFinancialSector: "unknown" as const, sgDegreeTier: "unknown" as const, sgShortageOccupation: "unknown" as const }
         : {}),
       ...(region !== profile.targetRegion
         ? { jpSalaryJpyYearly: null, jpJobType: "other" as const, jpDegreeRelated: "no" as const, jpRelatedExpYears: null, jpJlpt: "none" as const, jpJapaneseDegree: "no" as const, jpListedUniversity: "unknown" as const, jpMba: "no" as const }
@@ -190,6 +193,14 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
       const eng = evaluated.find((e) => e.pathway.id === "jp-engineer");
       if (eng) best = eng;
     }
+    const sgUnknown =
+      region === "singapore" &&
+      (profile.targetRegion !== "singapore" || !adjusted.hasJobOffer ||
+        adjusted.sgSalarySgdMonthly == null || !Number.isFinite(adjusted.sgSalarySgdMonthly));
+    if (sgUnknown) {
+      const ep = evaluated.find((e) => e.pathway.id === "sg-employment-pass");
+      if (ep) best = ep;
+    }
     const needsInfo = nlSalaryUnknown
       ? "Salary needed: the Netherlands score depends on the offered salary (2026 minimum \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance). Run the Netherlands check with a salary to judge it fairly."
       : nzOfferUnknown
@@ -206,7 +217,9 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
                   ? "Japan needs a Japanese job offer first — no score yet"
                   : jpNoSalary
                     ? "Japan needs your Japan salary in \u00a5 per year to score HSP points — no score yet. Run the Japan check with your offer salary."
-                    : undefined;
+                    : sgUnknown
+                        ? "Singapore needs a Singapore job offer and offered salary in S$ per month \u2014 no score yet. EP floor rises with age (from 1 Jan 2027 S$6,000 at 23 or below to S$11,500 at 45+). PR: discretionary, no promise. Run the Singapore check with your offer details."
+                        : undefined;
     const { result } = best;
 
     const blocker = needsInfo
@@ -228,6 +241,8 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
                 ? "Run the Spain check and enter your Spanish offer salary per year, or remote income per month."
                 : jpNoOffer || jpNoSalary
                   ? "Run the Japan check with a Japanese job offer and salary in yen per year."
+                  : sgUnknown
+                    ? "Run the Singapore check with a Singapore job offer and salary in S$ per month."
       : result.marginalImprovements[0]?.actionName ??
       (blocker
         ? "Run the full check for this country to see the exact next step."
@@ -257,6 +272,7 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
 
   cards.sort(
     (a, b) =>
+      (a.needsInfo ? 1 : 0) - (b.needsInfo ? 1 : 0) ||
       a.blockerCount - b.blockerCount ||
       (b.basicFit ?? -1) - (a.basicFit ?? -1) ||
       b.rulesTotal - a.rulesTotal ||
