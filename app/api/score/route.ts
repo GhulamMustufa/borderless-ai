@@ -105,6 +105,17 @@ export async function POST(req: Request) {
           nzGreenListTier1: d.nzGreenListTier1 ?? "unknown",
         }
       : {}),
+    ...(d.targetRegion === "ireland"
+      ? {
+          ieSalaryEurYearly: d.ieSalaryEurYearly ?? null,
+          ieCriticalSkillsListed: d.ieCriticalSkillsListed ?? "unknown",
+          ieDegreeRelated: d.ieDegreeRelated ?? "no",
+          ieGraduationYear: d.ieGraduationYear ?? null,
+          ieGraduationPlace: d.ieGraduationPlace ?? "other",
+          ieContractLength: d.ieContractLength ?? "unknown",
+          ieCareAgriRole: d.ieCareAgriRole ?? "unknown",
+        }
+      : {}),
   };
 
   const promptVersion = "visa-prompt-v8-validated";

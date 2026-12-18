@@ -16,6 +16,7 @@ const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "uk", value: "uk", label: "UK" },
   { id: "australia", value: "australia-new-zealand", label: "Australia" },
   { id: "new-zealand", value: "new-zealand", label: "New Zealand" },
+  { id: "ireland", value: "ireland", label: "Ireland" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany (EU Blue Card only)" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
@@ -79,6 +80,7 @@ export default function FormPage() {
   const [comingSoonRegionLabel, setComingSoonRegionLabel] = useState<string | null>(null);
   const [targetRegionValue, setTargetRegionValue] = useState<TargetRegion | "">("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [ieSalaryRaw, setIeSalaryRaw] = useState("");
   const submitByButtonRef = useRef(false);
 
   const progressPct = useMemo(() => (step / STEPS.length) * 100, [step]);
@@ -106,7 +108,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, or New Zealand." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, or Ireland." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -129,6 +131,20 @@ export default function FormPage() {
         const pay = Number(payRaw);
         if (!Number.isFinite(pay) || pay < 0)
           return { field: "nzPayNzdHourly", message: "Please enter the offered pay in NZD per hour (or leave it blank if you have no offer yet)." };
+      }
+    }
+    if (String(fd.get("targetRegion") ?? "") === "ireland") {
+      const salaryRaw = String(fd.get("ieSalaryEurYearly") ?? "").trim();
+      if (salaryRaw) {
+        const salary = Number(salaryRaw);
+        if (!Number.isFinite(salary) || salary < 0)
+          return { field: "ieSalaryEurYearly", message: "Please enter the offered salary in euros per year, before tax, without bonuses (or leave it blank if you have no offer yet)." };
+      }
+      const gradRaw = String(fd.get("ieGraduationYear") ?? "").trim();
+      if (gradRaw) {
+        const grad = Number(gradRaw);
+        if (!Number.isInteger(grad) || grad < 1950 || grad > new Date().getFullYear())
+          return { field: "ieGraduationYear", message: "Please enter the year you finished your highest degree, for example 2024." };
       }
     }
     if (String(fd.get("targetRegion") ?? "") === "netherlands") {
@@ -276,6 +292,20 @@ export default function FormPage() {
           nzGreenListTier1: (String(fd.get("nzGreenListTier1") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
         }
       : {};
+    const isIreland = targetRegion === "ireland";
+    const ieSalaryFormRaw = String(fd.get("ieSalaryEurYearly") ?? "").trim();
+    const ieGradYearRaw = String(fd.get("ieGraduationYear") ?? "").trim();
+    const irelandAnswers = isIreland
+      ? {
+          ieSalaryEurYearly: ieSalaryFormRaw === "" ? null : Number(ieSalaryFormRaw),
+          ieCriticalSkillsListed: (String(fd.get("ieCriticalSkillsListed") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+          ieDegreeRelated: (String(fd.get("ieDegreeRelated") ?? "no") || "no") as "yes" | "no",
+          ieGraduationYear: ieGradYearRaw === "" ? null : Number(ieGradYearRaw),
+          ieGraduationPlace: (String(fd.get("ieGraduationPlace") ?? "other") || "other") as "ireland" | "other",
+          ieContractLength: (String(fd.get("ieContractLength") ?? "unknown") || "unknown") as "2_plus" | "1_to_2" | "under_1" | "unknown",
+          ieCareAgriRole: (String(fd.get("ieCareAgriRole") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+        }
+      : {};
     const nlSalaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
     const gradYearRaw = String(fd.get("graduationYear") ?? "").trim();
     const netherlandsAnswers = isNetherlands
@@ -308,7 +338,7 @@ export default function FormPage() {
         headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
         body: JSON.stringify({
           submissionKey: submissionKey(
-            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers },
+            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers },
             new Date().toISOString().slice(0, 10),
           ),
           nationality,
@@ -324,6 +354,7 @@ export default function FormPage() {
           hasJobOffer,
           ...netherlandsAnswers,
           ...newZealandAnswers,
+          ...irelandAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -357,6 +388,7 @@ export default function FormPage() {
             hasJobOffer,
             ...netherlandsAnswers,
             ...newZealandAnswers,
+            ...irelandAnswers,
           },
         }),
       );
@@ -450,7 +482,7 @@ export default function FormPage() {
             role="status"
           >
             Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
-            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, or New Zealand below.
+            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, or Ireland below.
           </div>
         ) : null}
         {selectedRegionLabel ? (
@@ -544,7 +576,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -803,6 +835,157 @@ export default function FormPage() {
                 </label>
               </div>
             ) : null}
+            {targetRegionValue === "ireland" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Ireland questions
+                </p>
+                <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Both Ireland permits need a job offer in Ireland first — tick
+                  &ldquo;I already have a job offer&rdquo; above only if it is an
+                  Irish offer. 2026 salary bands (from 1 March 2026, before tax,
+                  bonuses do not count): Critical Skills <strong>€40,904/year</strong>,
+                  General <strong>€36,605/year</strong>. No government English
+                  test for Ireland. Never pay anyone for a permit — your employer
+                  cannot charge you the permit fee.
+                </p>
+                <div>
+                  <label htmlFor="ieSalaryEurYearly" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Offered salary (euros per year, before tax, without bonuses)
+                  </label>
+                  <input
+                    id="ieSalaryEurYearly"
+                    name="ieSalaryEurYearly"
+                    type="number"
+                    min={0}
+                    step={100}
+                    value={ieSalaryRaw}
+                    onChange={(e) => setIeSalaryRaw(e.target.value)}
+                    placeholder="Example: 42000 — leave blank if you don't know / no offer yet"
+                    className={inputClass}
+                  />
+                  {(() => {
+                    const sal = Number(ieSalaryRaw);
+                    if (!ieSalaryRaw.trim() || !Number.isFinite(sal) || sal <= 0) return null;
+                    if (sal < 36605)
+                      return (
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          That is €{(36605 - sal).toLocaleString("en-IE")} below the
+                          2026 General band of €36,605/year. Lower bands exist only
+                          for Irish recent graduates (€34,009) and named care or
+                          agriculture roles (€32,691).
+                        </p>
+                      );
+                    if (sal < 40904)
+                      return (
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          That meets the 2026 General band (€36,605) and is
+                          €{(40904 - sal).toLocaleString("en-IE")} below the Critical
+                          Skills band of €40,904/year (recent graduates: €36,848).
+                        </p>
+                      );
+                    return null;
+                  })()}
+                  {fieldError("ieSalaryEurYearly")}
+                </div>
+                {(() => {
+                  const sal = Number(ieSalaryRaw);
+                  const inCareBand =
+                    ieSalaryRaw.trim() !== "" && Number.isFinite(sal) && sal >= 32691 && sal < 36605;
+                  return inCareBand ? (
+                    <div>
+                      <label htmlFor="ieCareAgriRole" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                        Is the job one of these named roles: horticulture worker, meat
+                        processor operative, health care assistant, or home support worker?
+                      </label>
+                      <select id="ieCareAgriRole" name="ieCareAgriRole" defaultValue="unknown" className={inputClass}>
+                        <option value="unknown">Don&apos;t know</option>
+                        <option value="yes">Yes, one of these named roles</option>
+                        <option value="no">No, a different job</option>
+                      </select>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        Only these named roles can use the lower 2026 band of €32,691/year.
+                      </p>
+                    </div>
+                  ) : null;
+                })()}
+                <div>
+                  <label htmlFor="ieCriticalSkillsListed" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Is your exact job on Ireland&apos;s Critical Skills list? Do not guess.
+                  </label>
+                  <select id="ieCriticalSkillsListed" name="ieCriticalSkillsListed" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — I will check the official list</option>
+                    <option value="yes">Yes, my exact job is on the list</option>
+                    <option value="no">No, it is not on the list</option>
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Job title alone is not enough — some jobs need a named special
+                    skill. Check the{" "}
+                    <a
+                      href="https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/employment-permit-eligibility/highly-skilled-eligible-occupations-list/critical%20skills%20occupations%20list.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                    >
+                      official Critical Skills list ↗
+                    </a>
+                    . Don&apos;t know means we cannot pass Critical Skills yet.
+                  </p>
+                </div>
+                <div>
+                  <label htmlFor="ieDegreeRelated" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Is your degree related to this job?
+                  </label>
+                  <select id="ieDegreeRelated" name="ieDegreeRelated" defaultValue="no" className={inputClass}>
+                    <option value="no">No / no degree</option>
+                    <option value="yes">Yes, related degree</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="ieGraduationYear" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Year you finished your highest degree
+                  </label>
+                  <input
+                    id="ieGraduationYear"
+                    name="ieGraduationYear"
+                    type="number"
+                    min={1950}
+                    placeholder="Example: 2024"
+                    className={inputClass}
+                  />
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Recent graduates (degree within the last 12 months) get lower
+                    2026 bands. We ask the year only, so check your exact dates.
+                  </p>
+                  {fieldError("ieGraduationYear")}
+                </div>
+                <div>
+                  <label htmlFor="ieGraduationPlace" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Where did you graduate?
+                  </label>
+                  <select id="ieGraduationPlace" name="ieGraduationPlace" defaultValue="other" className={inputClass}>
+                    <option value="other">Outside Ireland</option>
+                    <option value="ireland">Ireland</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="ieContractLength" className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Contract length in the offer
+                  </label>
+                  <select id="ieContractLength" name="ieContractLength" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know / no offer yet</option>
+                    <option value="2_plus">2 years or more</option>
+                    <option value="1_to_2">1 to under 2 years</option>
+                    <option value="under_1">Under 1 year</option>
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Critical Skills needs 2 years or more. Shorter contracts use
+                    the General permit.
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
           </div>
 
           <div className={step === 3 ? "space-y-5" : "hidden"} aria-hidden={step !== 3}>

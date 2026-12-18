@@ -62,6 +62,26 @@ ${JSON.stringify({
         nzSmcPointsNeeded: 6,
         nzWageThresholdNzdHourly2026: 35,
       }
+    : {}),
+  // Ireland-only answers, present only when Ireland was checked.
+  ...(profile.original.targetRegion === "ireland"
+    ? {
+        ieSalaryEurYearlyBeforeTaxNoBonuses: profile.original.ieSalaryEurYearly ?? null,
+        ieCriticalSkillsListed: profile.original.ieCriticalSkillsListed ?? "unknown",
+        ieDegreeRelated: profile.original.ieDegreeRelated ?? null,
+        ieGraduationYear: profile.original.ieGraduationYear ?? null,
+        ieGraduationPlace: profile.original.ieGraduationPlace ?? null,
+        ieContractLength: profile.original.ieContractLength ?? "unknown",
+        ieCareAgriRole: profile.original.ieCareAgriRole ?? "unknown",
+        ieCsepOk: profile.ieCsepOk,
+        ieCsepThreshold2026: profile.ieCsepThreshold,
+        ieCsepSalaryGapEur: profile.ieCsepSalaryGap,
+        ieCsepNeedsListCheck: profile.ieCsepNeedsListCheck,
+        ieGepOk: profile.ieGepOk,
+        ieGepThreshold2026: profile.ieGepThreshold,
+        ieGepSalaryGapEur: profile.ieGepSalaryGap,
+        ieNote: "If salary is below a band, state the exact euro gap. Listed=unknown means needs list check, never a pass. Employer 50:50 rule and 28-day advert (General) are employer blockers, not scored. No English/age/savings scoring for Ireland.",
+      }
     : {})
 }, null, 2)}
 

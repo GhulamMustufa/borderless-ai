@@ -698,4 +698,68 @@
         }
       ]
     }
+    ,
+    {
+      "id": "ie-critical-skills",
+      "region": "ireland",
+      "country": "Ireland",
+      "name": "Critical Skills Employment Permit",
+      "shortDescription": "Needs an Irish job offer for 2+ years. 2026 salary: €40,904/yr listed job + relevant degree, €36,848 recent graduate, or over €68,911/yr any non-ineligible job. No advert test; Stamp 4 after 21 months.",
+      "requirements": [
+        {
+          "id": "req-ie-csep-offer",
+          "type": "hard",
+          "description": "A job offer from an employer in Ireland. No offer = no permit.",
+          "pointsAwarded": 30,
+          "resolutionActionName": "Get a job offer from a real employer based and trading in Ireland",
+          "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+          "condition": { "operator": "===", "field": "ieOfferOk", "value": true }
+        },
+        {
+          "id": "req-ie-csep-contract",
+          "type": "hard",
+          "description": "Contract of 2 years or more for Critical Skills.",
+          "pointsAwarded": 20,
+          "resolutionActionName": "Ask for a contract of 2 years or more, or use the General permit",
+          "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+          "condition": { "operator": "===", "field": "ieContract2Plus", "value": true }
+        },
+        {
+          "id": "req-ie-csep-rules",
+          "type": "hard",
+          "description": "2026 salary and list rules: €40,904/yr listed job + relevant degree (€36,848 recent graduate), or over €68,911/yr for a non-ineligible job. Check your exact job on the official Critical Skills list — don't know never passes.",
+          "pointsAwarded": 50,
+          "resolutionActionName": "Check your exact job on the official Critical Skills list and reach the 2026 salary band for your case",
+          "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+          "condition": { "operator": "===", "field": "ieCsepOk", "value": true }
+        }
+      ]
+    },
+    {
+      "id": "ie-general",
+      "region": "ireland",
+      "country": "Ireland",
+      "name": "General Employment Permit",
+      "shortDescription": "Needs an Irish job offer. 2026 salary: €36,605/yr (€34,009 Irish recent graduate, €32,691 named care/agriculture roles only). 28-day advert test in most cases; Stamp 4 after 57 months.",
+      "requirements": [
+        {
+          "id": "req-ie-gep-offer",
+          "type": "hard",
+          "description": "A job offer from an employer in Ireland. No offer = no permit.",
+          "pointsAwarded": 40,
+          "resolutionActionName": "Get a job offer from a real employer based and trading in Ireland",
+          "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+          "condition": { "operator": "===", "field": "ieOfferOk", "value": true }
+        },
+        {
+          "id": "req-ie-gep-rules",
+          "type": "hard",
+          "description": "2026 salary at or above your band: €36,605/yr general, €34,009 Irish recent graduate, or €32,691 for named care/agriculture roles only (before tax, bonuses do not count). Job must not be on the Ineligible List.",
+          "pointsAwarded": 60,
+          "resolutionActionName": "Reach the 2026 salary band for your case and check your job is not on the Ineligible List",
+          "actionMetrics": { "cost": 2, "time": 4, "difficulty": 4, "certainty": 3 },
+          "condition": { "operator": "===", "field": "ieGepOk", "value": true }
+        }
+      ]
+    }
 ]

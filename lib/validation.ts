@@ -8,6 +8,7 @@ const REGIONS = [
   "germany-nordics",
   "netherlands",
   "new-zealand",
+  "ireland",
   "southern-europe",
   "middle-east",
   "usa",
@@ -60,6 +61,13 @@ export const profileSchema = z
     nzIqaStatus: z.enum(["done", "exempt", "not_yet", "unknown"]).optional(),
     nzRegistration: z.boolean().optional(),
     nzGreenListTier1: z.enum(["yes", "no", "unknown"]).optional(),
+    ieSalaryEurYearly: z.coerce.number().min(0).max(10_000_000).nullable().optional(),
+    ieCriticalSkillsListed: z.enum(["yes", "no", "unknown"]).optional(),
+    ieDegreeRelated: z.enum(["yes", "no"]).optional(),
+    ieGraduationYear: z.coerce.number().int().min(1950).max(2100).nullable().optional(),
+    ieGraduationPlace: z.enum(["ireland", "other"]).optional(),
+    ieContractLength: z.enum(["2_plus", "1_to_2", "under_1", "unknown"]).optional(),
+    ieCareAgriRole: z.enum(["yes", "no", "unknown"]).optional(),
     submissionKey: z.string().max(64).optional(),
   })
   .superRefine((val, ctx) => {

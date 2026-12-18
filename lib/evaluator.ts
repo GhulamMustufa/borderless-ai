@@ -105,6 +105,12 @@ export function findMatchingDomainPathway(
   if (/\b(accredited employer|aewv)\b/i.test(nameLower)) {
     return sameCountry.find((p) => p.id === "nz-aewv");
   }
+  if (/\b(critical skills|csep)\b/i.test(nameLower)) {
+    return sameCountry.find((p) => p.id === "ie-critical-skills");
+  }
+  if (/\bgeneral employment permit\b|\bgep\b/i.test(nameLower)) {
+    return sameCountry.find((p) => p.id === "ie-general");
+  }
 
   return sameCountry.find(
     (p) => nameLower.includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(nameLower)

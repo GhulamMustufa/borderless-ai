@@ -30,7 +30,9 @@ export type CountryPageData = {
 // 17 Dec 2026; amounts are labelled with their year because IND amounts change
 // every 1 January. New Zealand content comes from official INZ pages
 // researched 17 Dec 2026 and re-verified 18 Dec 2026; the SMC wage
-// threshold (NZD $35/hour from 9 Mar 2026) updates yearly.
+// threshold (NZD $35/hour from 9 Mar 2026) updates yearly. Ireland content
+// comes from official DETE/ISD pages researched 18 Dec 2026; 2026 salary
+// bands from 1 Mar 2026, indexed yearly (review Jan 2027).
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -740,6 +742,119 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       {
         q: "Where do these New Zealand rules come from?",
         a: "From official Immigration New Zealand pages (immigration.govt.nz), linked on this page, checked 18 December 2026. Minimum pay, most-needed job list roles, and fees change, so always check the linked INZ page before you apply or pay any fees.",
+      },
+    ],
+  },
+  {
+    slug: "ireland-work-visa-eligibility-checker",
+    country: "Ireland",
+    flag: "🇮🇪",
+    regionParam: "ireland",
+    updated: "18 December 2026",
+    h1: "Ireland Work Visa Eligibility Checker for Skilled Workers",
+    title: "Ireland Work Visa Eligibility Checker — Free Critical Skills & General Permit Check",
+    description:
+      "Free Ireland work visa eligibility checker. See if you fit the Critical Skills (€40,904/year, 2026) or General (€36,605/year, 2026) permit, what holds you back, and official DETE links. No account needed.",
+    intro:
+      "Ireland is English-speaking with clear salary rules, but both work permits need an Irish job offer first — no offer, no permit. This free check scores your profile in about 2 minutes — no account, no card. Salary bands below are the 2026 bands from 1 March 2026; they rise yearly, so check DETE for the current year.",
+    whoFor:
+      "Best for skilled workers who can get a job offer in Ireland at or above the 2026 salary bands. No government English test, age limit, or savings rule for the permit — your employer may still ask for English for the job. Routes at a glance: Critical Skills = higher salary, 2+ year contract, no advert test, spouse can apply to join straight away, Stamp 4 after 21 months. General = lower salary, 12-month contract can qualify, 28-day job advert test in most cases, Stamp 4 after 57 months.",
+    routes: [
+      {
+        name: "Critical Skills Employment Permit",
+        whoFits:
+          "Main route for shortage jobs. Needs an Irish job offer for 2 years or more, no advert test (official name: Labour Market Needs Test), and your spouse or partner can apply to join you straight away.",
+        requirements: [
+          "2026 salary band: €40,904/year before tax (bonuses do not count) if your exact job is on the Critical Skills Occupations List and your degree is related to the job",
+          "2026 recent-graduate band: €36,848/year if you got your relevant degree within 12 months before applying",
+          "2026 high-salary band: over €68,911/year for any job not on the Ineligible List — no degree needed, but you need the right experience",
+          "Job offer of at least 2 years from a real employer based and trading in Ireland; stay with that employer at least 9 months",
+          "Check your exact job on the official Critical Skills list — a broad job title is not enough, some jobs need a named special skill",
+          "Small note on the €40,904 figure: one official DETE summary table shows €40,909 (and €36,849 for recent graduates). If your salary is within a few euro of the band, confirm the exact figure on the official page before you apply",
+        ],
+        blockers: [
+          "No Irish job offer yet, or contract under 2 years — use the General permit instead",
+          "Salary below your 2026 band, or your job is not on the Critical Skills list and salary is not over €68,911",
+          "Your job is on the Ineligible List — no permit at any salary",
+          "Employer-side rules you cannot control: at least half the company's staff must be EEA nationals (official name: 50:50 rule, few exceptions), and the employer must be registered and trading in Ireland",
+        ],
+        documents: [
+          "Passport, signed contract or offer showing salary, job, and start date",
+          "Degree certificate (with translation if needed) and CV / experience proof",
+          "Employer details; entry visa documents too if your nationality needs a visa to enter Ireland",
+          "Apply at least 12 weeks before your start date, online",
+        ],
+        waitNote: "Fee €1,000 (90% refund if refused). Your employer cannot charge you this fee or take it from your pay — that is against the law. Check current processing dates on enterprise.gov.ie; do not trust a promised date from an agent.",
+        official: {
+          title: "Critical Skills Employment Permit — DETE (enterprise.gov.ie)",
+          url: "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/critical-skills-employment-permits.html",
+        },
+      },
+      {
+        name: "General Employment Permit",
+        whoFits:
+          "Second route for jobs not on the Critical Skills list. Lower 2026 salary band, a 12-month contract can qualify, but your employer usually must advertise the job first.",
+        requirements: [
+          "2026 salary band: €36,605/year before tax (bonuses do not count, standard 39-hour week)",
+          "2026 Irish recent-graduate band: €34,009/year with a relevant degree from an Irish college within the last 12 months",
+          "2026 named-role band: €32,691/year only for horticulture worker, meat processor operative, health care assistant, and home support worker — not for other jobs",
+          "All jobs are allowed unless on the Ineligible List; you need the right qualifications, skills, or experience for the job",
+          "Advert test in most cases: employer advertises on JobsIreland/EURES and one more website for at least 28 days before applying (waived for Critical Skills list jobs and some high-salary jobs)",
+        ],
+        blockers: [
+          "No Irish job offer yet — this route cannot start without an employer",
+          "Salary below €36,605/year (2026 band) and no lower band fits you",
+          "Your job is on the Ineligible List, or the 28-day advert was not done",
+          "Employer-side rules: 50:50 rule (at least half of staff EEA nationals, few exceptions) and employer registered and trading in Ireland",
+          "Family joining is not immediate like Critical Skills — conditions apply, so do not plan on a promised date",
+        ],
+        documents: [
+          "Passport, signed contract or offer showing salary, job, and start date",
+          "Degree or experience proof for the job, CV",
+          "Employer details and advert proof for the advert test, if it applies",
+          "Apply at least 12 weeks before your start date, online",
+        ],
+        waitNote: "Fee €1,000 for a 6–24 month permit (€500 up to 6 months), 90% refund if refused. Your employer cannot charge you this fee or deduct it from pay. Check current processing dates on enterprise.gov.ie.",
+        official: {
+          title: "General Employment Permit — DETE (enterprise.gov.ie)",
+          url: "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/general-employment-permit/general-employment-permit.html",
+        },
+      },
+    ],
+    lowersScore: [
+      "No job offer from a company in Ireland yet — both routes are blocked without one",
+      "Offered salary below the 2026 bands (€36,605 General / €40,904 Critical Skills, before tax, no bonuses)",
+      "You do not know if your exact job is on the Critical Skills list — check the official list, never guess",
+      "Contract under 2 years blocks Critical Skills (General may still fit)",
+      "Scam warning: no one can sell you an Irish permit without a real Irish employer and a signed contract, and an employer or agent cannot charge you the permit fee or deduct it from your pay",
+    ],
+    improve: [
+      "Target Irish employers and aim for salary at or above the 2026 bands; ask for the salary in writing, before tax, without bonuses",
+      "Check your exact job on both official lists: Critical Skills Occupations List and Ineligible List (enterprise.gov.ie)",
+      "Ask the employer early about the 50:50 rule and, for General, the 28-day advert — these are employer steps, not scored here",
+      "Plan long-term honestly: Stamp 4 (work for any employer without a permit) after 21 months on Critical Skills or 57 months on General, long-term residence application after 60 months, and citizenship may be possible after 5 years of reckonable residence — nothing is promised",
+      "Ireland is not in Schengen and this is not EU free movement: an Irish permit lets you live and work in Ireland only, not in Germany, the Netherlands, or other EU countries",
+    ],
+    faqs: [
+      {
+        q: "Can I apply for Ireland without a job offer?",
+        a: "No. Both the Critical Skills and General permits need a job offer from an employer in Ireland first. No offer means no permit, so your first step is finding an Irish employer at or above the 2026 salary bands.",
+      },
+      {
+        q: "Is there an English test for Ireland?",
+        a: "No government English test for the work permit, and no age limit or savings rule either. Your employer may still want good English for the job itself.",
+      },
+      {
+        q: "Can my spouse work in Ireland?",
+        a: "Yes, with Stamp 1G permission, which lets a spouse or partner work without a work permit. On Critical Skills your spouse can apply to join you straight away. On the General permit, family joining has conditions and is not immediate.",
+      },
+      {
+        q: "When can I work without a permit and settle?",
+        a: "Stamp 4 (work for any employer, no permit needed) after 21 months on Critical Skills or 57 months on the General permit. You can apply for long-term residence after 60 months, and citizenship may be possible after 5 years of reckonable residence. Each step must be applied for — nothing is automatic or promised.",
+      },
+      {
+        q: "Does an Irish permit let me work in the EU or Schengen?",
+        a: "No. Ireland is not in Schengen, and an Irish work permit is not EU free movement. It lets you live and work in Ireland only. For Germany or the Netherlands you need that country's own permit — see our Germany and Netherlands checkers.",
       },
     ],
   },

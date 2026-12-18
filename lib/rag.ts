@@ -83,6 +83,18 @@ const SOURCES: RagSource[] = [
 - Green List Tier 1: Straight to Residence with a Tier 1 job offer — check the exact occupation on the official Green List`,
   },
   {
+    id: "dete-ireland",
+    region: "ireland",
+    title: "DETE Ireland Employment Permits",
+    url: "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/critical-skills-employment-permits.html",
+    summary: "Official Critical Skills and General Employment Permit rules for Ireland.",
+    criteria: `- Both routes need an Irish job offer first; no offer = no permit
+- Critical Skills 2026 (from 1 Mar 2026): EUR 40,904/yr listed job + relevant degree, EUR 36,848 recent graduate, over EUR 68,911 any non-ineligible job; contract 2+ years, no advert test
+- General 2026: EUR 36,605/yr, EUR 34,009 Irish recent graduate, EUR 32,691 named care/agri roles only; 28-day advert test in most cases
+- Employer 50:50 rule; fee EUR 1,000, employer cannot charge or deduct it
+- Stamp 4 after 21 months Critical Skills / 57 months General; spouse Stamp 1G can work; not Schengen/EU free movement; no government English test`,
+  },
+  {
     id: "germany-makeit",
     region: "germany-nordics",
     title: "Make it in Germany",
