@@ -33,6 +33,7 @@ const REGIONS: Array<{ value: TargetRegion; label: string }> = [
   { value: "singapore", label: "Singapore" },
   { value: "malaysia", label: "Malaysia" },
   { value: "south-korea", label: "South Korea" },
+  { value: "portugal", label: "Portugal" },
   { value: "germany-nordics", label: "Germany" },
   { value: "netherlands", label: "Netherlands" },
   { value: "southern-europe", label: "Southern Europe" },

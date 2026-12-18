@@ -1792,5 +1792,365 @@
           }
         }
       ]
-    }
+    },
+  {
+    "id": "pt-d1",
+    "region": "portugal",
+    "country": "Portugal",
+    "name": "Portugal D1 Work Residence",
+    "shortDescription": "Portuguese job offer, salary at least €920/month in 2026. Spouse generally waits 2 years for family reunification.",
+    "requirements": [
+      {
+        "id": "req-pt-d1-offer",
+        "type": "hard",
+        "description": "A Portuguese job contract, promise, or employer expression of interest. No Portugal offer = no D1.",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Get a Portuguese job offer first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-d1-salary",
+        "type": "hard",
+        "description": "Salary at least €920/month in 2026 (mainland minimum wage).",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Reach €920/month salary",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptD1SalaryOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-d1-check",
+        "type": "conditional",
+        "description": "Employer, housing, means and AIMA appointment checks we cannot score. Job-seeker visa is suspended — you cannot apply for it today. Spouse generally waits 2 years on D1.",
+        "pointsAwarded": 30,
+        "resolutionActionName": "Employer and consulate checks",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptEmployerChecked",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "pt-d3",
+    "region": "portugal",
+    "country": "Portugal",
+    "name": "Portugal D3 Highly Qualified",
+    "shortDescription": "Offer 6+ months, degree or 5 years experience, salary €1,611.39/month amber needs consulate check; €2,157 clear reference is stale 2023 AIMA data. No family wait.",
+    "requirements": [
+      {
+        "id": "req-pt-d3-offer",
+        "type": "hard",
+        "description": "A Portuguese job contract or promise. No Portugal offer = no D3.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Get a Portuguese job offer first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-d3-salary",
+        "type": "hard",
+        "description": "Salary at least €2,157/month clear band. €1,611.39–€2,156 is amber via 3x IAS and needs a consulate check because AIMA €2,157 uses stale 2023 data.",
+        "pointsAwarded": 30,
+        "resolutionActionName": "Reach clear salary band or consulate check",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptD3Ok",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-d3-contract",
+        "type": "hard",
+        "description": "Contract or promise at least 6 months.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Get a contract of 6 months or more",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptContract6Ok",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-d3-qual",
+        "type": "hard",
+        "description": "Higher-education diploma, or at least 5 years comparable experience.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Show degree or 5 years experience",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptD3QualOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-d3-check",
+        "type": "conditional",
+        "description": "Consulate/AIMA check of current average-salary figure and regulated-profession proof. D3 family has no 2-year wait.",
+        "pointsAwarded": 10,
+        "resolutionActionName": "Consulate confirms salary figure",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptEmployerChecked",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "pt-tech-visa",
+    "region": "portugal",
+    "country": "Portugal",
+    "name": "Portugal Tech Visa (certified company)",
+    "shortDescription": "IAPMEI-certified employer only, salary €1,342.83/month in 2026, contract 12+ months, degree or experience.",
+    "requirements": [
+      {
+        "id": "req-pt-tech-offer",
+        "type": "hard",
+        "description": "A Portuguese job offer. No Portugal offer = no Tech Visa.",
+        "pointsAwarded": 15,
+        "resolutionActionName": "Get a Portuguese job offer first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-tech-cert",
+        "type": "hard",
+        "description": "Employer is IAPMEI Tech-Visa certified. Don't know never passes.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Confirm employer is certified",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptTechCertifiedOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-tech-salary",
+        "type": "hard",
+        "description": "Salary at least €1,342.83/month in 2026 (2.5x IAS).",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Reach €1,342.83/month",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptTechSalaryOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-tech-contract",
+        "type": "hard",
+        "description": "Contract at least 12 months.",
+        "pointsAwarded": 10,
+        "resolutionActionName": "Get a contract of 12 months or more",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptContract12Ok",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-tech-qual",
+        "type": "hard",
+        "description": "Degree, or at least 5 years comparable experience.",
+        "pointsAwarded": 10,
+        "resolutionActionName": "Show degree or 5 years experience",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptD3QualOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-tech-check",
+        "type": "conditional",
+        "description": "Certified company term of responsibility and AIMA checks we cannot score.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Company issues term of responsibility",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptEmployerChecked",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "pt-d8",
+    "region": "portugal",
+    "country": "Portugal",
+    "name": "Portugal D8 Remote Work",
+    "shortDescription": "Foreign remote income at least €3,680/month average over last 3 months in 2026, plus family money. Spouse generally waits 2 years.",
+    "requirements": [
+      {
+        "id": "req-pt-d8-remote",
+        "type": "hard",
+        "description": "Remote work for an employer or clients outside Portugal.",
+        "pointsAwarded": 30,
+        "resolutionActionName": "Get foreign remote work first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptRemoteOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-d8-foreign",
+        "type": "hard",
+        "description": "Employer/clients are outside Portugal. Portugal-source income does not fit D8.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Confirm foreign employer/clients",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptRemoteForeignOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-d8-income",
+        "type": "hard",
+        "description": "Average income last 3 months at least €3,680/month in 2026, +€460 spouse, +€276 per child.",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Reach €3,680/month plus family",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptD8IncomeOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-pt-d8-check",
+        "type": "conditional",
+        "description": "Consulate proof, tax residence and AIMA checks we cannot score. Spouse generally waits 2 years on D8.",
+        "pointsAwarded": 15,
+        "resolutionActionName": "Consulate confirms proof",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "ptEmployerChecked",
+          "value": true
+        }
+      }
+    ]
+  }
 ]

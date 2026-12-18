@@ -24,6 +24,7 @@ const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "singapore", value: "singapore", label: "Singapore" },
   { id: "malaysia", value: "malaysia", label: "Malaysia (No automatic PR)" },
   { id: "south-korea", value: "south-korea", label: "South Korea" },
+  { id: "portugal", value: "portugal", label: "Portugal" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany (EU Blue Card only)" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
@@ -113,7 +114,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia, or South Korea." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia, South Korea, or Portugal." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -211,6 +212,18 @@ export default function FormPage() {
       if (incRaw) { const inc = Number(incRaw);
         if (!Number.isFinite(inc) || inc < 0)
           return { field: "krLastYearIncomeKrw", message: "Please enter last-year Korea income in KRW per year (or leave blank)." }; }
+    }
+    if (String(fd.get("targetRegion") ?? "") === "portugal") {
+      const salaryRaw = String(fd.get("ptSalaryEurMonthly") ?? "").trim();
+      if (salaryRaw) { const salary = Number(salaryRaw);
+        if (!Number.isFinite(salary) || salary < 0)
+          return { field: "ptSalaryEurMonthly", message: "Please enter the offered salary in euros per month (or leave blank if no Portugal offer)." };
+        if (salary > 20000)
+          return { field: "ptSalaryEurMonthly", message: "This looks like a yearly salary. Portugal checks euros per month — example 2500." }; }
+      const incRaw = String(fd.get("ptRemoteIncomeEurMonthly") ?? "").trim();
+      if (incRaw) { const inc = Number(incRaw);
+        if (!Number.isFinite(inc) || inc < 0)
+          return { field: "ptRemoteIncomeEurMonthly", message: "Please enter remote income in euros per month (or leave blank)." }; }
     }
     if (String(fd.get("targetRegion") ?? "") === "japan") {
       const salaryRaw = String(fd.get("jpSalaryJpyYearly") ?? "").trim();
@@ -454,6 +467,21 @@ export default function FormPage() {
       krYearsInKorea: krYearsRaw === "" ? null : Number(krYearsRaw),
       krLastYearIncomeKrw: krIncomeRaw === "" ? null : Number(krIncomeRaw),
     } : {};
+    const isPortugal = targetRegion === "portugal";
+    const ptSalaryRaw = String(fd.get("ptSalaryEurMonthly") ?? "").trim();
+    const ptContractRaw = String(fd.get("ptContractMonths") ?? "").trim();
+    const ptRemoteRaw = String(fd.get("ptRemoteIncomeEurMonthly") ?? "").trim();
+    const ptFamilyRaw = String(fd.get("ptFamilyCount") ?? "").trim();
+    const portugalAnswers = isPortugal ? {
+      ptSalaryEurMonthly: ptSalaryRaw === "" ? null : Number(ptSalaryRaw),
+      ptContractMonths: ptContractRaw === "" ? null : Number(ptContractRaw),
+      ptTechVisaCertified: (String(fd.get("ptTechVisaCertified") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      ptRemoteWork: (String(fd.get("ptRemoteWork") ?? "no") || "no") as "yes" | "no",
+      ptRemoteIncomeEurMonthly: ptRemoteRaw === "" ? null : Number(ptRemoteRaw),
+      ptRemoteForeign: (String(fd.get("ptRemoteForeign") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      ptFamilyCount: ptFamilyRaw === "" ? null : Number(ptFamilyRaw),
+      ptPortugueseLevel: (String(fd.get("ptPortugueseLevel") ?? "none") || "none") as "none" | "a1" | "a2" | "b1_plus",
+    } : {};
     const isJapan = targetRegion === "japan";
     const jpSalaryRaw = String(fd.get("jpSalaryJpyYearly") ?? "").trim();
     const jpExpRaw = String(fd.get("jpRelatedExpYears") ?? "").trim();
@@ -499,7 +527,7 @@ export default function FormPage() {
         headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
         body: JSON.stringify({
           submissionKey: submissionKey(
-            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers, ...japanAnswers, ...singaporeAnswers, ...malaysiaAnswers, ...southKoreaAnswers },
+            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers, ...japanAnswers, ...singaporeAnswers, ...malaysiaAnswers, ...southKoreaAnswers, ...portugalAnswers },
             new Date().toISOString().slice(0, 10),
           ),
           nationality,
@@ -522,7 +550,7 @@ export default function FormPage() {
           ...japanAnswers,
           ...singaporeAnswers,
           ...malaysiaAnswers,
-          ...southKoreaAnswers,
+          ...southKoreaAnswers, ...portugalAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -563,7 +591,7 @@ export default function FormPage() {
             ...japanAnswers,
             ...singaporeAnswers,
             ...malaysiaAnswers,
-            ...southKoreaAnswers,
+            ...southKoreaAnswers, ...portugalAnswers,
           },
         }),
       );
@@ -751,7 +779,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia, South Korea. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia, South Korea, Portugal. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -1471,6 +1499,68 @@ export default function FormPage() {
                   <input id="krLastYearIncomeKrw" name="krLastYearIncomeKrw" type="number" min={0} step={100000} placeholder="Example: 45000000 — leave blank if outside Korea" className={inputClass} />
                   {fieldError("krLastYearIncomeKrw")}
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">For F-2-7 points only. Use tax income paper, not contract salary.</p>
+                </div>
+              </div>
+            ) : null}
+            {targetRegionValue === "portugal" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">Portugal questions</p>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  D1 work from <strong>€920/month</strong>, D3 highly qualified from{" "}
+                  <strong>€1,611.39/month</strong> (amber, consulate check), D8 remote{" "}
+                  <strong>€3,680/month</strong> from outside Portugal (2026).
+                  Job-seeker visa is <strong>suspended</strong> — you cannot apply today.
+                  Spouse generally waits 2 years on D1/D8; D3 has no wait.
+                </p>
+                <div>
+                  <label htmlFor="ptSalaryEurMonthly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Portugal offer salary (euros € per MONTH)</label>
+                  <input id="ptSalaryEurMonthly" name="ptSalaryEurMonthly" type="number" min={0} step={1} placeholder="Example: 2500 — leave blank if no Portugal offer" className={inputClass} />
+                  {fieldError("ptSalaryEurMonthly")}
+                </div>
+                <div>
+                  <label htmlFor="ptContractMonths" className="text-sm font-medium text-slate-800 dark:text-slate-200">Contract length (months)</label>
+                  <input id="ptContractMonths" name="ptContractMonths" type="number" min={0} max={600} placeholder="Example: 12 — D3 needs 6+, Tech Visa 12+" className={inputClass} />
+                </div>
+                <div>
+                  <label htmlFor="ptTechVisaCertified" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is the employer Tech-Visa certified? Do not guess.</label>
+                  <select id="ptTechVisaCertified" name="ptTechVisaCertified" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — Tech Visa cannot pass</option>
+                    <option value="yes">Yes, IAPMEI certified</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="ptRemoteWork" className="text-sm font-medium text-slate-800 dark:text-slate-200">Do you work remotely? (for D8)</label>
+                  <select id="ptRemoteWork" name="ptRemoteWork" defaultValue="no" className={inputClass}>
+                    <option value="no">No remote work</option>
+                    <option value="yes">Yes, remote work</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="ptRemoteIncomeEurMonthly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Remote income (euros € per MONTH, average last 3 months)</label>
+                  <input id="ptRemoteIncomeEurMonthly" name="ptRemoteIncomeEurMonthly" type="number" min={0} step={1} placeholder="Example: 4000 — D8 needs 3680 or more" className={inputClass} />
+                  {fieldError("ptRemoteIncomeEurMonthly")}
+                </div>
+                <div>
+                  <label htmlFor="ptRemoteForeign" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is the remote employer/clients outside Portugal?</label>
+                  <select id="ptRemoteForeign" name="ptRemoteForeign" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know</option>
+                    <option value="yes">Yes, outside Portugal</option>
+                    <option value="no">No, inside Portugal</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="ptFamilyCount" className="text-sm font-medium text-slate-800 dark:text-slate-200">Family members coming with you (spouse + children)</label>
+                  <input id="ptFamilyCount" name="ptFamilyCount" type="number" min={0} max={20} placeholder="Example: 0, 1 for spouse" className={inputClass} />
+                </div>
+                <div>
+                  <label htmlFor="ptPortugueseLevel" className="text-sm font-medium text-slate-800 dark:text-slate-200">Portuguese level (PR needs A2 after 5 years)</label>
+                  <select id="ptPortugueseLevel" name="ptPortugueseLevel" defaultValue="none" className={inputClass}>
+                    <option value="none">None yet</option>
+                    <option value="a1">A1 basic</option>
+                    <option value="a2">A2 (PR level)</option>
+                    <option value="b1_plus">B1 or higher</option>
+                  </select>
                 </div>
               </div>
             ) : null}

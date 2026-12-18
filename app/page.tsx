@@ -28,7 +28,7 @@ const homeJsonLd = [
     name: "Borderless AI",
     url: BASE_URL,
     description:
-      "Borderless AI — Free Visa Checker. Check if you can apply, using official government rules. Live scoring for 15 countries, 7 more coming soon. By Ghulam Mustafa / GM Labs.",
+      "Borderless AI — Free Visa Checker. Check if you can apply, using official government rules. Live scoring for 16 countries, 7 more coming soon. By Ghulam Mustafa / GM Labs.",
   },
   {
     "@context": "https://schema.org",
@@ -65,9 +65,10 @@ const REGIONS: Record<string, string> = {
   singapore: "🇸🇬 Singapore",
   malaysia: "🇲🇾 Malaysia (No automatic PR)",
   "south-korea": "🇰🇷 South Korea",
+  portugal: "🇵🇹 Portugal",
   "germany-nordics": "🇩🇪 Germany (EU Blue Card)",
   netherlands: "🇳🇱 Netherlands",
-  "southern-europe": "🇵🇹 Portugal & Southern Europe",
+  "southern-europe": "🇮🇹 Southern Europe (Italy, Greece, Malta)",
   "middle-east": "🌙 Middle East (Saudi, Qatar…)",
   usa: "🇺🇸 United States",
   "easy-entry": "✈️ Fast-Track Nomad",
@@ -80,7 +81,7 @@ const REGIONS: Record<string, string> = {
 const STEPS = [
   {
     title: "1. Answer a few questions",
-    text: "Country, age, degree, work experience, English score, and savings. About 2 minutes, no account. Netherlands, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia, and South Korea ask a few extra job questions.",
+    text: "Country, age, degree, work experience, English score, and savings. About 2 minutes, no account. Netherlands, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia, South Korea, and Portugal ask a few extra job questions.",
   },
   {
     title: "2. See your full check score",
@@ -107,7 +108,7 @@ const FAQS = [
   },
   {
     q: "Where do your visa rules come from?",
-    a: "Official government immigration websites, including Canada (IRCC), the UK (GOV.UK), Germany (BAMF / Make it in Germany), Australia (Home Affairs), New Zealand (INZ), the Netherlands (IND), Ireland (DETE / ISD), Sweden (Migrationsverket), UAE (u.ae / ICP / GDRFA — no PR), Spain (UGE), Japan (ISA), Singapore (MOM), Malaysia (ESD / MDEC — no automatic PR), South Korea (MOJ / HiKorea), and the US (USCIS). Rules change, so always check the linked government page before you apply.",
+    a: "Official government immigration websites, including Canada (IRCC), the UK (GOV.UK), Germany (BAMF / Make it in Germany), Australia (Home Affairs), New Zealand (INZ), the Netherlands (IND), Ireland (DETE / ISD), Sweden (Migrationsverket), UAE (u.ae / ICP / GDRFA — no PR), Spain (UGE), Japan (ISA), Singapore (MOM), Malaysia (ESD / MDEC — no automatic PR), South Korea (MOJ / HiKorea), Portugal (AIMA / MNE), and the US (USCIS). Rules change, so always check the linked government page before you apply.",
   },
 ];
 
@@ -200,8 +201,8 @@ export default function Home() {
                 <p className="mt-1 text-slate-600 dark:text-slate-300">AI chat + 5 checks/month + saved history.</p>
               </div>
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-                <p className="font-bold text-slate-900 dark:text-white">Pro $9/month</p>
-                <p className="mt-1 text-slate-600 dark:text-slate-300">Unlimited checks.</p>
+                <p className="font-bold text-slate-900 dark:text-white">Pro coming soon</p>
+                <p className="mt-1 text-slate-600 dark:text-slate-300">Free first. Join the waitlist from your dashboard — no card today.</p>
               </div>
             </div>
             <p className="mt-3 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
@@ -291,7 +292,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 text-center">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Destinations</h2>
         <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500 dark:text-slate-400">
-          Live scoring is ready for 15 countries. The other 7 are coming soon — read the guide for now. No date yet.
+          Live scoring is ready for 16 countries. The other 7 are coming soon — read the guide for now. No date yet.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {Object.entries(REGIONS).map(([id, label]) => {
@@ -327,6 +328,8 @@ export default function Home() {
                                           ? "/malaysia-work-visa-eligibility-checker"
                                           : id === "south-korea"
                                             ? "/south-korea-work-visa-eligibility-checker"
+                                            : id === "portugal"
+                                              ? "/portugal-work-visa-eligibility-checker"
                                   : null;
             const chipClass = live
               ? "rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs"

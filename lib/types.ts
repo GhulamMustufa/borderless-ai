@@ -15,6 +15,7 @@ export type TargetRegion =
   | "singapore"
   | "malaysia"
   | "south-korea"
+  | "portugal"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -117,6 +118,15 @@ export type VisaProfile = {
   krInKorea?: "yes" | "no";
   krYearsInKorea?: number | null;
   krLastYearIncomeKrw?: number | null;
+  // Portugal-only answers.
+  ptSalaryEurMonthly?: number | null;
+  ptContractMonths?: number | null;
+  ptTechVisaCertified?: "yes" | "no" | "unknown";
+  ptRemoteWork?: "yes" | "no";
+  ptRemoteIncomeEurMonthly?: number | null;
+  ptRemoteForeign?: "yes" | "no" | "unknown";
+  ptFamilyCount?: number | null;
+  ptPortugueseLevel?: "none" | "a1" | "a2" | "b1_plus";
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -231,6 +241,14 @@ export type NormalizedProfile = {
   krF27TopikPoints?: number; krF27IncomePoints?: number; krF27IncomeKnown?: boolean;
   krF27Points?: number; krF27Gap80?: number; krF27PointsOk?: boolean;
   krF27CategoryChecked?: boolean; krWording?: string;
+  ptOfferOk?: boolean; ptSalaryKnown?: boolean; ptD1SalaryOk?: boolean;
+  ptD1GapEur?: number; ptD1Ok?: boolean; ptContract6Ok?: boolean; ptContract12Ok?: boolean;
+  ptD3QualOk?: boolean; ptD3Band?: "clear" | "amber" | "blocked" | "unknown";
+  ptD3NeedsCheck?: boolean; ptD3GapEur?: number; ptD3Ok?: boolean;
+  ptTechCertifiedOk?: boolean; ptTechSalaryOk?: boolean; ptTechGapEur?: number; ptTechOk?: boolean;
+  ptRemoteOk?: boolean; ptRemoteForeignOk?: boolean; ptD8ThresholdEur?: number;
+  ptD8IncomeOk?: boolean; ptD8GapEur?: number; ptD8Ok?: boolean;
+  ptFamilyCount?: number; ptPrPortugueseOk?: boolean; ptEmployerChecked?: boolean; ptWording?: string;
 };
 
 export type VisaOption = {

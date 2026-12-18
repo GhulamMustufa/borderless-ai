@@ -73,7 +73,7 @@ export default function ExplorePage() {
           Explore Visa Options by Region
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
-          Compare how expensive, tough, and fast each region is. Live scoring is ready for 15 regions; the other 7 are coming soon — you can still read their pros and cons.
+          Compare how expensive, tough, and fast each region is. Live scoring is ready for 16 regions; the other 7 are coming soon — you can still read their pros and cons.
         </p>
       </div>
 
@@ -296,6 +296,11 @@ export default function ExplorePage() {
                 {region.id === "south-korea" && (
                   <Link href="/south-korea-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
                     South Korea guide →
+                  </Link>
+                )}
+                {region.id === "portugal" && (
+                  <Link href="/portugal-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                    Portugal guide →
                   </Link>
                 )}
                 {region.id === "japan" && (

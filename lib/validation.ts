@@ -16,6 +16,7 @@ const REGIONS = [
   "singapore",
   "malaysia",
   "south-korea",
+  "portugal",
   "southern-europe",
   "middle-east",
   "usa",
@@ -122,6 +123,14 @@ export const profileSchema = z
     krInKorea: z.enum(["yes", "no"]).optional(),
     krYearsInKorea: z.coerce.number().min(0).max(60).nullable().optional(),
     krLastYearIncomeKrw: z.coerce.number().min(0).max(10000000000).nullable().optional(),
+    ptSalaryEurMonthly: z.coerce.number().min(0).max(1000000).nullable().optional(),
+    ptContractMonths: z.coerce.number().int().min(0).max(600).nullable().optional(),
+    ptTechVisaCertified: z.enum(["yes", "no", "unknown"]).optional(),
+    ptRemoteWork: z.enum(["yes", "no"]).optional(),
+    ptRemoteIncomeEurMonthly: z.coerce.number().min(0).max(1000000).nullable().optional(),
+    ptRemoteForeign: z.enum(["yes", "no", "unknown"]).optional(),
+    ptFamilyCount: z.coerce.number().int().min(0).max(20).nullable().optional(),
+    ptPortugueseLevel: z.enum(["none", "a1", "a2", "b1_plus"]).optional(),
     submissionKey: z.string().max(64).optional(),
   })
   .superRefine((val, ctx) => {

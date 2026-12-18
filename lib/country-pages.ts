@@ -39,7 +39,7 @@ export type CountryPageData = {
 // from official u.ae/ICP/GDRFA/MOFA/ADDED researched 19 Dec 2026; NO PR. Spain
 // official UGE/BOE/INE researched 19 Dec 2026; PAC salary UNKNOWN info-only. Japan
 // official ISA/MOJ researched 19 Dec 2026; J-Find/J-Skip info-only, PR tighten 1 Apr 2027. Singapore
-// official MOM/ICA researched 19 Dec 2026; COMPASS known points only, PR discretionary. Malaysia official ESD/MIDA/MDEC/TalentCorp/MOTAC researched 19 Dec 2026; EP bands 1 Jun 2026, DE Rantau 1 Dec 2026, no automatic PR, RP-T conditional, MM2H info-only. South Korea official MOJ/HiKorea/law.go.kr/Visa Portal/Work24 researched 19 Dec 2026; E-7 floors expire 31 Dec 2026 review Jan 2027, F-2-7 before bonus, E-7-4/F-2-R/D-10/E-9 info-only.
+// official MOM/ICA researched 19 Dec 2026; COMPASS known points only, PR discretionary. Malaysia official ESD/MIDA/MDEC/TalentCorp/MOTAC researched 19 Dec 2026; EP bands 1 Jun 2026, DE Rantau 1 Dec 2026, no automatic PR, RP-T conditional, MM2H info-only. South Korea official MOJ/HiKorea/law.go.kr/Visa Portal/Work24 researched 19 Dec 2026; E-7 floors expire 31 Dec 2026 review Jan 2027, F-2-7 before bonus, E-7-4/F-2-R/D-10/E-9 info-only. Portugal official AIMA/MNE/Diario da Republica/DGERT researched 19 Dec 2026; job-seeker suspended, D3 amber stale AIMA, citizenship 10 years PK/IN.
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -1511,6 +1511,86 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       { q: "Can my spouse work in South Korea?", a: "Your spouse can live with you on the F-3 family visa, but spouse cannot work on the F-3 visa alone. Your spouse needs permission for work outside that status or their own work visa, for example their own E-7. Working first and asking later is illegal work." },
       { q: "Is there permanent residence in South Korea?", a: "Yes, F-5 permanent residence exists, but for most workers the income bar is about double average national income, about KRW 105 million a year at 2026 levels, plus a Korean test (KIIP stage 5 or the PR test). Plan for years of work and Korean study. No promise — nobody can guarantee PR." },
       { q: "What are the fees, and what about Pakistan EPS?", a: "Visa outside Korea: single-entry 91+ days USD 60 on the Korea Visa Portal; check your Korean embassy because fees differ by country. Inside Korea: change of status KRW 100,000, extension KRW 60,000, residence card KRW 35,000. Pakistan is an official EPS sending country for E-9 through government selection; India is not on the EPS list. Scam warning: never pay for E-9 for India or a guaranteed visa." },
+    ],
+  },
+  {
+    slug: "portugal-work-visa-eligibility-checker",
+    country: "Portugal",
+    flag: "🇵🇹",
+    regionParam: "portugal",
+    updated: "19 December 2026",
+    h1: "Portugal Work Visa Eligibility Checker for Skilled Workers",
+    title: "Portugal Work Visa Eligibility Checker — Free D1, D3, Tech Visa + D8 Check",
+    description:
+      "Free Portugal checker. D1 work from €920/month, D3 highly qualified from €1,611.39/month amber needs consulate check, Tech Visa €1,342.83/month, D8 remote €3,680/month in 2026. Job-seeker visa suspended. Official AIMA/MNE links.",
+    intro:
+      "Portugal has three clear routes in 2026: D1 work with a Portuguese offer from €920/month, D3 highly qualified from €1,611.39/month, and D8 remote work at €3,680/month from outside Portugal. The job-seeker visa is suspended — you cannot apply for it today. Free check, about 2 minutes, no account, no card.",
+    whoFor:
+      "Best for skilled workers with a Portuguese job offer, or remote workers earning €3,680/month or more from foreign employers or clients. Large Pakistan and India communities already live in Portugal.",
+    routes: [
+      {
+        name: "Portugal D1 Work Residence",
+        whoFits: "Workers with a contract, promise, or employer expression of interest in Portugal.",
+        requirements: [
+          "Portuguese job offer; salary at least €920/month in 2026 (mainland minimum wage)",
+          "No degree test, no Portuguese test, no age limit for D1",
+          "Residence visa 4 months; apply to AIMA for the permit in that window; some visas are issued without an AIMA appointment",
+          "Spouse generally waits 2 years before family reunification on D1 (15 months in some prior-cohabitation cases)",
+        ],
+        blockers: ["No Portuguese offer yet", "Salary below €920/month", "Expecting spouse to join at once on D1"],
+        documents: ["Contract or promise showing monthly salary", "Passport, criminal record with apostille, insurance", "Proof of means and housing"],
+        waitNote: "National visa fee €110 (MNE). AIMA permit fees change — check the AIMA fee table. Permit 2 years, renewable for 3-year periods.",
+        official: { title: "MNE means of subsistence", url: "https://vistos.mne.gov.pt/en/national-visas/necessary-documentation/means-of-subsistence" },
+      },
+      {
+        name: "Portugal D3 Highly Qualified + EU Blue Card",
+        whoFits: "Degree holders or workers with 5+ years comparable experience and a 6+ month Portuguese offer.",
+        requirements: [
+          "Salary €1,611.39/month or more in 2026 (3x IAS €537.13) is amber — possible pass, needs consulate check",
+          "Salary €2,157/month or more is the clear band, but AIMA €2,157 reference uses stale 2023 data — verify current figure",
+          "EU Blue Card needs 1.5x average salary with no IAS alternative; same stale reference problem",
+          "D3 and EU Blue Card family has no 2-year wait",
+        ],
+        blockers: ["Salary below €1,611.39/month", "Contract under 6 months", "No degree and under 5 years experience"],
+        documents: ["Contract 6+ months showing monthly salary", "Degree or experience proof", "Regulated-profession proof if your job needs it"],
+        waitNote: "National visa fee €110. AIMA delays are real; do not promise timelines.",
+        official: { title: "AIMA highly qualified art. 90", url: "https://aima.gov.pt/en/trabalhar/autorizacao-de-residencia-para-atividade-altamente-qualificada-art-90-o" },
+      },
+      {
+        name: "Portugal Tech Visa + D8 Remote Work",
+        whoFits: "Tech workers with a certified employer, or remote workers paid from outside Portugal.",
+        requirements: [
+          "Tech Visa: IAPMEI-certified employer only, salary €1,342.83/month in 2026, contract 12+ months",
+          "D8 remote: foreign income at least €3,680/month average over last 3 months, +€460 spouse, +€276 per child",
+          "D8 spouse generally waits 2 years for family reunification",
+          "D2 entrepreneur is info-only here, never scored; job-seeker visa is suspended",
+        ],
+        blockers: ["Employer not Tech-Visa certified", "Remote income below €3,680/month or from Portugal", "Paying anyone for a job-seeker visa — it is suspended"],
+        documents: ["Certified employer term of responsibility, or foreign employer/client declaration", "Last 3 months income proof for D8", "Tax residence document for D8"],
+        waitNote: "Scam warning: never pay for a job offer or a job-seeker visa. It is suspended and cannot be applied for today.",
+        official: { title: "AIMA remote work", url: "https://aima.gov.pt/en/trabalhar/autorizacao-de-residencia-para-o-exercicio-de-atividade-profissional-prestada-de-forma-remota-com-visto-de-residencia-para-o-exe" },
+      },
+    ],
+    lowersScore: [
+      "No Portugal job offer and no foreign remote income — Portugal needs an offer and salary, or remote income of €3,680/month",
+      "Salary below €920/month for D1, or below €1,611.39/month for D3",
+      "D3 salary €1,611.39–€2,156 is amber and needs a consulate check; AIMA €2,157 is stale 2023 data",
+      "Job-seeker visa is suspended — cannot apply today",
+      "Spouse wait 2 years on D1/D8; citizenship 10 years for Pakistan/India",
+      "Scam warning: never pay for a job offer or job-seeker visa",
+    ],
+    improve: [
+      "Get a Portuguese offer at €920/month or more for D1, higher for D3",
+      "Ask the consulate to confirm the current D3 average-salary figure if you are in the amber band",
+      "Raise foreign remote income to €3,680/month for D8",
+      "Start Portuguese early: PR after 5 years needs basic Portuguese A2",
+    ],
+    faqs: [
+      { q: "Can I apply for Portugal job-seeker visa?", a: "No. The job-seeker visa is suspended. The new skilled job-seeker visa cannot be applied for until the government ordinance is published. Anyone selling it today is selling something that does not exist right now. You need a Portuguese job offer for D1/D3, or foreign remote income for D8." },
+      { q: "What salary do I need for Portugal in 2026?", a: "D1 work: at least €920/month. D3 highly qualified: €1,611.39/month (3x IAS) is amber and needs a consulate check; €2,157/month is the clear band but that AIMA reference uses stale 2023 data. Tech Visa certified employer: €1,342.83/month. D8 remote: €3,680/month average over the last 3 months, plus €460 spouse and €276 per child." },
+      { q: "Can my spouse join me in Portugal?", a: "On D1 and D8, spouse generally waits 2 years before family reunification (15 months if you lived together at least 18 months before you entered Portugal). On D3 and EU Blue Card, family has no wait. Housing and means without social support are required." },
+      { q: "Is there permanent residence and citizenship?", a: "Permanent residence after 5 years plus basic Portuguese at A2 level, means, housing, and tax/Social Security regular. Citizenship is 10 years for Pakistan and India since May 2026; old guides saying 5 years to a passport are out of date. No promise." },
+      { q: "What are the fees?", a: "National residence visa fee is €110 on the MNE fees page. AIMA permit fees change and exact 2026 amounts must be checked on the AIMA fee table. D2 entrepreneur route is info-only here. Scam warning: never pay large sums for a job offer, D2 company package, or job-seeker visa." },
     ],
   },
 ];

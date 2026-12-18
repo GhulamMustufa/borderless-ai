@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Privacy",
   description:
-    "What Borderless AI stores when you run a visa check, use AI chat, create an account, or pay for Pro — in plain words.",
+    "What Borderless AI stores when you run a visa check, use AI chat, create an account, or join the Pro waitlist — in plain words.",
   alternates: { canonical: "https://borderless.ghulam-mustafa.com/privacy" },
 };
 
@@ -12,7 +12,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Visa check (no account needed)",
     body: [
-      "When you run a visa check, we save your answers (nationality, target region, age, education, work experience, type of work, English test and score, savings, goal, job-offer answer if you give one, for Netherlands checks only — offered salary, recognised-sponsor answer, graduation year/place, and degree-language answer, for New Zealand checks only — accredited-employer offer answer, hourly pay in NZD, years of skilled work in New Zealand, qualification place, IQA status, registration answer, and Green List answer, and — for Ireland checks only — offered salary in euros per year, Critical Skills list answer, degree-related answer, graduation year and place, contract length, and named care/agriculture role answer if asked, for Sweden checks only — offered salary in SEK per month, contract length, exempt-occupation answer, and insurance/union answer, for UAE checks only — offered salary in AED per month, MoHRE level answer, and already-in-UAE answer, and — for Spain checks only — offered salary in euros per year, contract length, graduation year, hard-to-fill answer, remote-work answer, remote income in euros per month, months with foreign employer/clients, Spanish-clients share, and family count, and — for Japan checks only — offered salary in yen per year, job type, degree-related answer, related experience years, JLPT level, Japanese degree answer, listed-university answer, and MBA answer, and — for Singapore checks only — offered salary in S$ per month, financial-sector answer, degree-tier answer, and shortage-occupation answer, and — for Malaysia checks only — basic salary in RM per month, manufacturing answer, qualification answer, remote income in USD per year, tech or non-tech answer, foreign-employer answer, remote-contract answer, years on Malaysia Employment Pass, and Malaysia tax answer, and — for South Korea checks only — offered salary in KRW per year, E-7 type answer, E-7 listed-job answer, degree-related and degree-field answers, related experience years, Korean TOPIK level, in-Korea answer, years in Korea, and last-year Korea income), your result, the sources used, the time, and your IP address in our database. This happens even without an account. If you are signed in, the check is also linked to your account so you can see your history.",
+      "When you run a visa check, we save your answers (nationality, target region, age, education, work experience, type of work, English test and score, savings, goal, job-offer answer if you give one, for Netherlands checks only — offered salary, recognised-sponsor answer, graduation year/place, and degree-language answer, for New Zealand checks only — accredited-employer offer answer, hourly pay in NZD, years of skilled work in New Zealand, qualification place, IQA status, registration answer, and Green List answer, and — for Ireland checks only — offered salary in euros per year, Critical Skills list answer, degree-related answer, graduation year and place, contract length, and named care/agriculture role answer if asked, for Sweden checks only — offered salary in SEK per month, contract length, exempt-occupation answer, and insurance/union answer, for UAE checks only — offered salary in AED per month, MoHRE level answer, and already-in-UAE answer, and — for Spain checks only — offered salary in euros per year, contract length, graduation year, hard-to-fill answer, remote-work answer, remote income in euros per month, months with foreign employer/clients, Spanish-clients share, and family count, and — for Japan checks only — offered salary in yen per year, job type, degree-related answer, related experience years, JLPT level, Japanese degree answer, listed-university answer, and MBA answer, and — for Singapore checks only — offered salary in S$ per month, financial-sector answer, degree-tier answer, and shortage-occupation answer, and — for Malaysia checks only — basic salary in RM per month, manufacturing answer, qualification answer, remote income in USD per year, tech or non-tech answer, foreign-employer answer, remote-contract answer, years on Malaysia Employment Pass, and Malaysia tax answer, and — for South Korea checks only — offered salary in KRW per year, E-7 type answer, E-7 listed-job answer, degree-related and degree-field answers, related experience years, Korean TOPIK level, in-Korea answer, years in Korea, and last-year Korea income, and — for Portugal checks only — offered salary in euros per month, contract length, Tech-Visa certified answer, remote-work answer, remote income in euros per month, foreign employer answer, family count, and Portuguese level), your result, the sources used, the time, and your IP address in our database. This happens even without an account. If you are signed in, the check is also linked to your account so you can see your history.",
       "Your answers are sent to our AI provider to help produce the result. That is normally Google Gemini; if Gemini is busy or unavailable, the same answers may be sent to a backup AI provider instead (Groq, Cloudflare Workers AI, or OpenAI). Guests can run 2 full checks a day: to count them we use a one-way hash of your IP address and a random device id kept in your browser — the device id itself is not stored. If someone sends the exact same answers for the same country within 24 hours, we may reuse the saved result from server memory instead of asking the AI again. Please do not type passport numbers, bank account numbers, or other secrets into any field — the checker does not need them.",
     ],
   },
@@ -25,9 +25,9 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
     ],
   },
   {
-    title: "Payments (Pro)",
+    title: "Pro waitlist (no payments yet)",
     body: [
-      "Payments are handled by Stripe. Card details go to Stripe, not to us. We store your Stripe customer and subscription IDs, your plan (Free or Pro), its status, and the current period end date, linked to your account.",
+      "Pro is coming soon and is not for sale yet, so we do not take card payments today. If you join the waitlist, your email app sends us an email from your address asking to be added; we keep that email so we can tell you when Pro opens. When payments open, this page will name the payment provider before you pay.",
     ],
   },
   {
@@ -57,7 +57,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Changes to this page",
     body: [
-      "If what we store changes, we will update this page. Last updated: 18 December 2026.",
+      "If what we store changes, we will update this page. Last updated: 19 December 2026.",
     ],
   },
 ];

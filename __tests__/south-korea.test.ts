@@ -103,14 +103,14 @@ describe("South Korea F-2-7 common points exact, in Korea only", () => {
     for (const s of ["e-7-4", "f-2-r", "d-10", "e-9"]) expect(t).not.toContain(s);
   });
 });
-describe("South Korea wiring 15 live honest", () => {
-  it("15 live, 7 coming, 22 regions, legacy jp-kr maps to South Korea, Japan stays live", () => {
-    expect(CERTIFIED_TARGET_REGIONS.size).toBe(15);
+describe("South Korea wiring 16 live honest", () => {
+  it("16 live, 7 coming, 23 regions, legacy jp-kr maps to South Korea, Japan stays live", () => {
+    expect(CERTIFIED_TARGET_REGIONS.size).toBe(16);
     expect(CERTIFIED_TARGET_REGIONS.has("south-korea" as never)).toBe(true);
     expect(CERTIFIED_TARGET_REGIONS.has("japan" as never)).toBe(true);
-    expect(REGIONS).toHaveLength(22);
+    expect(REGIONS).toHaveLength(23);
     const live = REGIONS.filter((r) => { const m = EXPLORE_TO_FORM_REGION_MAP[r.id]; return m && CERTIFIED_TARGET_REGIONS.has(m.targetRegion); });
-    expect(live).toHaveLength(15); expect(REGIONS.length - live.length).toBe(7);
+    expect(live).toHaveLength(16); expect(REGIONS.length - live.length).toBe(7);
     expect(resolveRegionCountries("south-korea")).toEqual(["South Korea"]);
     expect(resolveRegionCountries("south korea")).toEqual(["South Korea"]);
     expect(EXPLORE_TO_FORM_REGION_MAP["jp-kr"].targetRegion).toBe("south-korea");
@@ -121,14 +121,14 @@ describe("South Korea wiring 15 live honest", () => {
   });
   it("country page honesty FAQ5", () => {
     const p = COUNTRY_PAGES.find((x) => x.slug === "south-korea-work-visa-eligibility-checker");
-    expect(p?.regionParam).toBe("south-korea"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(15);
+    expect(p?.regionParam).toBe("south-korea"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(16);
     const t = JSON.stringify(p).toLowerCase();
     for (const s of ["31,120,000", "25,890,000", "31 december 2026", "january 2027", "own pay rule", "e-7-1", "e-7-2", "e-7-3", "f-2-7", "80 points", "before bonus", "+40", "e-7-4", "f-2-r", "d-10", "e-9", "info-only", "spouse cannot work", "f-3", "105", "korean test", "no promise", "usd 60", "100,000", "scam", "india", "pakistan", "eps"]) expect(t).toContain(s);
     expect(t).not.toContain("citizenship after");
   });
   it("compare unknown null needs Korea offer+salary, current scored, 15 cards", () => {
     const cards = compareCountries({ ...base, targetRegion: "canada" });
-    expect(cards).toHaveLength(15);
+    expect(cards).toHaveLength(16);
     const kr = cards.find((c) => c.country === "South Korea")!;
     expect(kr.basicFit).toBeNull(); expect(kr.needsInfo).toMatch(/South Korea.*needs|needs.*South Korea/i);
     expect(kr.needsInfo).toMatch(/31,120,000/);
