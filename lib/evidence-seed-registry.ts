@@ -24,6 +24,7 @@ import {
 } from "./sweden-evidence-data";
 import { UAE_EVIDENCE, UAE_EVIDENCE_REVIEWED_BY } from "./uae-evidence-data";
 import { SPAIN_EVIDENCE, SPAIN_EVIDENCE_REVIEWED_BY } from "./spain-evidence-data";
+import { JAPAN_EVIDENCE, JAPAN_EVIDENCE_REVIEWED_BY } from "./japan-evidence-data";
 
 /**
  * Registry of countries whose official evidence rows can be seeded from the
@@ -175,6 +176,15 @@ export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
     checkLabel: "Check Spain chances",
     reviewedBy: SPAIN_EVIDENCE_REVIEWED_BY,
     evidence: SPAIN_EVIDENCE,
+  },
+  {
+    id: "japan",
+    name: "Japan",
+    note: "Official ISA / MOJ rows. After seeding, the full Japan check stops saying \u201cnot ready\u201d and scores normally. J-Find/J-Skip info-only.",
+    checkHref: "/form?region=japan",
+    checkLabel: "Check Japan chances",
+    reviewedBy: JAPAN_EVIDENCE_REVIEWED_BY,
+    evidence: JAPAN_EVIDENCE,
   },
 ];
 

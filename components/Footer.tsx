@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/sweden-work-visa-eligibility-checker", label: "Sweden Checker" },
   { href: "/uae-work-visa-eligibility-checker", label: "UAE Checker (No PR)" },
   { href: "/spain-work-visa-eligibility-checker", label: "Spain Checker" },
+  { href: "/japan-work-visa-eligibility-checker", label: "Japan Checker" },
   { href: "/chat", label: "AI Chat (free account)" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },

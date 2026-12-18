@@ -20,13 +20,14 @@ const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "sweden", value: "sweden", label: "Sweden" },
   { id: "uae", value: "uae", label: "UAE (No PR)" },
   { id: "spain", value: "spain", label: "Spain" },
+  { id: "japan", value: "japan", label: "Japan" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany (EU Blue Card only)" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
   { id: "middle-east", value: "middle-east", label: "Middle East" },
   { id: "usa", value: "usa", label: "USA" },
   { id: "sg-my", value: "sg-my", label: "Singapore/Malaysia" },
-  { id: "jp-kr", value: "jp-kr", label: "Japan/South Korea" },
+  { id: "jp-kr", value: "jp-kr", label: "South Korea" },
   { id: "easy-entry", value: "easy-entry", label: "Easy Entry Countries" },
   { id: "latam", value: "latam", label: "Latin America" },
   { id: "eastern-europe", value: "eastern-europe", label: "Eastern Europe & Caucasus" },
@@ -111,7 +112,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, or Spain." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, or Japan." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -175,6 +176,14 @@ export default function FormPage() {
       if (incRaw) { const inc = Number(incRaw);
         if (!Number.isFinite(inc) || inc < 0)
           return { field: "esRemoteIncomeEurMonthly", message: "Please enter remote income in euros per month (or leave blank)." }; }
+    }
+    if (String(fd.get("targetRegion") ?? "") === "japan") {
+      const salaryRaw = String(fd.get("jpSalaryJpyYearly") ?? "").trim();
+      if (salaryRaw) { const salary = Number(salaryRaw);
+        if (!Number.isFinite(salary) || salary < 0)
+          return { field: "jpSalaryJpyYearly", message: "Please enter the offered salary in yen per year (or leave blank if no offer yet)." };
+        if (salary > 0 && salary < 1000000)
+          return { field: "jpSalaryJpyYearly", message: "This looks like a monthly salary. Japan HSP checks yearly yen — example 6000000." }; }
     }
     if (String(fd.get("targetRegion") ?? "") === "netherlands") {
       const salaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
@@ -370,6 +379,19 @@ export default function FormPage() {
       esSpanishClientsShare: (String(fd.get("esSpanishClientsShare") ?? "none") || "none") as "none" | "up_to_20" | "over_20",
       esFamilyCount: Number(fd.get("esFamilyCount") ?? 0),
     } : {};
+    const isJapan = targetRegion === "japan";
+    const jpSalaryRaw = String(fd.get("jpSalaryJpyYearly") ?? "").trim();
+    const jpExpRaw = String(fd.get("jpRelatedExpYears") ?? "").trim();
+    const japanAnswers = isJapan ? {
+      jpSalaryJpyYearly: jpSalaryRaw === "" ? null : Number(jpSalaryRaw),
+      jpJobType: (String(fd.get("jpJobType") ?? "other") || "other") as "engineer" | "humanities" | "international" | "international_graduate" | "research" | "management" | "other",
+      jpDegreeRelated: (String(fd.get("jpDegreeRelated") ?? "no") || "no") as "yes" | "no",
+      jpRelatedExpYears: jpExpRaw === "" ? null : Number(jpExpRaw),
+      jpJlpt: (String(fd.get("jpJlpt") ?? "none") || "none") as "none" | "n5_n3" | "n2" | "n1",
+      jpJapaneseDegree: (String(fd.get("jpJapaneseDegree") ?? "no") || "no") as "yes" | "no",
+      jpListedUniversity: (String(fd.get("jpListedUniversity") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      jpMba: (String(fd.get("jpMba") ?? "no") || "no") as "yes" | "no",
+    } : {};
     const nlSalaryRaw = String(fd.get("nlSalaryEurMonthly") ?? "").trim();
     const gradYearRaw = String(fd.get("graduationYear") ?? "").trim();
     const netherlandsAnswers = isNetherlands
@@ -402,7 +424,7 @@ export default function FormPage() {
         headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
         body: JSON.stringify({
           submissionKey: submissionKey(
-            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers },
+            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers, ...japanAnswers },
             new Date().toISOString().slice(0, 10),
           ),
           nationality,
@@ -422,6 +444,7 @@ export default function FormPage() {
           ...swedenAnswers,
           ...uaeAnswers,
           ...spainAnswers,
+          ...japanAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -459,6 +482,7 @@ export default function FormPage() {
             ...swedenAnswers,
             ...uaeAnswers,
             ...spainAnswers,
+            ...japanAnswers,
           },
         }),
       );
@@ -552,7 +576,7 @@ export default function FormPage() {
             role="status"
           >
             Live scoring for <span className="font-semibold">{comingSoonRegionLabel}</span> is coming soon.
-            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, or Spain below.
+            Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, or Japan below.
           </div>
         ) : null}
         {selectedRegionLabel ? (
@@ -646,7 +670,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -1160,6 +1184,78 @@ export default function FormPage() {
                     <option value="1">1 family member (+€916/month)</option>
                     <option value="2">2 family members</option>
                     <option value="3">3 or more</option>
+                  </select>
+                </div>
+              </div>
+            ) : null}
+            {targetRegionValue === "japan" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">Japan questions</p>
+                <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Japan needs a <strong>Japanese job offer first</strong> — tick the
+                  job-offer box above only for a Japan offer. <strong>HSP needs
+                  70 points</strong> and salary <strong>¥3,000,000/year</strong> or
+                  more. PR is 10 years normally, 3 years at 70 points, 1 year at
+                  80 points. J-Find/J-Skip are info-only.
+                </p>
+                <div>
+                  <label htmlFor="jpSalaryJpyYearly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Japanese offer salary (yen ¥ per YEAR)</label>
+                  <input id="jpSalaryJpyYearly" name="jpSalaryJpyYearly" type="number" min={0} step={100000} placeholder="Example: 6000000 — leave blank if no Japan offer" className={inputClass} />
+                  {fieldError("jpSalaryJpyYearly")}
+                </div>
+                <div>
+                  <label htmlFor="jpJobType" className="text-sm font-medium text-slate-800 dark:text-slate-200">Job type in Japan</label>
+                  <select id="jpJobType" name="jpJobType" defaultValue="engineer" className={inputClass}>
+                    <option value="engineer">Engineer / IT / specialist</option>
+                    <option value="humanities">Humanities / office specialist</option>
+                    <option value="international">International services (trade, PR, design)</option>
+                    <option value="international_graduate">Graduate translator / interpreter / language teacher</option>
+                    <option value="research">Research / university (info-only here)</option>
+                    <option value="management">Business management (not scored)</option>
+                    <option value="other">Other / simple work</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="jpDegreeRelated" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your degree subject related to this job?</label>
+                  <select id="jpDegreeRelated" name="jpDegreeRelated" defaultValue="no" className={inputClass}>
+                    <option value="yes">Yes, related subject</option>
+                    <option value="no">No / no degree</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="jpRelatedExpYears" className="text-sm font-medium text-slate-800 dark:text-slate-200">Years of experience related to this job</label>
+                  <input id="jpRelatedExpYears" name="jpRelatedExpYears" type="number" min={0} max={60} placeholder="Example: 5" className={inputClass} />
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Related experience gives HSP points and can replace a related degree at 10 years.</p>
+                </div>
+                <div>
+                  <label htmlFor="jpJlpt" className="text-sm font-medium text-slate-800 dark:text-slate-200">Japanese level (JLPT)</label>
+                  <select id="jpJlpt" name="jpJlpt" defaultValue="none" className={inputClass}>
+                    <option value="none">None yet</option>
+                    <option value="n5_n3">N5–N3 (0 points)</option>
+                    <option value="n2">N2 (+10 points)</option>
+                    <option value="n1">N1 (+15 points)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="jpJapaneseDegree" className="text-sm font-medium text-slate-800 dark:text-slate-200">Degree from a Japanese university?</label>
+                  <select id="jpJapaneseDegree" name="jpJapaneseDegree" defaultValue="no" className={inputClass}>
+                    <option value="no">No</option>
+                    <option value="yes">Yes (+10 points; N2 points then not added)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="jpListedUniversity" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your university on Japan&apos;s official listed-university list? Do not guess.</label>
+                  <select id="jpListedUniversity" name="jpListedUniversity" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — counts as 0, check official list</option>
+                    <option value="yes">Yes, exact university is listed (+10)</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="jpMba" className="text-sm font-medium text-slate-800 dark:text-slate-200">Do you have an MBA or MOT degree?</label>
+                  <select id="jpMba" name="jpMba" defaultValue="no" className={inputClass}>
+                    <option value="no">No</option>
+                    <option value="yes">Yes (+5 points)</option>
                   </select>
                 </div>
               </div>

@@ -226,15 +226,14 @@ const SOURCES: RagSource[] = [
   },
   {
     id: "isa-japan",
-    region: "jp-kr",
+    region: "japan",
     title: "Immigration Services Agency of Japan",
     url: "https://www.moj.go.jp/isa/",
     summary: "Official Japanese immigration pathways and procedural requirements.",
-    criteria: `- Engineer/Specialist in Humanities visa: relevant degree + job offer from Japanese company required
-- Highly Skilled Professional (HSP): 70+ points on METI scoring table grants priority processing
-- Japanese language proficiency N3–N2 strongly preferred; many employers require it for office roles
-- No official salary floor but must match Japanese national salary standards for the role
-- Certificate of Eligibility applied for by employer first; typical processing 1–3 months`,
+    criteria: `- Engineer/Specialist: Japanese offer + related degree or 10y related (international 3y; graduate translator/teacher waived); no fixed yen minimum, equal pay
+- HSP (i)(b): 70 points pass, 80 band, salary floor JPY 3,000,000/year; JLPT N2 +10, N1 +15; listed university yes only +10
+- J-Find/J-Skip info-only, never scored. PR 10y normal, 70->3y, 80->1y discretionary; tighten 1 Apr 2027
+- COE filed by employer in Japan, no ISA fee, 1-3 months standard; fees from 1 Oct 2026, PR JPY 200,000`,
   },
   {
     id: "hikorea",

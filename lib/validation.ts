@@ -12,6 +12,7 @@ const REGIONS = [
   "sweden",
   "uae",
   "spain",
+  "japan",
   "southern-europe",
   "middle-east",
   "usa",
@@ -87,6 +88,14 @@ export const profileSchema = z
     esRemoteMonths: z.coerce.number().int().min(0).max(600).nullable().optional(),
     esSpanishClientsShare: z.enum(["none", "up_to_20", "over_20"]).optional(),
     esFamilyCount: z.coerce.number().int().min(0).max(20).nullable().optional(),
+    jpSalaryJpyYearly: z.coerce.number().min(0).max(1_000_000_000).nullable().optional(),
+    jpJobType: z.enum(["engineer", "humanities", "international", "international_graduate", "research", "management", "other"]).optional(),
+    jpDegreeRelated: z.enum(["yes", "no"]).optional(),
+    jpRelatedExpYears: z.coerce.number().min(0).max(60).nullable().optional(),
+    jpJlpt: z.enum(["none", "n5_n3", "n2", "n1"]).optional(),
+    jpJapaneseDegree: z.enum(["yes", "no"]).optional(),
+    jpListedUniversity: z.enum(["yes", "no", "unknown"]).optional(),
+    jpMba: z.enum(["yes", "no"]).optional(),
     submissionKey: z.string().max(64).optional(),
   })
   .superRefine((val, ctx) => {

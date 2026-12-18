@@ -104,15 +104,15 @@ describe("Gemini AI provider (PR 10)", () => {
     expect(body.generationConfig.maxOutputTokens).toBe(500);
   });
 
-  it("registry has all 11 live countries with official URLs for Gemini reseed", () => {
+  it("registry has all 12 live countries with official URLs for Gemini reseed", () => {
     const ids = SEEDABLE_COUNTRIES.map((c) => c.id).sort();
-    expect(ids).toEqual(["australia", "canada", "germany", "ireland", "netherlands", "new-zealand", "spain", "sweden", "uae", "uk", "usa"]);
+    expect(ids).toEqual(["australia", "canada", "germany", "ireland", "japan", "netherlands", "new-zealand", "spain", "sweden", "uae", "uk", "usa"]);
     for (const country of SEEDABLE_COUNTRIES) {
       expect(country.evidence.length).toBeGreaterThan(0);
       for (const row of country.evidence) {
         expect(row.source_url).toMatch(/^https:\/\//);
         expect(row.source_url).toMatch(
-          /(canada\.ca|gov\.uk|uscis\.gov|homeaffairs\.gov\.au|bamf\.de|make-it-in-germany\.com|ind\.nl|immigration\.govt\.nz|enterprise\.gov\.ie|irishimmigration\.ie|migrationsverket\.se|icp\.gov\.ae|gdrfad\.gov\.ae|u\.ae|mofa\.gov\.ae|added\.gov\.ae|inclusion\.gob\.es|boe\.es|ine\.es|mjusticia\.gob\.es)/
+          /(canada\.ca|gov\.uk|uscis\.gov|homeaffairs\.gov\.au|bamf\.de|make-it-in-germany\.com|ind\.nl|immigration\.govt\.nz|enterprise\.gov\.ie|irishimmigration\.ie|migrationsverket\.se|icp\.gov\.ae|gdrfad\.gov\.ae|u\.ae|mofa\.gov\.ae|added\.gov\.ae|inclusion\.gob\.es|boe\.es|ine\.es|mjusticia\.gob\.es|moj\.go\.jp)/
         );
         expect(row.content.length).toBeGreaterThan(40);
       }
