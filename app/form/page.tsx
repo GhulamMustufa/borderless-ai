@@ -23,12 +23,12 @@ const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "japan", value: "japan", label: "Japan" },
   { id: "singapore", value: "singapore", label: "Singapore" },
   { id: "malaysia", value: "malaysia", label: "Malaysia (No automatic PR)" },
+  { id: "south-korea", value: "south-korea", label: "South Korea" },
   { id: "germany-nordics", value: "germany-nordics", label: "Germany (EU Blue Card only)" },
   { id: "netherlands", value: "netherlands", label: "Netherlands" },
   { id: "southern-europe", value: "southern-europe", label: "Southern Europe" },
   { id: "middle-east", value: "middle-east", label: "Middle East" },
   { id: "usa", value: "usa", label: "USA" },
-  { id: "jp-kr", value: "jp-kr", label: "South Korea" },
   { id: "easy-entry", value: "easy-entry", label: "Easy Entry Countries" },
   { id: "latam", value: "latam", label: "Latin America" },
   { id: "eastern-europe", value: "eastern-europe", label: "Eastern Europe & Caucasus" },
@@ -113,7 +113,7 @@ export default function FormPage() {
     const target = String(fd.get("targetRegion") ?? "") as TargetRegion;
     if (!target) return { field: "targetRegion", message: "Please pick where you want to move." };
     if (!CERTIFIED_TARGET_REGIONS.has(target))
-      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, or Malaysia." };
+      return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia, or South Korea." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
     if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
@@ -199,6 +199,18 @@ export default function FormPage() {
           return { field: "myRemoteIncomeUsdYearly", message: "Please enter remote income in USD per year (or leave blank)." };
         if (inc > 0 && inc < 5000)
           return { field: "myRemoteIncomeUsdYearly", message: "This looks like monthly income. DE Rantau checks USD per year \u2014 example 40000." }; }
+    }
+    if (String(fd.get("targetRegion") ?? "") === "south-korea") {
+      const salaryRaw = String(fd.get("krSalaryKrwYearly") ?? "").trim();
+      if (salaryRaw) { const salary = Number(salaryRaw);
+        if (!Number.isFinite(salary) || salary < 0)
+          return { field: "krSalaryKrwYearly", message: "Please enter yearly pay in Korean won (KRW) per year (or leave blank if no Korea offer)." };
+        if (salary > 0 && salary < 1000000)
+          return { field: "krSalaryKrwYearly", message: "This looks like monthly pay. South Korea E-7 checks yearly won — example 35000000." }; }
+      const incRaw = String(fd.get("krLastYearIncomeKrw") ?? "").trim();
+      if (incRaw) { const inc = Number(incRaw);
+        if (!Number.isFinite(inc) || inc < 0)
+          return { field: "krLastYearIncomeKrw", message: "Please enter last-year Korea income in KRW per year (or leave blank)." }; }
     }
     if (String(fd.get("targetRegion") ?? "") === "japan") {
       const salaryRaw = String(fd.get("jpSalaryJpyYearly") ?? "").trim();
@@ -425,6 +437,23 @@ export default function FormPage() {
       myEpYears: myEpYearsRaw === "" ? null : Number(myEpYearsRaw),
       myTax2Years: (String(fd.get("myTax2Years") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
     } : {};
+    const isSouthKorea = targetRegion === "south-korea";
+    const krSalaryRaw = String(fd.get("krSalaryKrwYearly") ?? "").trim();
+    const krExpRaw = String(fd.get("krRelatedExpYears") ?? "").trim();
+    const krYearsRaw = String(fd.get("krYearsInKorea") ?? "").trim();
+    const krIncomeRaw = String(fd.get("krLastYearIncomeKrw") ?? "").trim();
+    const southKoreaAnswers = isSouthKorea ? {
+      krSalaryKrwYearly: krSalaryRaw === "" ? null : Number(krSalaryRaw),
+      krE7Type: (String(fd.get("krE7Type") ?? "unknown") || "unknown") as "e7_1" | "e7_2" | "e7_3" | "unknown",
+      krJobListed: (String(fd.get("krJobListed") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      krDegreeRelated: (String(fd.get("krDegreeRelated") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      krDegreeStem: (String(fd.get("krDegreeStem") ?? "unknown") || "unknown") as "yes" | "no" | "unknown",
+      krRelatedExpYears: krExpRaw === "" ? null : Number(krExpRaw),
+      krTopik: (String(fd.get("krTopik") ?? "none") || "none") as "none" | "1" | "2" | "3" | "4" | "5" | "6",
+      krInKorea: (String(fd.get("krInKorea") ?? "no") || "no") as "yes" | "no",
+      krYearsInKorea: krYearsRaw === "" ? null : Number(krYearsRaw),
+      krLastYearIncomeKrw: krIncomeRaw === "" ? null : Number(krIncomeRaw),
+    } : {};
     const isJapan = targetRegion === "japan";
     const jpSalaryRaw = String(fd.get("jpSalaryJpyYearly") ?? "").trim();
     const jpExpRaw = String(fd.get("jpRelatedExpYears") ?? "").trim();
@@ -470,7 +499,7 @@ export default function FormPage() {
         headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
         body: JSON.stringify({
           submissionKey: submissionKey(
-            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers, ...japanAnswers, ...singaporeAnswers, ...malaysiaAnswers },
+            { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers, ...irelandAnswers, ...swedenAnswers, ...uaeAnswers, ...spainAnswers, ...japanAnswers, ...singaporeAnswers, ...malaysiaAnswers, ...southKoreaAnswers },
             new Date().toISOString().slice(0, 10),
           ),
           nationality,
@@ -493,6 +522,7 @@ export default function FormPage() {
           ...japanAnswers,
           ...singaporeAnswers,
           ...malaysiaAnswers,
+          ...southKoreaAnswers,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -533,6 +563,7 @@ export default function FormPage() {
             ...japanAnswers,
             ...singaporeAnswers,
             ...malaysiaAnswers,
+            ...southKoreaAnswers,
           },
         }),
       );
@@ -720,7 +751,7 @@ export default function FormPage() {
                 })}
               </select>
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia. Other regions are coming soon.
+                Live scoring: Canada, UK, USA, Germany, Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia, South Korea. Other regions are coming soon.
               </p>
               {fieldError("targetRegion")}
             </div>
@@ -1355,6 +1386,91 @@ export default function FormPage() {
                     <option value="yes">Yes, last 2 years</option>
                     <option value="no">No</option>
                   </select>
+                </div>
+              </div>
+            ) : null}
+            {targetRegionValue === "south-korea" ? (
+              <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">South Korea questions</p>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  South Korea needs a <strong>job offer in Korea first</strong> — tick the
+                  job-offer box above only for a Korea offer. 2026 pay floor:{" "}
+                  <strong>E-7-1 KRW 31,120,000/year</strong>,{" "}
+                  <strong>E-7-2/E-7-3 KRW 25,890,000/year</strong>. These floors{" "}
+                  <strong>expire 31 December 2026</strong> — review January 2027.
+                  Some jobs have their own pay rule. Spouse cannot work on F-3 family visa alone.
+                </p>
+                <div>
+                  <label htmlFor="krSalaryKrwYearly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Korea offer pay (KRW per YEAR, before tax)</label>
+                  <input id="krSalaryKrwYearly" name="krSalaryKrwYearly" type="number" min={0} step={100000} placeholder="Example: 35000000 — leave blank if no Korea offer" className={inputClass} />
+                  {fieldError("krSalaryKrwYearly")}
+                </div>
+                <div>
+                  <label htmlFor="krE7Type" className="text-sm font-medium text-slate-800 dark:text-slate-200">Which E-7 type is the job? Do not guess.</label>
+                  <select id="krE7Type" name="krE7Type" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — needs a type check</option>
+                    <option value="e7_1">E-7-1 Professional (floor KRW 31,120,000/year)</option>
+                    <option value="e7_2">E-7-2 Semi-professional (floor KRW 25,890,000/year)</option>
+                    <option value="e7_3">E-7-3 General skilled (floor KRW 25,890,000/year)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="krJobListed" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your exact job on Korea&apos;s E-7 job list?</label>
+                  <select id="krJobListed" name="krJobListed" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — check official list, never guess</option>
+                    <option value="yes">Yes, exact job is on the E-7 list</option>
+                    <option value="no">No, not on the list</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="krDegreeRelated" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your degree related to this job?</label>
+                  <select id="krDegreeRelated" name="krDegreeRelated" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know / no degree</option>
+                    <option value="yes">Yes, related subject</option>
+                    <option value="no">No, different subject</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="krDegreeStem" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your degree in science, engineering, tech or maths? (F-2-7 points)</label>
+                  <select id="krDegreeStem" name="krDegreeStem" defaultValue="unknown" className={inputClass}>
+                    <option value="unknown">Don&apos;t know — counts as other field</option>
+                    <option value="yes">Yes, science/engineering/tech/maths</option>
+                    <option value="no">No, other field</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="krRelatedExpYears" className="text-sm font-medium text-slate-800 dark:text-slate-200">Years of experience in the same field as the job</label>
+                  <input id="krRelatedExpYears" name="krRelatedExpYears" type="number" min={0} max={60} placeholder="Example: 5" className={inputClass} />
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Rule: related master, or related bachelor + 1 year, or 5 years related experience.</p>
+                </div>
+                <div>
+                  <label htmlFor="krTopik" className="text-sm font-medium text-slate-800 dark:text-slate-200">Korean level (TOPIK test)</label>
+                  <select id="krTopik" name="krTopik" defaultValue="none" className={inputClass}>
+                    <option value="none">None yet (0 F-2-7 points)</option>
+                    <option value="1">TOPIK 1 (3 points)</option>
+                    <option value="2">TOPIK 2 (5 points)</option>
+                    <option value="3">TOPIK 3 (10 points)</option>
+                    <option value="4">TOPIK 4 (15 points)</option>
+                    <option value="5">TOPIK 5 (20 points)</option>
+                    <option value="6">TOPIK 6 (20 points)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="krInKorea" className="text-sm font-medium text-slate-800 dark:text-slate-200">Are you in Korea now? (F-2-7 is a step-up inside Korea only)</label>
+                  <select id="krInKorea" name="krInKorea" defaultValue="no" className={inputClass}>
+                    <option value="no">No, outside Korea</option>
+                    <option value="yes">Yes, in Korea now</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="krYearsInKorea" className="text-sm font-medium text-slate-800 dark:text-slate-200">Years you have lived in Korea (if in Korea)</label>
+                  <input id="krYearsInKorea" name="krYearsInKorea" type="number" min={0} max={60} placeholder="Example: 3 — leave blank if outside Korea" className={inputClass} />
+                </div>
+                <div>
+                  <label htmlFor="krLastYearIncomeKrw" className="text-sm font-medium text-slate-800 dark:text-slate-200">Last-year income in Korea (KRW per YEAR, from tax paper)</label>
+                  <input id="krLastYearIncomeKrw" name="krLastYearIncomeKrw" type="number" min={0} step={100000} placeholder="Example: 45000000 — leave blank if outside Korea" className={inputClass} />
+                  {fieldError("krLastYearIncomeKrw")}
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">For F-2-7 points only. Use tax income paper, not contract salary.</p>
                 </div>
               </div>
             ) : null}

@@ -27,6 +27,7 @@ import { SPAIN_EVIDENCE, SPAIN_EVIDENCE_REVIEWED_BY } from "./spain-evidence-dat
 import { JAPAN_EVIDENCE, JAPAN_EVIDENCE_REVIEWED_BY } from "./japan-evidence-data";
 import { SINGAPORE_EVIDENCE, SINGAPORE_EVIDENCE_REVIEWED_BY } from "./singapore-evidence-data";
 import { MALAYSIA_EVIDENCE, MALAYSIA_EVIDENCE_REVIEWED_BY } from "./malaysia-evidence-data";
+import { SOUTH_KOREA_EVIDENCE, SOUTH_KOREA_EVIDENCE_REVIEWED_BY } from "./south-korea-evidence-data";
 
 /**
  * Registry of countries whose official evidence rows can be seeded from the
@@ -205,6 +206,15 @@ export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
     checkLabel: "Check Malaysia chances",
     reviewedBy: MALAYSIA_EVIDENCE_REVIEWED_BY,
     evidence: MALAYSIA_EVIDENCE,
+  },
+  {
+    id: "south-korea",
+    name: "South Korea",
+    note: "Official MOJ / HiKorea / law.go.kr / Visa Portal / Work24 rows. After seeding, the full South Korea check stops saying \u201cnot ready\u201d and scores normally. E-7 wage floors expire 31 Dec 2026; review Jan 2027. E-7-4/F-2-R/D-10/E-9 info-only.",
+    checkHref: "/form?region=south-korea",
+    checkLabel: "Check South Korea chances",
+    reviewedBy: SOUTH_KOREA_EVIDENCE_REVIEWED_BY,
+    evidence: SOUTH_KOREA_EVIDENCE,
   },
 ];
 

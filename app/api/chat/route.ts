@@ -20,7 +20,7 @@ import {
 } from '@/lib/result-context';
 import { capChatHistory } from '@/lib/chat-history';
 
-const CONTEXT_REGION_COUNTRIES: Record<string, Array<'Canada' | 'United Kingdom' | 'United States' | 'Australia' | 'New Zealand' | 'Germany' | 'Sweden' | 'Denmark' | 'Norway' | 'Finland' | 'Netherlands' | 'Ireland' | 'United Arab Emirates' | 'Spain' | 'Japan' | 'Singapore' | 'Malaysia'>> = {
+const CONTEXT_REGION_COUNTRIES: Record<string, Array<'Canada' | 'United Kingdom' | 'United States' | 'Australia' | 'New Zealand' | 'Germany' | 'Sweden' | 'Denmark' | 'Norway' | 'Finland' | 'Netherlands' | 'Ireland' | 'United Arab Emirates' | 'Spain' | 'Japan' | 'Singapore' | 'Malaysia' | 'South Korea'>> = {
   canada: ['Canada'],
   uk: ['United Kingdom'],
   usa: ['United States'],
@@ -35,6 +35,7 @@ const CONTEXT_REGION_COUNTRIES: Record<string, Array<'Canada' | 'United Kingdom'
   japan: ['Japan'],
   singapore: ['Singapore'],
   malaysia: ['Malaysia'],
+  'south-korea': ['South Korea'],
 };
 
 async function createStaticChatStreamResponse(
@@ -211,14 +212,14 @@ export async function POST(req: Request) {
     const unsupportedCountries = threadContext.unsupportedCountries;
 
     // ------------------------------------------------------------------------
-    // CASE A1: Explicit unsupported destination (e.g. Portugal, South Korea)
+    // CASE A1: Explicit unsupported destination (e.g. Portugal)
     // Decline deterministically without falsely asking which country they meant.
     // ------------------------------------------------------------------------
     if (isLegalInquiry && detectedCountries.length === 0 && unsupportedCountries.length > 0) {
       const countryListStr = unsupportedCountries.join(', ');
       const refusalText = `Sorry, I cannot share official visa requirements for ${countryListStr} right now because verified government sources for ${countryListStr} are currently unavailable.
 
-To make sure you never get guessed or inaccurate advice, Borderless AI only answers questions for countries where our team has checked official government rules (currently Canada, the UK, the USA, Australia, New Zealand, Germany, the Netherlands, Ireland, Sweden, the UAE (no PR), Spain, Japan, Singapore, and Malaysia (no automatic PR)). Please visit the official government website for ${countryListStr} or talk to a licensed immigration lawyer.`;
+To make sure you never get guessed or inaccurate advice, Borderless AI only answers questions for countries where our team has checked official government rules (currently Canada, the UK, the USA, Australia, New Zealand, Germany, the Netherlands, Ireland, Sweden, the UAE (no PR), Spain, Japan, Singapore, Malaysia (no automatic PR), and South Korea). Please visit the official government website for ${countryListStr} or talk to a licensed immigration lawyer.`;
 
       return await createStaticChatStreamResponse(refusalText, activeThreadId);
     }

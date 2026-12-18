@@ -183,6 +183,28 @@ ${JSON.stringify({
         myWording: profile.myWording,
         myNote: "Malaysia: NO automatic PR from EP/DE Rantau/RP-T/MM2H, never promise or score PR. EP basic salary only from 1 Jun 2026 I RM20,000+, II RM10,000-19,999, III RM5,000-9,999, manufacturing III RM7,000-9,999; allowances/bonus excluded; Malaysian employer applies; succession plan II/III from 1 Jan 2027; spouse cannot work on Dependant Pass. DE Rantau from 1 Dec 2026 tech USD36,000/yr non-tech USD60,000/yr, foreign employer/clients only, contract 3+ months, max 48 months, spouse cannot work, tax may apply. Tech unknown never guess. RP-T conditional only 3y EP+RM15,000+5y exp+qual+2y tax, panel decides, not PR, spouse can work. MM2H/PVP info-only, never score/rank. No government language test found. State exact RM/USD gaps.",
       }
+    : {}),
+  ...(profile.original.targetRegion === "south-korea"
+    ? {
+        krSalaryKrwYearly: profile.original.krSalaryKrwYearly ?? null,
+        krE7Type: profile.original.krE7Type ?? "unknown",
+        krJobListed: profile.original.krJobListed ?? "unknown",
+        krDegreeRelated: profile.original.krDegreeRelated ?? "unknown",
+        krDegreeStem: profile.original.krDegreeStem ?? "unknown",
+        krRelatedExpYears: profile.original.krRelatedExpYears ?? null,
+        krTopik: profile.original.krTopik ?? "none",
+        krInKorea: profile.original.krInKorea ?? "no",
+        krYearsInKorea: profile.original.krYearsInKorea ?? null,
+        krLastYearIncomeKrw: profile.original.krLastYearIncomeKrw ?? null,
+        krFloorKrw: profile.krFloorKrw, krSalaryOk: profile.krSalaryOk,
+        krSalaryGapKrw: profile.krSalaryGapKrw, krNeedsTypeCheck: profile.krNeedsTypeCheck,
+        krFloorExpired: profile.krFloorExpired, krJobListedOk: profile.krJobListedOk,
+        krQualExpOk: profile.krQualExpOk, krQualExpGapYears: profile.krQualExpGapYears,
+        krE7Ok: profile.krE7Ok, krF27Points: profile.krF27Points,
+        krF27Gap80: profile.krF27Gap80, krF27PointsOk: profile.krF27PointsOk,
+        krWording: profile.krWording,
+        krNote: "South Korea: Korean offer first, job on E-7 list (unknown/no never passes, never guess type or listed job). 2026 floors E-7-1 KRW 31,120,000/year, E-7-2/E-7-3 KRW 25,890,000/year, expire 31 Dec 2026, review Jan 2027; some jobs have their own pay rule. Degree rule: related master+, related bachelor+1y related exp, or 5y related exp. Employer company checks unscored. F-2-7 step-up ONLY if in Korea: common points given, pass 80, label before bonus up to +40, category gate unscored. E-7-4/F-2-R/D-10/E-9 info-only, never score/rank. Spouse cannot work on F-3 alone. F-5 PR about 2x GNI about KRW 105M/year + Korean test, no promise, never score PR. Fees USD 60 visa 91+ days, KRW 100,000 change of status. Pakistan EPS real, India not on EPS list, E-9 for India is scam. State exact KRW/points gaps.",
+      }
     : {})
 }, null, 2)}
 

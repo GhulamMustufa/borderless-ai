@@ -351,24 +351,24 @@ export const REGIONS: RegionMeta[] = [
     ],
   },
   {
-    id: "jp-kr",
+    id: "south-korea",
     name: "South Korea",
     countries: ["South Korea"],
-    shortDescription: "South Korea is coming soon \u2014 not scored yet. Japan has its own checker. Read the guide for now.",
+    shortDescription: "Korean job offer first. E-7 pay floor KRW 31,120,000/year professional, KRW 25,890,000 semi/general skilled (2026, expires 31 Dec 2026). F-2-7 points step-up inside Korea only.",
     cost: "Medium",
     difficulty: "Hard",
     speed: "Medium",
     bestFor:
-      "Engineers and technical workers willing to learn Korean. Live scoring is coming soon, no date yet.",
+      "Skilled workers with a job offer in Korea for a job on the E-7 list, paid at or above the 2026 floor. Japan has its own checker.",
     pros: [
-      "Steady hiring in manufacturing, engineering, and IT",
-      "Safe cities and stable major employers",
-      "Points-based tracks reward highly skilled workers",
+      "Clear pay floor: E-7-1 KRW 31,120,000/year, E-7-2/E-7-3 KRW 25,890,000/year in 2026",
+      "F-2-7 points residence is a real step-up inside Korea: 80 points, shown before bonus up to +40",
+      "Pakistan is an official EPS sending country for E-9 factory/farm work (info-only, government selection)",
     ],
     cons: [
-      "Coming soon in Borderless \u2014 no score yet, do not rely on a guess",
-      "Korean language skills are a major hurdle for jobs and daily life",
-      "Local workplace culture can take time to adjust to",
+      "No Korean employer or job not on the E-7 list = no E-7; some jobs have their own pay rule",
+      "Pay floors expire 31 Dec 2026 — review January 2027, do not rely on old numbers after that",
+      "Spouse cannot work on F-3 family visa; PR (F-5) needs about KRW 105 million/year income plus Korean test, no promise",
     ],
   },
   {
@@ -493,6 +493,7 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   japan: { targetRegion: "japan", label: "Japan" },
   singapore: { targetRegion: "singapore", label: "Singapore" },
   malaysia: { targetRegion: "malaysia", label: "Malaysia" },
+  "south-korea": { targetRegion: "south-korea", label: "South Korea" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany (EU Blue Card only)" },
   netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
@@ -500,7 +501,8 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   usa: { targetRegion: "usa", label: "USA" },
   // Legacy id from before Malaysia got its own checker.
   "sg-my": { targetRegion: "malaysia", label: "Malaysia" },
-  "jp-kr": { targetRegion: "jp-kr", label: "South Korea" },
+  // Legacy id from before South Korea got its own checker (Japan already live).
+  "jp-kr": { targetRegion: "south-korea", label: "South Korea" },
   "easy-entry": { targetRegion: "easy-entry", label: "Easy Entry Countries" },
   latam: { targetRegion: "latam", label: "Latin America" },
   "eastern-europe": { targetRegion: "eastern-europe", label: "Eastern Europe & Caucasus" },
@@ -524,6 +526,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "japan",
   "singapore",
   "malaysia",
+  "south-korea",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */

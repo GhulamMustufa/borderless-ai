@@ -79,13 +79,13 @@ describe("Malaysia RP-T conditional only, never PR", () => {
     expect(JSON.stringify(ps).toLowerCase()).not.toContain("mm2h");
   });
 });
-describe("Malaysia wiring 14 live honest", () => {
-  it("14 live, 8 coming, 22 regions, legacy sg-my maps to Malaysia", () => {
-    expect(CERTIFIED_TARGET_REGIONS.size).toBe(14);
+describe("Malaysia wiring 15 live honest", () => {
+  it("15 live, 7 coming, 22 regions, legacy sg-my maps to Malaysia", () => {
+    expect(CERTIFIED_TARGET_REGIONS.size).toBe(15);
     expect(CERTIFIED_TARGET_REGIONS.has("malaysia" as never)).toBe(true);
     expect(REGIONS).toHaveLength(22);
     const live=REGIONS.filter(r=>{const m=EXPLORE_TO_FORM_REGION_MAP[r.id];return m&&CERTIFIED_TARGET_REGIONS.has(m.targetRegion);});
-    expect(live).toHaveLength(14); expect(REGIONS.length-live.length).toBe(8);
+    expect(live).toHaveLength(15); expect(REGIONS.length-live.length).toBe(7);
     expect(resolveRegionCountries("malaysia")).toEqual(["Malaysia"]);
     expect(EXPLORE_TO_FORM_REGION_MAP["sg-my"].targetRegion).toBe("malaysia");
     expect(detectUnsupportedCountryFromQuery("What are visa requirements to work in Malaysia?")).toEqual([]);
@@ -94,13 +94,13 @@ describe("Malaysia wiring 14 live honest", () => {
   });
   it("country page honesty FAQ5", () => {
     const p=COUNTRY_PAGES.find(x=>x.slug==="malaysia-work-visa-eligibility-checker");
-    expect(p?.regionParam).toBe("malaysia"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(14);
+    expect(p?.regionParam).toBe("malaysia"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(15);
     const t=JSON.stringify(p).toLowerCase();
     for(const s of ["rm20,000","rm10,000","rm19,999","rm5,000","rm9,999","rm7,000","1 june 2026","basic salary","usd36,000","usd60,000","1 december 2026","foreign employer","3 months","rm15,000","residence pass-talent","not permanent residence","no automatic pr","mm2h","silver","only platinum","spouse cannot work","no government language test","succession","1 january 2027","rm2,160","rm1,080","scam"]) expect(t).toContain(s);
   });
   it("compare unknown null needs info, current scored", () => {
     const cards=compareCountries({...base,targetRegion:"canada"});
-    expect(cards).toHaveLength(14);
+    expect(cards).toHaveLength(15);
     const my=cards.find(c=>c.country==="Malaysia")!;
     expect(my.basicFit).toBeNull(); expect(my.needsInfo).toMatch(/Malaysia.*needs|needs.*Malaysia/i);
     expect(my.needsInfo).toMatch(/no automatic pr/i);

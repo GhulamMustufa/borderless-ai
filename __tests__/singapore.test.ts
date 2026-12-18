@@ -90,12 +90,12 @@ describe("Singapore S Pass ladders + family gate", () => {
   });
 });
 describe("Singapore wiring", () => {
-  it("14 live, 8 coming, 22 regions, Malaysia now live PR20", () => {
-    expect(CERTIFIED_TARGET_REGIONS.size).toBe(14);
+  it("15 live, 7 coming, 22 regions, South Korea now live PR21", () => {
+    expect(CERTIFIED_TARGET_REGIONS.size).toBe(15);
     expect(CERTIFIED_TARGET_REGIONS.has("singapore")).toBe(true);
     expect(REGIONS).toHaveLength(22);
     const live = REGIONS.filter(r=>{const m=EXPLORE_TO_FORM_REGION_MAP[r.id];return m&&CERTIFIED_TARGET_REGIONS.has(m.targetRegion);});
-    expect(live).toHaveLength(14); expect(REGIONS.length-live.length).toBe(8);
+    expect(live).toHaveLength(15); expect(REGIONS.length-live.length).toBe(7);
     expect(resolveRegionCountries("singapore")).toEqual(["Singapore"]);
     const my = REGIONS.find(r=>r.id==="malaysia");
     expect(my?.countries).toEqual(["Malaysia"]); expect(my?.name).toMatch(/Malaysia/);
@@ -105,14 +105,14 @@ describe("Singapore wiring", () => {
   });
   it("country page honesty", () => {
     const p = COUNTRY_PAGES.find(x=>x.slug==="singapore-work-visa-eligibility-checker");
-    expect(p?.regionParam).toBe("singapore"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(14);
+    expect(p?.regionParam).toBe("singapore"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(15);
     const t = JSON.stringify(p).toLowerCase();
     for (const s of ["s$6,000","s$11,500","s$6,600","s$12,700","40 points","self-assessment tool","s$22,500","s$105","s$225","14","no english test","discretionary","never promise","tech.pass","27 january 2027","one pass","s$650","scam"]) expect(t).toContain(s);
     expect(t).not.toContain("pass compass"); expect(t).not.toContain("you pass");
   });
   it("compare unknown needs SG offer+salary, null, not above scored; current scored", () => {
     const cards = compareCountries({...base, targetRegion:"canada"});
-    expect(cards).toHaveLength(14);
+    expect(cards).toHaveLength(15);
     const sg = cards.find(c=>c.country==="Singapore")!;
     expect(sg.basicFit).toBeNull(); expect(sg.needsInfo).toMatch(/Singapore.*job offer.*salary|needs a Singapore job offer/i);
     const scored = cards.filter(c=>c.basicFit!=null);
