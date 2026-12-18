@@ -113,6 +113,9 @@ export async function POST(req: Request) {
           seInsuranceUnion: d.seInsuranceUnion ?? "unknown",
         }
       : {}),
+    ...(d.targetRegion === "uae"
+      ? { aeSalaryAedMonthly: d.aeSalaryAedMonthly ?? null, aeMohreLevel: d.aeMohreLevel ?? "unknown", aeAlreadyInUae: d.aeAlreadyInUae ?? "no" }
+      : {}),
     ...(d.targetRegion === "ireland"
       ? {
           ieSalaryEurYearly: d.ieSalaryEurYearly ?? null,

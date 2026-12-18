@@ -28,7 +28,7 @@ const homeJsonLd = [
     name: "Borderless AI",
     url: BASE_URL,
     description:
-      "Borderless AI — Free Visa Checker. Check if you can apply, using official government rules. Live scoring for 9 countries, 9 more coming soon. By Ghulam Mustafa / GM Labs.",
+      "Borderless AI — Free Visa Checker. Check if you can apply, using official government rules. Live scoring for 10 countries, 9 more coming soon. By Ghulam Mustafa / GM Labs.",
   },
   {
     "@context": "https://schema.org",
@@ -59,10 +59,11 @@ const REGIONS: Record<string, string> = {
   "new-zealand": "🇳🇿 New Zealand",
   ireland: "🇮🇪 Ireland",
   sweden: "🇸🇪 Sweden",
+  uae: "🇦🇪 UAE (No PR)",
   "germany-nordics": "🇩🇪 Germany (EU Blue Card)",
   netherlands: "🇳🇱 Netherlands",
   "southern-europe": "🇪🇸 Portugal & Spain Nomad",
-  "middle-east": "🇦🇪 UAE Golden Visa",
+  "middle-east": "🌙 Middle East (Saudi, Qatar…)",
   usa: "🇺🇸 United States",
   "sg-my": "🇸🇬 Singapore & Malaysia",
   "jp-kr": "🇯🇵 Japan & South Korea",
@@ -76,7 +77,7 @@ const REGIONS: Record<string, string> = {
 const STEPS = [
   {
     title: "1. Answer a few questions",
-    text: "Country, age, degree, work experience, English score, and savings. About 2 minutes, no account. Netherlands, New Zealand, Ireland, and Sweden ask a few extra job questions.",
+    text: "Country, age, degree, work experience, English score, and savings. About 2 minutes, no account. Netherlands, New Zealand, Ireland, Sweden, and UAE ask a few extra job questions.",
   },
   {
     title: "2. See your full check score",
@@ -103,7 +104,7 @@ const FAQS = [
   },
   {
     q: "Where do your visa rules come from?",
-    a: "Official government immigration websites, including Canada (IRCC), the UK (GOV.UK), Germany (BAMF / Make it in Germany), Australia (Home Affairs), New Zealand (INZ), the Netherlands (IND), Ireland (DETE / ISD), Sweden (Migrationsverket), and the US (USCIS). Rules change, so always check the linked government page before you apply.",
+    a: "Official government immigration websites, including Canada (IRCC), the UK (GOV.UK), Germany (BAMF / Make it in Germany), Australia (Home Affairs), New Zealand (INZ), the Netherlands (IND), Ireland (DETE / ISD), Sweden (Migrationsverket), UAE (u.ae / ICP / GDRFA — no PR), and the US (USCIS). Rules change, so always check the linked government page before you apply.",
   },
 ];
 
@@ -287,7 +288,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 text-center">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Destinations</h2>
         <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500 dark:text-slate-400">
-          Live scoring is ready for 9 countries. The other 9 are coming soon — read the guide for now. No date yet.
+          Live scoring is ready for 10 countries. The other 9 are coming soon — read the guide for now. No date yet.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {Object.entries(REGIONS).map(([id, label]) => {
@@ -311,7 +312,9 @@ export default function Home() {
                               ? "/ireland-work-visa-eligibility-checker"
                               : id === "sweden"
                                 ? "/sweden-work-visa-eligibility-checker"
-                                : null;
+                                : id === "uae"
+                                  ? "/uae-work-visa-eligibility-checker"
+                                  : null;
             const chipClass = live
               ? "rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs"
               : "rounded-full border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400";

@@ -10,6 +10,7 @@ const REGIONS = [
   "new-zealand",
   "ireland",
   "sweden",
+  "uae",
   "southern-europe",
   "middle-east",
   "usa",
@@ -73,6 +74,9 @@ export const profileSchema = z
     seContractMonths: z.coerce.number().int().min(0).max(600).nullable().optional(),
     seExemptOccupation: z.enum(["yes", "no", "unknown"]).optional(),
     seInsuranceUnion: z.enum(["yes", "no", "unknown"]).optional(),
+    aeSalaryAedMonthly: z.coerce.number().min(0).max(10_000_000).nullable().optional(),
+    aeMohreLevel: z.enum(["1", "2", "3", "4_5", "unknown"]).optional(),
+    aeAlreadyInUae: z.enum(["yes", "no"]).optional(),
     submissionKey: z.string().max(64).optional(),
   })
   .superRefine((val, ctx) => {

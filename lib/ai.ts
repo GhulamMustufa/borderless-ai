@@ -99,6 +99,17 @@ ${JSON.stringify({
         seBlueCardGapSek: profile.seBlueCardGapSek,
         seNote: "If salary is below a gate, state the exact SEK gap. Exempt=unknown means use SEK 34,470 gate and needs list check, never guess exemption. Collective-agreement salary level, insurance and union comment are employer blockers. No degree/language/age/savings scoring for ordinary work permit. Fees: work permit SEK 2,200, EU Blue Card SEK 2,000.",
       }
+    : {}),
+  ...(profile.original.targetRegion === "uae"
+    ? {
+        aeSalaryAedMonthly: profile.original.aeSalaryAedMonthly ?? null,
+        aeMohreLevel: profile.original.aeMohreLevel ?? "unknown",
+        aeAlreadyInUae: profile.original.aeAlreadyInUae ?? "no",
+        aeStandardOk: profile.aeStandardOk, aeGreenOk: profile.aeGreenOk,
+        aeGreenGapAed: profile.aeGreenGapAed, aeGoldenOk: profile.aeGoldenOk,
+        aeGoldenGapAed: profile.aeGoldenGapAed, aeFamilySalaryOk: profile.aeFamilySalaryOk,
+        aeNote: "UAE has NO PR through work routes — say plainly, goal=PR is weak fit. Standard: employer applies, no invented salary/degree/English. Green AED 15,000 level1-3 bachelor. Golden AED 30,000 level1-2 bachelor (MOFA+ADDED, check ICP/GDRFA emirate). State exact AED gaps. Level unknown never passes.",
+      }
     : {})
 }, null, 2)}
 

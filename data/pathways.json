@@ -324,24 +324,6 @@
     ]
   },
   {
-    "id": "ae-golden-visa",
-    "region": "middle-east",
-    "country": "United Arab Emirates",
-    "name": "Golden Visa",
-    "shortDescription": "Long-term 10-year residence visa for high-earning professionals, investors, and top students.",
-    "requirements": [
-      {
-        "id": "req-ae-salary",
-        "type": "hard",
-        "description": "Monthly salary of at least 30,000 AED (~$8,100 USD) for professionals.",
-        "pointsAwarded": 60,
-        "resolutionActionName": "Meet the minimum monthly salary requirement",
-        "actionMetrics": { "cost": 1, "time": 5, "difficulty": 5, "certainty": 3 },
-        "condition": { "operator": ">=", "field": "original.savingsUsd", "value": 8100 }
-      }
-    ]
-  },
-  {
     "id": "jp-highly-skilled",
     "region": "jp-kr",
     "country": "Japan",
@@ -924,5 +906,212 @@
           }
         }
       ]
-    }
+    },
+  {
+    "id": "ae-standard-employment",
+    "region": "uae",
+    "country": "United Arab Emirates",
+    "name": "UAE Standard Employment Visa",
+    "shortDescription": "2-year work residence, employer applies. No official salary, degree or English test found — none invented. No PR through this route.",
+    "requirements": [
+      {
+        "id": "req-ae-std-offer",
+        "type": "hard",
+        "description": "A UAE job offer — the employer applies for your work permit and visa. No offer = no route. Never pay an agent for a UAE visa.",
+        "pointsAwarded": 70,
+        "resolutionActionName": "Get a signed job offer from a real UAE employer",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "aeOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-ae-std-age",
+        "type": "hard",
+        "description": "Age 18 or over for the standard work permit.",
+        "pointsAwarded": 30,
+        "resolutionActionName": "Wait until you are 18 or check another route",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "aeStandardOk",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "ae-green-skilled",
+    "region": "uae",
+    "country": "United Arab Emirates",
+    "name": "UAE Green Visa (Skilled Workers)",
+    "shortDescription": "5-year self-sponsored residence. Valid UAE contract + MoHRE level 1-3 + bachelor's degree + AED 15,000/month. No PR.",
+    "requirements": [
+      {
+        "id": "req-ae-green-offer",
+        "type": "hard",
+        "description": "A valid UAE employment contract. Self-sponsored means residence, not the job.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Get a UAE job contract first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "aeOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-ae-green-salary",
+        "type": "hard",
+        "description": "Monthly salary in your UAE contract at least AED 15,000 (verified ICP + GDRFA). Check how your emirate counts salary — basic or total is not stated.",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Reach AED 15,000/month in your UAE contract",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "aeGreenOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-ae-green-degree",
+        "type": "hard",
+        "description": "Bachelor's degree or equivalent.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Complete a bachelor's degree or use the standard route",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "aeDegreeOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-ae-green-level",
+        "type": "hard",
+        "description": "MoHRE skill level 1, 2 or 3 on your permit. Don't know never passes — check your permit/offer.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Check your MoHRE level on your permit or offer",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "aeLevelGreenOk",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "ae-golden-skilled",
+    "region": "uae",
+    "country": "United Arab Emirates",
+    "name": "UAE Golden Visa (Skilled Professionals)",
+    "shortDescription": "10-year residence for skilled professionals: contract + MoHRE level 1-2 + bachelor's + AED 30,000/month (official MOFA + Abu Dhabi ADDED; check ICP/GDRFA for your emirate). No PR.",
+    "requirements": [
+      {
+        "id": "req-ae-golden-offer",
+        "type": "hard",
+        "description": "A valid UAE employment contract.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Get a UAE job contract first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "aeOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-ae-golden-salary",
+        "type": "hard",
+        "description": "Monthly salary at least AED 30,000 (official MOFA + ADDED; check ICP/GDRFA for your emirate).",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Reach AED 30,000/month or use Green/standard route",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "aeGoldenOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-ae-golden-degree",
+        "type": "hard",
+        "description": "Bachelor's degree or equivalent (attested in Abu Dhabi detail).",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Show your attested bachelor's degree",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "aeDegreeOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-ae-golden-level",
+        "type": "hard",
+        "description": "MoHRE level 1 (managers/executives) or 2 (professionals). Level 3 does not fit Golden skilled.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Check your MoHRE level — Golden needs level 1 or 2",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "aeLevelGoldenOk",
+          "value": true
+        }
+      }
+    ]
+  }
 ]

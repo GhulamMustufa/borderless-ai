@@ -141,6 +141,27 @@ export const REGIONS: RegionMeta[] = [
     ],
   },
   {
+    id: "uae",
+    name: "UAE",
+    countries: ["United Arab Emirates"],
+    shortDescription: "Job-first country: employer applies. Green Visa AED 15,000/month. No PR.",
+    cost: "Low",
+    difficulty: "Easy",
+    speed: "Fast",
+    bestFor:
+      "Workers with a UAE job offer. Green Visa (5 years) needs AED 15,000/month, bachelor's degree and MoHRE level 1-3. No PR through these routes.",
+    pros: [
+      "Standard work visa is employer-led; no official salary, degree or English test found",
+      "Green Visa 5 years self-sponsored residence at AED 15,000/month; Golden skilled 10 years at AED 30,000/month",
+      "Family can join at AED 4,000/month sponsor salary (or AED 3,000 + accommodation)",
+    ],
+    cons: [
+      "No PR and no citizenship path through these work routes — weak fit if your goal is PR",
+      "No UAE job offer = no route; employer applies, never pay an agent for a visa",
+      "Dubai (GDRFA), other emirates (ICP) and free zones differ — check your emirate",
+    ],
+  },
+  {
     id: "germany-nordics",
     name: "Germany",
     countries: ["Germany"],
@@ -206,8 +227,8 @@ export const REGIONS: RegionMeta[] = [
   {
     id: "middle-east",
     name: "Middle East",
-    countries: ["UAE", "Saudi Arabia", "Qatar", "Oman", "Bahrain", "Kuwait"],
-    shortDescription: "Fast work visas once hired, though permanent stay is rare.",
+    countries: ["Saudi Arabia", "Qatar", "Oman", "Bahrain", "Kuwait"],
+    shortDescription: "Saudi Arabia, Qatar, Oman, Bahrain and Kuwait. UAE has its own checker. Fast work visas once hired, though permanent stay is rare.",
     cost: "Low",
     difficulty: "Easy",
     speed: "Fast",
@@ -404,6 +425,7 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   "new-zealand": { targetRegion: "new-zealand", label: "New Zealand" },
   ireland: { targetRegion: "ireland", label: "Ireland" },
   sweden: { targetRegion: "sweden", label: "Sweden" },
+  uae: { targetRegion: "uae", label: "UAE" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany (EU Blue Card only)" },
   netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
@@ -429,6 +451,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "new-zealand",
   "ireland",
   "sweden",
+  "uae",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */

@@ -9,6 +9,7 @@ export type TargetRegion =
   | "new-zealand"
   | "ireland"
   | "sweden"
+  | "uae"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -62,6 +63,10 @@ export type VisaProfile = {
   seContractMonths?: number | null;
   seExemptOccupation?: "yes" | "no" | "unknown";
   seInsuranceUnion?: "yes" | "no" | "unknown";
+  // UAE-only answers (asked only when UAE is selected).
+  aeSalaryAedMonthly?: number | null;
+  aeMohreLevel?: "1" | "2" | "3" | "4_5" | "unknown";
+  aeAlreadyInUae?: "yes" | "no";
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -125,6 +130,12 @@ export type NormalizedProfile = {
   seBlueContractOk?: boolean;
   seBlueQualOk?: boolean;
   seBlueCardOk?: boolean;
+  // Derived UAE fixed-rules flags (lib/uae.ts).
+  aeOfferOk?: boolean; aeSalaryKnown?: boolean; aeDegreeOk?: boolean;
+  aeLevelGreenOk?: boolean; aeLevelGoldenOk?: boolean; aeLevelNeedsCheck?: boolean;
+  aeStandardOk?: boolean; aeGreenOk?: boolean; aeGreenGapAed?: number;
+  aeGoldenOk?: boolean; aeGoldenGapAed?: number;
+  aeFamilySalaryOk?: boolean; aePrGoalWeakFit?: boolean;
 };
 
 export type VisaOption = {

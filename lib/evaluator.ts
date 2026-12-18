@@ -117,6 +117,9 @@ export function findMatchingDomainPathway(
   if (/\bswedish work permit\b|\bsweden work permit\b/i.test(nameLower)) {
     return sameCountry.find((p) => p.id === "se-work-permit");
   }
+  if (/\bgreen visa\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "ae-green-skilled");
+  if (/\bgolden visa\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "ae-golden-skilled");
+  if (/\bstandard employment\b|\buae work\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "ae-standard-employment");
 
   return sameCountry.find(
     (p) => nameLower.includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(nameLower)

@@ -155,16 +155,16 @@ const SOURCES: RagSource[] = [
 - Most Southern EU work visas require job offer + recognized qualifications + local language B1+`,
   },
   {
-    id: "uae-mohre",
-    region: "middle-east",
-    title: "UAE Ministry of Human Resources and Emiratisation",
-    url: "https://www.mohre.gov.ae/",
-    summary: "Employer-led labor pathways and work permit compliance guidance in UAE.",
-    criteria: `- UAE Golden Visa: investors (AED 2M+), outstanding graduates, or skilled professionals (min AED 30K/month)
-- Standard work permit: employer-sponsored; employer must be registered with MOHRE
-- No IELTS requirement for work permits; English widely sufficient for corporate roles in UAE
-- Pakistani nationals: visa-on-arrival not available; prior employment contract required
-- Typical processing: 2–4 weeks for standard work permit with complete employer sponsorship`,
+    id: "uae-official",
+    region: "uae",
+    title: "UAE u.ae / ICP / GDRFA Work Residence",
+    url: "https://icp.gov.ae/en/green-residency",
+    summary: "Official UAE standard, Green and Golden skilled rules. No PR.",
+    criteria: `- Job-first, NO PR: Standard 2 years employer applies, no official salary/degree/English rule found
+- Green skilled 5 years: UAE contract + MoHRE level 1-3 + bachelor's + AED 15,000/month (ICP+GDRFA verified)
+- Golden skilled 10 years: contract + level 1-2 + bachelor's + AED 30,000/month (MOFA+ADDED official; check ICP/GDRFA for your emirate)
+- Family sponsor AED 4,000/month or AED 3,000 + accommodation. Dubai GDRFA, other emirates ICP, free zones differ
+- Never pay an agent for a visa; signed offer first, employer applies`,
   },
   {
     id: "travel-state-us-visa",

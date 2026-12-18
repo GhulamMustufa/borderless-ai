@@ -102,15 +102,15 @@ describe("New Zealand SMC points (exact)", () => {
 });
 
 describe("Australia / New Zealand split", () => {
-  it("9 live, 9 coming soon, 18 regions (Sweden added PR15)", () => {
-    expect(CERTIFIED_TARGET_REGIONS.size).toBe(9);
+  it("10 live, 9 coming soon, 19 regions (Sweden added PR15)", () => {
+    expect(CERTIFIED_TARGET_REGIONS.size).toBe(10);
     expect(CERTIFIED_TARGET_REGIONS.has("new-zealand")).toBe(true);
-    expect(REGIONS).toHaveLength(18);
+    expect(REGIONS).toHaveLength(19);
     const live = REGIONS.filter((r) => {
       const m = EXPLORE_TO_FORM_REGION_MAP[r.id];
       return m && CERTIFIED_TARGET_REGIONS.has(m.targetRegion);
     });
-    expect(live).toHaveLength(9);
+    expect(live).toHaveLength(10);
   });
 
   it("old anz / australia-new-zealand links map to Australia only; NZ separate", () => {
@@ -149,17 +149,17 @@ describe("Australia / New Zealand split", () => {
     expect(nz).toBeTruthy();
     expect(nz?.regionParam).toBe("new-zealand");
     expect(nz?.faqs).toHaveLength(5);
-    expect(COUNTRY_PAGES).toHaveLength(9);
+    expect(COUNTRY_PAGES).toHaveLength(10);
     const au = COUNTRY_PAGES.find((p) => p.country === "Australia");
     expect(JSON.stringify(au)).not.toMatch(/does not promise a separate New Zealand|labelled Australia \/ New Zealand/);
   });
 });
 
 describe("New Zealand compare + evidence registry", () => {
-  it("compare from another country: 9 cards, NZ needs offer/pay, no fake number", () => {
+  it("compare from another country: 10 cards, NZ needs offer/pay, no fake number", () => {
     const canada: VisaProfile = { ...base, targetRegion: "canada", hasJobOffer: false };
     const cards = compareCountries(canada);
-    expect(cards).toHaveLength(9);
+    expect(cards).toHaveLength(10);
     const nz = cards.find((c) => c.country === "New Zealand");
     expect(nz?.basicFit).toBeNull();
     expect(nz?.needsInfo).toMatch(/needs.*NZ|New Zealand job offer/i);
