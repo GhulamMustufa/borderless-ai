@@ -11,6 +11,7 @@ export type TargetRegion =
   | "sweden"
   | "uae"
   | "spain"
+  | "japan"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -78,6 +79,15 @@ export type VisaProfile = {
   esRemoteMonths?: number | null;
   esSpanishClientsShare?: "none" | "up_to_20" | "over_20";
   esFamilyCount?: number | null;
+  // Japan-only answers.
+  jpSalaryJpyYearly?: number | null;
+  jpJobType?: "engineer" | "humanities" | "international" | "international_graduate" | "research" | "management" | "other";
+  jpDegreeRelated?: "yes" | "no";
+  jpRelatedExpYears?: number | null;
+  jpJlpt?: "none" | "n5_n3" | "n2" | "n1";
+  jpJapaneseDegree?: "yes" | "no";
+  jpListedUniversity?: "yes" | "no" | "unknown";
+  jpMba?: "yes" | "no";
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -153,6 +163,14 @@ export type NormalizedProfile = {
   esRemoteOk?: boolean; esTeleThresholdEur?: number; esTeleIncomeOk?: boolean;
   esTeleGapEur?: number; esTeleMonthsOk?: boolean; esTeleQualOk?: boolean;
   esTeleClientsOk?: boolean; esTeleOk?: boolean;
+  jpOfferOk?: boolean; jpSalaryKnown?: boolean; jpSalaryFloorOk?: boolean;
+  jpSalaryGapJpy?: number; jpJobTypeOk?: boolean; jpQualOk?: boolean;
+  jpEngineerOk?: boolean; jpDegreePoints?: number; jpExpPoints?: number;
+  jpAgePoints?: number; jpSalaryPoints?: number; jpJlptPoints?: number;
+  jpJapaneseDegreePoints?: number; jpListedPoints?: number;
+  jpHspPoints?: number; jpHspGap70?: number; jpHspGap80?: number;
+  jpHspPoints70?: boolean; jpHspOk?: boolean; jpHsp80Ok?: boolean;
+  jpHspBand?: "80" | "70" | "below";
 };
 
 export type VisaOption = {

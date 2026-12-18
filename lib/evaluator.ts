@@ -122,6 +122,8 @@ export function findMatchingDomainPathway(
   if (/\bstandard employment\b|\buae work\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "ae-standard-employment");
   if (/\bteleworker\b|\bdigital nomad\b/i.test(nameLower) && /spain/i.test(nameLower)) return sameCountry.find((p) => p.id === "es-teleworker");
   if (/\bblue card\b/i.test(nameLower) && /spain/i.test(nameLower)) return sameCountry.find((p) => p.id === "es-eu-blue-card");
+  if (/\bhighly skilled\b|\bhsp\b/i.test(nameLower) && /japan/i.test(nameLower)) return sameCountry.find((p) => p.id === "jp-hsp");
+  if (/\bengineer\b|\bgijinkoku\b/i.test(nameLower) && /japan/i.test(nameLower)) return sameCountry.find((p) => p.id === "jp-engineer");
 
   return sameCountry.find(
     (p) => nameLower.includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(nameLower)

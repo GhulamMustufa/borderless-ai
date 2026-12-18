@@ -37,7 +37,8 @@ export type CountryPageData = {
 // salary gate SEK 34,470/month from 16 Jun 2026 (median resets each June,
 // Blue Card SEK 53,625 resets yearly around July — review Jun/Jul 2027). UAE content
 // from official u.ae/ICP/GDRFA/MOFA/ADDED researched 19 Dec 2026; NO PR. Spain
-// official UGE/BOE/INE researched 19 Dec 2026; PAC salary UNKNOWN info-only.
+// official UGE/BOE/INE researched 19 Dec 2026; PAC salary UNKNOWN info-only. Japan
+// official ISA/MOJ researched 19 Dec 2026; J-Find/J-Skip info-only, PR tighten 1 Apr 2027.
 export const COUNTRY_PAGES: CountryPageData[] = [
   {
     slug: "canada-visa-eligibility-checker",
@@ -1148,6 +1149,91 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       { q: "Is there PR and citizenship in Spain?", a: "Permanent residence is possible after 5 years legal continuous residence if absence limits are met — not automatic. Citizenship for Pakistan/India is 10 years residence plus Spanish A2 and a civics test. Spain is not a fast-passport country for you." },
       { q: "Do I need Spanish to enter?", a: "No Spanish test is listed for Blue Card or teleworker entry. You will need Spanish for daily life, most jobs, documents in Spanish, and citizenship (DELE A2). Start learning early." },
       { q: "What is the PAC route?", a: "PAC national is another highly-qualified route. It is info-only here because its exact 2026 salary was not read on an official page in our research. We show no number and no score until that official amount is captured. Check UGE." },
+    ],
+  },
+  {
+    slug: "japan-work-visa-eligibility-checker",
+    country: "Japan",
+    flag: "🇯🇵",
+    regionParam: "japan",
+    updated: "19 December 2026",
+    h1: "Japan Work Visa Eligibility Checker for Skilled Workers",
+    title: "Japan Work Visa Eligibility Checker — Free Engineer & HSP 70 Points Check",
+    description:
+      "Free Japan checker. Engineer route hard rules, HSP 70 points with salary \u00a53,000,000/year floor, 80 points band. PR 10 years, 70\u21923 years, 80\u21921 year. Official ISA links.",
+    intro:
+      "Japan is job-offer first: no Japanese employer, no Engineer or HSP route. Engineer is a hard-rule check. Highly Skilled Professional (HSP) adds real points \u2014 70 points to pass, 80 points for the fastest PR road. J-Find and J-Skip are info-only here, never scored. Free check, about 2 minutes, no account, no card.",
+    whoFor:
+      "Best for skilled workers with a Japanese offer and a degree related to the job (or 10 years related experience), who want to know if they also reach 70 HSP points.",
+    routes: [
+      {
+        name: "Japan Engineer / Specialist in Humanities / International Services",
+        whoFits: "Engineers, IT and office specialists, translators and teachers with a contract in Japan.",
+        requirements: [
+          "Job offer or contract from an organisation in Japan; stay 5, 3, 1 years or 3 months",
+          "Degree in a subject related to the job, or 10+ years related experience",
+          "International services (translation, teaching, trade): 3+ years related experience \u2014 graduate translators/teachers need no experience",
+          "Pay at least equal to a Japanese worker in the same job \u2014 no fixed yen minimum for this route",
+        ],
+        blockers: [
+          "No Japanese employer yet \u2014 this route cannot start; never pay for a job offer",
+          "Degree subject does not match the job and related experience is under 10 years",
+          "Simple work does not fit \u2014 duties must need specialist knowledge",
+        ],
+        documents: ["Contract showing duties and yearly pay in yen", "Degree or related-experience proof", "Employer documents (category 1-4 decides how many)", "Certificate of Eligibility (COE) filed by employer in Japan, then visa at embassy"],
+        waitNote: "COE has no ISA fee; standard processing 1-3 months. From 1 October 2026, change/extension fees are \u00a510,000-\u00a575,000 by period granted. Spouse on Dependent status: no work by default, max 28 hours/week with permission.",
+        official: { title: "ISA Engineer status — Immigration Services Agency", url: "https://www.moj.go.jp/isa/applications/status/gijinkoku.html" },
+      },
+      {
+        name: "Japan Highly Skilled Professional (i)(b) — 70 points",
+        whoFits: "Same specialist job as above, with high points. HSP is not a separate job \u2014 you must fit the Engineer rules first.",
+        requirements: [
+          "70 points to pass; 80 points is the faster-PR band; salary at least \u00a53,000,000/year even at 70 points",
+          "Degree: bachelor 10, master 20, doctorate 30, MBA/MOT +5; related experience 3/5/7/10 years = 5/10/15/20",
+          "Age: up to 29 = 15, 30-34 = 10, 35-39 = 5; salary points depend on salary and age together",
+          "JLPT N2 +10, N1 +15 (N2 not added with Japanese-degree points); Japanese degree +10; listed university +10 only if you answer yes",
+        ],
+        blockers: [
+          "Salary below \u00a53,000,000/year blocks HSP even with 70 points",
+          "Same salary gives fewer points when you are older \u2014 at 40+, salary under \u00a58,000,000 gives 0 salary points",
+          "Employer and research bonus points are not counted in your score \u2014 employer must prove them",
+        ],
+        documents: ["Points proof: degree, related experience, salary in contract", "JLPT certificate if you claim N2/N1 points", "Listed-university proof if you claim +10 \u2014 unknown counts as 0"],
+        waitNote: "5-year stay. Spouse can work in specialist jobs without normal degree/experience rules. Priority processing targets: 10 days pre-entry, 5 days in-country \u2014 targets only.",
+        official: { title: "ISA Points Calculation Table (English PDF)", url: "https://www.moj.go.jp/isa/content/001398882.pdf" },
+      },
+      {
+        name: "J-Find and J-Skip — info-only, never scored",
+        whoFits: "J-Find: recent graduates of top-100 universities. J-Skip: very high salary specialists.",
+        requirements: [
+          "Info-only in Borderless: J-Find needs a degree from a university top 100 in at least 2 of QS/THE/ARWU, degree within 5 years, savings \u00a5200,000 or more, max 2 years",
+          "J-Skip needs master or 10+ years plus salary \u00a520,000,000/year or more \u2014 info-only, almost nobody fits",
+          "J-Find is not a general job-seeker visa. If your university is not top-100 in two rankings, this route is closed",
+        ],
+        blockers: ["Do not pay an agent who sells J-Find as an open job-seeker visa"],
+        documents: ["Check the official ISA J-Find page and October 2026 university list"],
+        official: { title: "ISA J-Find page", url: "https://www.moj.go.jp/isa/applications/status/designatedactivities51.html" },
+      },
+    ],
+    lowersScore: [
+      "No Japanese job offer \u2014 Japan needs a Japanese job offer first, no score yet",
+      "Salary below \u00a53,000,000/year, or HSP points below 70",
+      "Degree subject not related to the job and related experience under 10 years",
+      "Expecting fast PR without high points \u2014 normal PR is 10 years",
+      "Scam warning: no employer in Japan = no route. Never pay for a job offer",
+    ],
+    improve: [
+      "Get a Japanese offer first; employer files your COE",
+      "Reach 70 points: higher salary band, JLPT N2 (+10) or N1 (+15), more related experience",
+      "Check the official listed-university list \u2014 unknown counts as 0 points",
+      "Start Japanese early \u2014 not a legal must for most engineer jobs, but N2/N1 can decide HSP",
+    ],
+    faqs: [
+      { q: "Do I need a Japanese job offer first?", a: "Yes. Engineer and HSP both need a contract with an organisation in Japan. Without an offer we show no score \u2014 Japan needs a Japanese job offer first. J-Find is the only no-offer route and it is info-only for top-100 university graduates." },
+      { q: "How do HSP 70 points and 80 points work?", a: "70 points passes HSP if salary is at least \u00a53,000,000/year and you fit the Engineer rules. 80 points is the top band. Degree 10/20/30, related experience up to 20, age up to 15, salary points by salary and age, JLPT N2 +10 or N1 +15. Our checker shows your exact points and gap." },
+      { q: "Is there PR in Japan?", a: "Yes, but slow for most workers: 10 years residence normally. At 70 points PR is possible after 3 years, at 80 points after 1 year, if you keep the points. PR is discretionary, never automatic. Rules tighten from 1 April 2027, and the PR fee is \u00a5200,000 from October 2026." },
+      { q: "Can my spouse work in Japan?", a: "On the Engineer route, spouse is on Dependent status: no work by default, and max 28 hours/week total with permission. HSP spouse can work full-time in specialist jobs without the normal degree/experience rules. Never assume full-time spouse work on the normal route." },
+      { q: "What are J-Find and J-Skip?", a: "Info-only routes we never score or rank. J-Find: top-100 university degree within 5 years plus \u00a5200,000 savings, max 2 years job hunting. J-Skip: no points but salary \u00a520,000,000/year or more. Most people do not fit either \u2014 the real routes are Engineer and HSP." },
     ],
   },
 ];

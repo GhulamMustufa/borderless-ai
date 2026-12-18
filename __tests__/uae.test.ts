@@ -45,11 +45,11 @@ describe("UAE fixed rules", () => {
   });
 });
 describe("UAE wiring", () => {
-  it("11 live, 9 coming, 20 regions, middle-east split", () => {
-    expect(CERTIFIED_TARGET_REGIONS.size).toBe(11);
-    expect(REGIONS).toHaveLength(20);
+  it("12 live, 9 coming, 21 regions, middle-east split", () => {
+    expect(CERTIFIED_TARGET_REGIONS.size).toBe(12);
+    expect(REGIONS).toHaveLength(21);
     const live = REGIONS.filter(r => { const m = EXPLORE_TO_FORM_REGION_MAP[r.id]; return m && CERTIFIED_TARGET_REGIONS.has(m.targetRegion); });
-    expect(live).toHaveLength(11); expect(REGIONS.length - live.length).toBe(9);
+    expect(live).toHaveLength(12); expect(REGIONS.length - live.length).toBe(9);
     expect(resolveRegionCountries("uae")).toEqual(["United Arab Emirates"]);
     const me = REGIONS.find(r => r.id === "middle-east");
     expect(me?.countries).not.toContain("UAE");
@@ -63,13 +63,13 @@ describe("UAE wiring", () => {
   });
   it("country page FAQs no-PR plain", () => {
     const p = COUNTRY_PAGES.find(x => x.slug === "uae-work-visa-eligibility-checker");
-    expect(p?.regionParam).toBe("uae"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(11);
+    expect(p?.regionParam).toBe("uae"); expect(p?.faqs).toHaveLength(5); expect(COUNTRY_PAGES).toHaveLength(12);
     const t = JSON.stringify(p).toLowerCase();
     for (const s of ["15,000", "30,000", "4,000", "no pr", "employer applies", "check your emirate"]) expect(t).toContain(s);
   });
-  it("compare unknown needs offer+salary, 11 cards; from UAE uses answers", () => {
+  it("compare unknown needs offer+salary, 12 cards; from UAE uses answers", () => {
     const cards = compareCountries({ ...base, targetRegion: "canada" });
-    expect(cards).toHaveLength(11);
+    expect(cards).toHaveLength(12);
     const ae = cards.find(c => c.country === "UAE" || c.country === "United Arab Emirates");
     expect(ae?.basicFit).toBeNull(); expect(ae?.needsInfo).toMatch(/needs your job offer \+ salary|needs a UAE job offer and salary/i);
     const cur = compareCountries(base).find(c => c.country === "UAE" || c.country === "United Arab Emirates");

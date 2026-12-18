@@ -8,8 +8,8 @@ import type { TargetRegion, VisaProfile } from "./types";
  * Compare-my-best-countries, honest by design.
  *
  * The full check score comes from one AI assessment per country, grounded in
- * reviewed evidence. Running that for all 11 live countries would mean 10 extra
- * paid AI calls (plus evidence lookups) for every compare tap (11 live countries).
+ * reviewed evidence. Running that for all 12 live countries would mean 11 extra
+ * paid AI calls (plus evidence lookups) for every compare tap (12 live countries).
  *
  * Instead this reuses the checker's own fixed-rules engine
  * (evaluateDomainRequirements over data/pathways.json) in the browser:
@@ -79,6 +79,9 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
         : {}),
       ...(region !== profile.targetRegion
         ? { esSalaryEurYearly: null, esContractMonths: null, esHardToFillListed: "unknown" as const, esRemoteWork: "no" as const, esRemoteIncomeEurMonthly: null, esRemoteMonths: null }
+        : {}),
+      ...(region !== profile.targetRegion
+        ? { jpSalaryJpyYearly: null, jpJobType: "other" as const, jpDegreeRelated: "no" as const, jpRelatedExpYears: null, jpJlpt: "none" as const, jpJapaneseDegree: "no" as const, jpListedUniversity: "unknown" as const, jpMba: "no" as const }
         : {}),
       // Ireland offer/salary answers only exist if Ireland was checked.
       ...(region !== profile.targetRegion
@@ -181,6 +184,12 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
       const blue = evaluated.find((e) => e.pathway.id === "es-eu-blue-card");
       if (blue) best = blue;
     }
+    const jpNoOffer = region === "japan" && (profile.targetRegion !== "japan" || !adjusted.hasJobOffer);
+    const jpNoSalary = region === "japan" && !jpNoOffer && adjusted.jpSalaryJpyYearly == null;
+    if (jpNoOffer || jpNoSalary) {
+      const eng = evaluated.find((e) => e.pathway.id === "jp-engineer");
+      if (eng) best = eng;
+    }
     const needsInfo = nlSalaryUnknown
       ? "Salary needed: the Netherlands score depends on the offered salary (2026 minimum \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance). Run the Netherlands check with a salary to judge it fairly."
       : nzOfferUnknown
@@ -193,7 +202,11 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
               ? "UAE needs your job offer + salary to check — no score yet. Job-first country, no PR. Green Visa needs AED 15,000/month. Run the UAE check with your offer details."
               : esUnknown
                 ? "Spain needs a Spanish job offer + yearly salary, or foreign remote income — no score yet. Blue Card \u20ac41,356.36/year (2026), teleworker \u20ac2,442/month. Run the Spain check with your details."
-                : undefined;
+                : jpNoOffer
+                  ? "Japan needs a Japanese job offer first — no score yet"
+                  : jpNoSalary
+                    ? "Japan needs your Japan salary in \u00a5 per year to score HSP points — no score yet. Run the Japan check with your offer salary."
+                    : undefined;
     const { result } = best;
 
     const blocker = needsInfo
@@ -213,6 +226,8 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
               ? "Run the UAE check and enter your UAE job offer and salary in AED per month."
               : esUnknown
                 ? "Run the Spain check and enter your Spanish offer salary per year, or remote income per month."
+                : jpNoOffer || jpNoSalary
+                  ? "Run the Japan check with a Japanese job offer and salary in yen per year."
       : result.marginalImprovements[0]?.actionName ??
       (blocker
         ? "Run the full check for this country to see the exact next step."

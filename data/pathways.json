@@ -306,30 +306,6 @@
     ]
   },
   {
-    "id": "jp-highly-skilled",
-    "region": "jp-kr",
-    "country": "Japan",
-    "name": "Highly Skilled Professional Visa",
-    "shortDescription": "Points-based visa for skilled professionals with strong degrees, experience, or high salaries.",
-    "requirements": [
-      {
-        "id": "req-jp-points",
-        "type": "hard",
-        "description": "At least 70 points on Japan's skilled points check (based on degree, experience, and salary).",
-        "pointsAwarded": 70,
-        "resolutionActionName": "Reach 70+ points through experience, degree, or salary",
-        "actionMetrics": { "cost": 1, "time": 4, "difficulty": 4, "certainty": 4 },
-        "condition": {
-          "operator": "and",
-          "conditions": [
-            { "operator": ">=", "field": "original.yearsExperience", "value": 5 },
-            { "operator": "in", "field": "original.education", "value": ["master", "phd"] }
-          ]
-        }
-      }
-    ]
-  },
-  {
     "id": "th-dtv",
     "region": "easy-entry",
     "country": "Thailand",
@@ -1253,6 +1229,150 @@
         "condition": {
           "operator": "===",
           "field": "esTeleQualOk",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "jp-engineer",
+    "region": "japan",
+    "country": "Japan",
+    "name": "Japan Engineer / Specialist in Humanities / International Services",
+    "shortDescription": "Japanese job offer, specialist job, related degree or 10 years related experience (international 3 years). No fixed yen minimum; pay must match a Japanese worker.",
+    "requirements": [
+      {
+        "id": "req-jp-eng-offer",
+        "type": "hard",
+        "description": "A job offer or contract from an organisation in Japan. No Japanese employer = no route.",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Get a Japanese job offer first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "jpOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-jp-eng-job",
+        "type": "hard",
+        "description": "Specialist job: engineer, humanities/office specialist, or international services. Simple work does not fit.",
+        "pointsAwarded": 30,
+        "resolutionActionName": "Get a specialist job, not simple work",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "jpJobTypeOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-jp-eng-qual",
+        "type": "hard",
+        "description": "Related degree or 10+ years related experience. International services: 3+ years, or graduate translator/teacher.",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Show related degree or enough related experience",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "jpQualOk",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "jp-hsp",
+    "region": "japan",
+    "country": "Japan",
+    "name": "Japan Highly Skilled Professional (i)(b) — 70 points",
+    "shortDescription": "Same specialist job plus 70 points and salary at least ¥3,000,000/year. 80 points is the faster-PR band. J-Find/J-Skip info-only.",
+    "requirements": [
+      {
+        "id": "req-jp-hsp-offer",
+        "type": "hard",
+        "description": "A job offer or contract from an organisation in Japan.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Get a Japanese job offer first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "jpOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-jp-hsp-qual",
+        "type": "hard",
+        "description": "Fits the Engineer/Specialist rules first: specialist job plus related degree/experience.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Fit the Engineer rules first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "jpEngineerOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-jp-hsp-floor",
+        "type": "hard",
+        "description": "Yearly salary at least ¥3,000,000. Below this, HSP is blocked even at 70 points.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Reach ¥3,000,000 per year",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "jpSalaryFloorOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-jp-hsp-points",
+        "type": "hard",
+        "description": "At least 70 HSP points (degree, related experience, age, salary, JLPT, bonuses we count).",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Reach 70 points — see your exact gap",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "jpHspPoints70",
           "value": true
         }
       }

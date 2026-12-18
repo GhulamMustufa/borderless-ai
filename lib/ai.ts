@@ -127,6 +127,22 @@ ${JSON.stringify({
         esTeleThresholdEur: profile.esTeleThresholdEur,
         esNote: "Spain Blue Card 2026 EUR 41,356.36/year, reduced EUR 33,085.09 only recent grad <=3y or hard-to-fill yes, unknown never. Teleworker EUR 2,442/month + family adds. PAC info-only, salary UNKNOWN, never score or quote PAC salary. PR 5 years, citizenship 10 years PK/IN + Spanish A2. State exact euro gaps, yearly vs monthly units.",
       }
+    : {}),
+  ...(profile.original.targetRegion === "japan"
+    ? {
+        jpSalaryJpyYearly: profile.original.jpSalaryJpyYearly ?? null,
+        jpJobType: profile.original.jpJobType ?? "other",
+        jpDegreeRelated: profile.original.jpDegreeRelated ?? "no",
+        jpRelatedExpYears: profile.original.jpRelatedExpYears ?? null,
+        jpJlpt: profile.original.jpJlpt ?? "none",
+        jpJapaneseDegree: profile.original.jpJapaneseDegree ?? "no",
+        jpListedUniversity: profile.original.jpListedUniversity ?? "unknown",
+        jpMba: profile.original.jpMba ?? "no",
+        jpEngineerOk: profile.jpEngineerOk, jpHspPoints: profile.jpHspPoints,
+        jpHspOk: profile.jpHspOk, jpHspBand: profile.jpHspBand,
+        jpHspGap70: profile.jpHspGap70, jpSalaryGapJpy: profile.jpSalaryGapJpy,
+        jpNote: "Japan: Japanese offer first. Engineer related degree or 10y related (international 3y, graduate translator/teacher waived), no fixed yen minimum, equal pay. HSP (i)(b) only, pass 70, 80 band, salary floor JPY 3,000,000/year, exact points given. Listed university unknown = 0. Employer/research bonuses not counted. J-Find/J-Skip info-only, never score/rank. PR 10y, 70->3y, 80->1y discretionary, tighten 1 Apr 2027. Spouse: Dependent max 28h/week with permission; HSP spouse specialist work. State exact points/yen gaps.",
+      }
     : {})
 }, null, 2)}
 

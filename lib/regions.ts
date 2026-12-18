@@ -183,6 +183,27 @@ export const REGIONS: RegionMeta[] = [
     ],
   },
   {
+    id: "japan",
+    name: "Japan",
+    countries: ["Japan"],
+    shortDescription: "Japanese job offer first. Engineer route hard rules; HSP 70 points, salary at least \u00a53,000,000/year. PR 10 years, faster at 70/80 points.",
+    cost: "Medium",
+    difficulty: "Hard",
+    speed: "Medium",
+    bestFor:
+      "Skilled workers with a Japanese job offer and a degree related to the job, or 10 years related experience. HSP needs 70 points and salary \u00a53,000,000/year or more.",
+    pros: [
+      "Engineer route has no fixed yen minimum \u2014 pay must match a Japanese worker in the same job",
+      "HSP 70 points: 5-year stay and PR possible after 3 years; 80 points: after 1 year",
+      "JLPT N2 adds 10 points, N1 adds 15 \u2014 Japanese can decide HSP",
+    ],
+    cons: [
+      "No Japanese employer = no Engineer/HSP route; never pay for a job offer",
+      "Normal PR is slow: 10 years. Rules tighten 1 April 2027",
+      "Degree subject must match the job, or 10 years related experience",
+    ],
+  },
+  {
     id: "germany-nordics",
     name: "Germany",
     countries: ["Germany"],
@@ -310,22 +331,22 @@ export const REGIONS: RegionMeta[] = [
   },
   {
     id: "jp-kr",
-    name: "Japan / South Korea",
-    countries: ["Japan", "South Korea"],
-    shortDescription: "Work visas for skilled roles, often needing local language skills.",
+    name: "South Korea",
+    countries: ["South Korea"],
+    shortDescription: "South Korea is coming soon \u2014 not scored yet. Japan has its own checker. Read the guide for now.",
     cost: "Medium",
     difficulty: "Hard",
     speed: "Medium",
     bestFor:
-      "Engineers and technical workers willing to learn Japanese or Korean.",
+      "Engineers and technical workers willing to learn Korean. Live scoring is coming soon, no date yet.",
     pros: [
       "Steady hiring in manufacturing, engineering, and IT",
       "Safe cities and stable major employers",
-      "New points-based tracks reward highly skilled workers",
+      "Points-based tracks reward highly skilled workers",
     ],
     cons: [
-      "Language skills are a major hurdle for jobs and daily life",
-      "Fewer quick routes to permanent residency than Canada or Australia",
+      "Coming soon in Borderless \u2014 no score yet, do not rely on a guess",
+      "Korean language skills are a major hurdle for jobs and daily life",
       "Local workplace culture can take time to adjust to",
     ],
   },
@@ -448,13 +469,14 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   sweden: { targetRegion: "sweden", label: "Sweden" },
   uae: { targetRegion: "uae", label: "UAE" },
   spain: { targetRegion: "spain", label: "Spain" },
+  japan: { targetRegion: "japan", label: "Japan" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany (EU Blue Card only)" },
   netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
   "middle-east": { targetRegion: "middle-east", label: "Middle East" },
   usa: { targetRegion: "usa", label: "USA" },
   "sg-my": { targetRegion: "sg-my", label: "Singapore/Malaysia" },
-  "jp-kr": { targetRegion: "jp-kr", label: "Japan/South Korea" },
+  "jp-kr": { targetRegion: "jp-kr", label: "South Korea" },
   "easy-entry": { targetRegion: "easy-entry", label: "Easy Entry Countries" },
   latam: { targetRegion: "latam", label: "Latin America" },
   "eastern-europe": { targetRegion: "eastern-europe", label: "Eastern Europe & Caucasus" },
@@ -475,6 +497,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "sweden",
   "uae",
   "spain",
+  "japan",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */
