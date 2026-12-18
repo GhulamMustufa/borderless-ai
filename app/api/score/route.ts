@@ -8,8 +8,11 @@ import { EvidenceUnavailableError } from "@/lib/evidence";
 import {
   persistSubmission,
   countMonthlySubmissions,
+  countGuestSubmissionsToday,
   getUserSubscription,
 } from "@/lib/persistence";
+import { guestCheckDecision, recordGuestCheck } from "@/lib/guest-limit";
+import { profileCacheKey, getCachedResult, setCachedResult } from "@/lib/result-cache";
 import { auth } from "@clerk/nextjs/server";
 import { FREE_MONTHLY_LIMIT } from "@/lib/stripe";
 import { hasAiProvider, aiModelName, AI_UNAVAILABLE_MESSAGE } from "@/lib/ai-provider";
@@ -104,15 +107,82 @@ export async function POST(req: Request) {
       : {}),
   };
 
+  const promptVersion = "visa-prompt-v8-validated";
+  const modelUsed = aiModelName();
+  const deviceId = req.headers.get("x-device-id")?.slice(0, 64) || null;
+
+  // Same answers + country within 24h: saved result, no AI call, no cost,
+  // and it does not use up a guest check.
+  const cacheKey = profileCacheKey(profile);
+  const cached = getCachedResult(cacheKey);
+  if (cached) {
+    try {
+      await persistSubmission({
+        requestId: isValidSubmissionKey(d.submissionKey) ? d.submissionKey : requestId,
+        ip,
+        userId: userId ?? null,
+        promptVersion,
+        model: modelUsed,
+        profile,
+        sources: cached.sourceIds,
+        result: {
+          overall_score: cached.response.overall_score,
+          summary: cached.response.summary,
+          pathways: cached.response.pathways.map((p) => ({
+            pathwayId: p.pathwayId,
+            name: p.name,
+            country: p.country,
+            score: p.baseScore,
+            baseScore: p.baseScore,
+            status: p.status,
+            scoreBreakdown: p.scoreBreakdown,
+            satisfiedRequirements: p.satisfiedRequirements,
+            missingRequirements: p.missingRequirements,
+            blockingRequirements: p.blockingRequirements,
+            marginalImprovements: p.marginalImprovements,
+            reason: p.reason,
+            weaknesses: p.weaknesses,
+            documents: p.documents,
+            next_steps: p.next_steps,
+            citations: p.citations,
+            estimated_timeline: p.estimated_timeline,
+            top_improvement: p.top_improvement,
+            source_freshness: p.source_freshness,
+          })),
+        },
+        latencyMs: Date.now() - startedAt,
+      });
+    } catch (err) {
+      log("warn", "score_persist_failed", { requestId, ip, promptVersion, modelUsed, details: String(err) });
+    }
+    log("info", "score_cache_hit", { requestId, latencyMs: Date.now() - startedAt });
+    return NextResponse.json(cached.response);
+  }
+
+  // Guest limit: 2 full checks/day. Signed-in free (5/month) and Pro
+  // rules above are unchanged.
+  if (!userId) {
+    const dbCountToday = deviceId ? 0 : await countGuestSubmissionsToday(ip);
+    const decision = guestCheckDecision({ userId, ip, deviceId, dbCountToday });
+    if (!decision.allowed) {
+      return NextResponse.json(
+        { error: decision.message, guestLimitReached: true },
+        { status: 429 },
+      );
+    }
+  }
+
   if (!hasAiProvider()) {
     return NextResponse.json({ error: AI_UNAVAILABLE_MESSAGE }, { status: 503 });
   }
 
-  const promptVersion = "visa-prompt-v8-validated";
-  const modelUsed = aiModelName();
-
   try {
     const { response, evidenceList } = await runVisaAssessment(profile, requestId);
+    recordGuestCheck({ userId, ip, deviceId });
+    setCachedResult(cacheKey, {
+      response,
+      sourceIds: evidenceList.map((e) => e.source_id),
+    });
 
     try {
       await persistSubmission({

@@ -212,6 +212,25 @@ export async function countMonthlySubmissions(userId: string): Promise<number> {
   }
 }
 
+/** Guest checks saved today for one IP (shared backstop for guest limit). */
+export async function countGuestSubmissionsToday(ip: string): Promise<number> {
+  const p = getPool();
+  if (!p) return 0;
+  try {
+    const res = await p.query(
+      `select count(distinct request_id)::int as n
+       from public.visa_submissions
+       where user_id is null
+         and ip = $1
+         and created_at >= date_trunc('day', now())`,
+      [ip],
+    );
+    return res.rows[0]?.n ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 export async function getUserSubscription(
   userId: string,
 ): Promise<UserSubscription | null> {

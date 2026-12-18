@@ -22,10 +22,13 @@ vi.mock("@/lib/evidence", async () => {
 vi.mock("@/lib/persistence", () => ({
   persistSubmission: (...args: any[]) => mockPersistSubmission(...args),
   countMonthlySubmissions: (...args: any[]) => mockCountMonthlySubmissions(...args),
+  countGuestSubmissionsToday: async () => 0,
   getUserSubscription: (...args: any[]) => mockGetUserSubscription(...args),
 }));
 
 import { POST } from "@/app/api/score/route";
+import { clearResultCache } from "@/lib/result-cache";
+import { clearGuestLimits } from "@/lib/guest-limit";
 
 const VALID_PROFILE = {
   nationality: "Pakistan",
@@ -71,6 +74,8 @@ function makeRequest(body: unknown, ip = `1.2.3.${Math.floor(Math.random() * 200
 describe("POST /api/score — input validation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearResultCache();
+    clearGuestLimits();
     mockAuth.mockResolvedValue({ userId: null });
   });
 
@@ -124,6 +129,8 @@ describe("POST /api/score — input validation", () => {
 describe("POST /api/score — rate limiting & quota", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearResultCache();
+    clearGuestLimits();
     mockAuth.mockResolvedValue({ userId: null });
     mockRetrieveEvidence.mockResolvedValue([]);
     process.env.OPENAI_API_KEY = "sk-test-key";
@@ -161,6 +168,8 @@ describe("POST /api/score — rate limiting & quota", () => {
 describe("POST /api/score — evidence grounding, citation sanitization & deterministic evaluator", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearResultCache();
+    clearGuestLimits();
     process.env.OPENAI_API_KEY = "sk-test-key";
     mockAuth.mockResolvedValue({ userId: "user_test_123" });
     mockGetUserSubscription.mockResolvedValue(null);
