@@ -110,6 +110,23 @@ ${JSON.stringify({
         aeGoldenGapAed: profile.aeGoldenGapAed, aeFamilySalaryOk: profile.aeFamilySalaryOk,
         aeNote: "UAE has NO PR through work routes — say plainly, goal=PR is weak fit. Standard: employer applies, no invented salary/degree/English. Green AED 15,000 level1-3 bachelor. Golden AED 30,000 level1-2 bachelor (MOFA+ADDED, check ICP/GDRFA emirate). State exact AED gaps. Level unknown never passes.",
       }
+    : {}),
+  ...(profile.original.targetRegion === "spain"
+    ? {
+        esSalaryEurYearly: profile.original.esSalaryEurYearly ?? null,
+        esContractMonths: profile.original.esContractMonths ?? null,
+        esGraduationYear: profile.original.esGraduationYear ?? null,
+        esHardToFillListed: profile.original.esHardToFillListed ?? "unknown",
+        esRemoteWork: profile.original.esRemoteWork ?? "no",
+        esRemoteIncomeEurMonthly: profile.original.esRemoteIncomeEurMonthly ?? null,
+        esRemoteMonths: profile.original.esRemoteMonths ?? null,
+        esFamilyCount: profile.original.esFamilyCount ?? 0,
+        esBlueOk: profile.esBlueOk, esBlueGapEur: profile.esBlueGapEur,
+        esBlueThresholdEur: profile.esBlueThresholdEur,
+        esTeleOk: profile.esTeleOk, esTeleGapEur: profile.esTeleGapEur,
+        esTeleThresholdEur: profile.esTeleThresholdEur,
+        esNote: "Spain Blue Card 2026 EUR 41,356.36/year, reduced EUR 33,085.09 only recent grad <=3y or hard-to-fill yes, unknown never. Teleworker EUR 2,442/month + family adds. PAC info-only, salary UNKNOWN, never score or quote PAC salary. PR 5 years, citizenship 10 years PK/IN + Spanish A2. State exact euro gaps, yearly vs monthly units.",
+      }
     : {})
 }, null, 2)}
 

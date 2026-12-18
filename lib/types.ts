@@ -10,6 +10,7 @@ export type TargetRegion =
   | "ireland"
   | "sweden"
   | "uae"
+  | "spain"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -67,6 +68,16 @@ export type VisaProfile = {
   aeSalaryAedMonthly?: number | null;
   aeMohreLevel?: "1" | "2" | "3" | "4_5" | "unknown";
   aeAlreadyInUae?: "yes" | "no";
+  // Spain-only answers.
+  esSalaryEurYearly?: number | null;
+  esContractMonths?: number | null;
+  esGraduationYear?: number | null;
+  esHardToFillListed?: "yes" | "no" | "unknown";
+  esRemoteWork?: "yes" | "no";
+  esRemoteIncomeEurMonthly?: number | null;
+  esRemoteMonths?: number | null;
+  esSpanishClientsShare?: "none" | "up_to_20" | "over_20";
+  esFamilyCount?: number | null;
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -136,6 +147,12 @@ export type NormalizedProfile = {
   aeStandardOk?: boolean; aeGreenOk?: boolean; aeGreenGapAed?: number;
   aeGoldenOk?: boolean; aeGoldenGapAed?: number;
   aeFamilySalaryOk?: boolean; aePrGoalWeakFit?: boolean;
+  esOfferOk?: boolean; esSalaryKnown?: boolean; esReducedOk?: boolean;
+  esBlueThresholdEur?: number; esBlueSalaryOk?: boolean; esBlueGapEur?: number;
+  esBlueContractOk?: boolean; esBlueQualOk?: boolean; esBlueOk?: boolean;
+  esRemoteOk?: boolean; esTeleThresholdEur?: number; esTeleIncomeOk?: boolean;
+  esTeleGapEur?: number; esTeleMonthsOk?: boolean; esTeleQualOk?: boolean;
+  esTeleClientsOk?: boolean; esTeleOk?: boolean;
 };
 
 export type VisaOption = {

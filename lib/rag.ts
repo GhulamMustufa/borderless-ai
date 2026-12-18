@@ -149,7 +149,6 @@ const SOURCES: RagSource[] = [
     url: "https://immigration-portal.ec.europa.eu/index_en",
     summary: "Official EU country-by-country migration information and process links.",
     criteria: `- Portugal D7 Passive Income Visa: ~€760/month passive income; no job offer needed; leads to PR
-- Spain Non-Lucrative Visa: ~€2,400/month passive income; work not permitted on this visa
 - Italy Decreto Flussi quota: annual work permit (very competitive; quota fills within minutes of opening)
 - Greece Golden Visa: €250,000 property investment minimum; 5-year renewable; PR pathway
 - Most Southern EU work visas require job offer + recognized qualifications + local language B1+`,
@@ -165,6 +164,17 @@ const SOURCES: RagSource[] = [
 - Golden skilled 10 years: contract + level 1-2 + bachelor's + AED 30,000/month (MOFA+ADDED official; check ICP/GDRFA for your emirate)
 - Family sponsor AED 4,000/month or AED 3,000 + accommodation. Dubai GDRFA, other emirates ICP, free zones differ
 - Never pay an agent for a visa; signed offer first, employer applies`,
+  },
+  {
+    id: "uge-spain",
+    region: "spain",
+    title: "Spain UGE Blue Card & Teleworker",
+    url: "https://inclusion.gob.es/web/unidadgrandesempresas/autorizaciones-y-requisitos",
+    summary: "Official Spain EU Blue Card and teleworker rules.",
+    criteria: `- EU Blue Card 2026: Spanish offer 6+ months, salary EUR 41,356.36/year, reduced EUR 33,085.09 recent graduate/hard-to-fill only
+- Teleworker 2026: foreign remote income EUR 2,442/month + family adds, 3+ months, degree or 3 years
+- PAC national info-only: exact salary UNKNOWN official, never quote
+- PR possible after 5 years; citizenship 10 years Pakistan/India + Spanish A2`,
   },
   {
     id: "travel-state-us-visa",

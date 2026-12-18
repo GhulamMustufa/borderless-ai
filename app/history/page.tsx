@@ -28,6 +28,7 @@ const REGIONS: Array<{ value: TargetRegion; label: string }> = [
   { value: "ireland", label: "Ireland" },
   { value: "sweden", label: "Sweden" },
   { value: "uae", label: "UAE" },
+  { value: "spain", label: "Spain" },
   { value: "germany-nordics", label: "Germany" },
   { value: "netherlands", label: "Netherlands" },
   { value: "southern-europe", label: "Southern Europe" },

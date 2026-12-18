@@ -306,24 +306,6 @@
     ]
   },
   {
-    "id": "es-digital-nomad",
-    "region": "southern-europe",
-    "country": "Spain",
-    "name": "Digital Nomad Visa",
-    "shortDescription": "Visa allowing non-EU remote workers and freelancers to live in Spain.",
-    "requirements": [
-      {
-        "id": "req-es-income",
-        "type": "hard",
-        "description": "Steady monthly remote income (at least double Spain's minimum wage, ~2,500 EUR/month).",
-        "pointsAwarded": 50,
-        "resolutionActionName": "Show remote income of at least ~2,500 EUR/month",
-        "actionMetrics": { "cost": 1, "time": 3, "difficulty": 3, "certainty": 4 },
-        "condition": { "operator": ">=", "field": "original.savingsUsd", "value": 2600 }
-      }
-    ]
-  },
-  {
     "id": "jp-highly-skilled",
     "region": "jp-kr",
     "country": "Japan",
@@ -1109,6 +1091,168 @@
         "condition": {
           "operator": "===",
           "field": "aeLevelGoldenOk",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "es-eu-blue-card",
+    "region": "spain",
+    "country": "Spain",
+    "name": "Spain EU Blue Card",
+    "shortDescription": "Spanish offer 6+ months, salary €41,356.36/year in 2026 (reduced €33,085.09 recent graduate / hard-to-fill), degree or experience. PR possible after 5 years.",
+    "requirements": [
+      {
+        "id": "req-es-blue-offer",
+        "type": "hard",
+        "description": "A Spanish job contract or firm offer. No Spanish offer = no Blue Card.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Get a Spanish job offer first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "esOfferOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-es-blue-salary",
+        "type": "hard",
+        "description": "Yearly gross salary at least €41,356.36 in 2026, or reduced €33,085.09 if qualification within 3 years or hard-to-fill job. Yearly, not monthly.",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Reach the 2026 yearly salary gate",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "esBlueSalaryOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-es-blue-contract",
+        "type": "hard",
+        "description": "Contract or offer length at least 6 months.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Get a contract of 6 months or more",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "esBlueContractOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-es-blue-qual",
+        "type": "hard",
+        "description": "Degree 3+ years, or 5 years relevant experience (ICT 3 years in last 7).",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Show degree or enough relevant experience",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "esBlueQualOk",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "es-teleworker",
+    "region": "spain",
+    "country": "Spain",
+    "name": "Spain International Teleworker",
+    "shortDescription": "Foreign remote work, income €2,442/month in 2026 plus family adds, 3+ months with employer/clients, degree or 3 years experience.",
+    "requirements": [
+      {
+        "id": "req-es-tele-remote",
+        "type": "hard",
+        "description": "Remote work for a company/clients outside Spain. Spanish clients max 20% if self-employed.",
+        "pointsAwarded": 25,
+        "resolutionActionName": "Get foreign remote work first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "esRemoteOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-es-tele-income",
+        "type": "hard",
+        "description": "Monthly gross income at least €2,442 in 2026 alone, +€916 first family member, +€305 each extra.",
+        "pointsAwarded": 35,
+        "resolutionActionName": "Reach €2,442/month plus family adds",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "esTeleIncomeOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-es-tele-months",
+        "type": "hard",
+        "description": "At least 3 months with the foreign employer/clients.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Work 3 months with them first",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "esTeleMonthsOk",
+          "value": true
+        }
+      },
+      {
+        "id": "req-es-tele-qual",
+        "type": "hard",
+        "description": "Degree, or at least 3 years similar experience.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Show degree or 3 years experience",
+        "actionMetrics": {
+          "cost": 2,
+          "time": 4,
+          "difficulty": 4,
+          "certainty": 3
+        },
+        "condition": {
+          "operator": "===",
+          "field": "esTeleQualOk",
           "value": true
         }
       }

@@ -88,15 +88,15 @@ describe("Sweden fixed rules (Jun 2026)", () => {
 });
 
 describe("Sweden wiring", () => {
-  it("10 live, 9 coming soon, 19 regions", () => {
-    expect(CERTIFIED_TARGET_REGIONS.size).toBe(10);
+  it("11 live, 9 coming soon, 20 regions", () => {
+    expect(CERTIFIED_TARGET_REGIONS.size).toBe(11);
     expect(CERTIFIED_TARGET_REGIONS.has("sweden")).toBe(true);
-    expect(REGIONS).toHaveLength(19);
+    expect(REGIONS).toHaveLength(20);
     const live = REGIONS.filter((r) => {
       const m = EXPLORE_TO_FORM_REGION_MAP[r.id];
       return m && CERTIFIED_TARGET_REGIONS.has(m.targetRegion);
     });
-    expect(live).toHaveLength(10);
+    expect(live).toHaveLength(11);
     expect(REGIONS.length - live.length).toBe(9);
     expect(EXPLORE_TO_FORM_REGION_MAP["sweden"].targetRegion).toBe("sweden");
     expect(resolveRegionCountries("sweden")).toEqual(["Sweden"]);
@@ -114,15 +114,15 @@ describe("Sweden wiring", () => {
     expect(se).toBeTruthy();
     expect(se?.regionParam).toBe("sweden");
     expect(se?.faqs).toHaveLength(5);
-    expect(COUNTRY_PAGES).toHaveLength(10);
+    expect(COUNTRY_PAGES).toHaveLength(11);
     const text = JSON.stringify(se);
     for (const s of ["34,470", "28,725", "53,625", "2,200", "2,000", "4 years", "3 years", "8 years", "spouse", "insurance", "union", "collective"]) {
       expect(text.toLowerCase()).toContain(s.toLowerCase());
     }
   });
-  it("compare from another country: 10 cards, Sweden needs offer+salary", () => {
+  it("compare from another country: 11 cards, Sweden needs offer+salary", () => {
     const cards = compareCountries({ ...base, targetRegion: "canada" });
-    expect(cards).toHaveLength(10);
+    expect(cards).toHaveLength(11);
     const se = cards.find((c) => c.country === "Sweden");
     expect(se?.basicFit).toBeNull();
     expect(se?.needsInfo).toMatch(/needs a Sweden job offer and salary/i);

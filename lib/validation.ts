@@ -11,6 +11,7 @@ const REGIONS = [
   "ireland",
   "sweden",
   "uae",
+  "spain",
   "southern-europe",
   "middle-east",
   "usa",
@@ -77,6 +78,15 @@ export const profileSchema = z
     aeSalaryAedMonthly: z.coerce.number().min(0).max(10_000_000).nullable().optional(),
     aeMohreLevel: z.enum(["1", "2", "3", "4_5", "unknown"]).optional(),
     aeAlreadyInUae: z.enum(["yes", "no"]).optional(),
+    esSalaryEurYearly: z.coerce.number().min(0).max(10_000_000).nullable().optional(),
+    esContractMonths: z.coerce.number().int().min(0).max(600).nullable().optional(),
+    esGraduationYear: z.coerce.number().int().min(1950).max(2026).nullable().optional(),
+    esHardToFillListed: z.enum(["yes", "no", "unknown"]).optional(),
+    esRemoteWork: z.enum(["yes", "no"]).optional(),
+    esRemoteIncomeEurMonthly: z.coerce.number().min(0).max(1_000_000).nullable().optional(),
+    esRemoteMonths: z.coerce.number().int().min(0).max(600).nullable().optional(),
+    esSpanishClientsShare: z.enum(["none", "up_to_20", "over_20"]).optional(),
+    esFamilyCount: z.coerce.number().int().min(0).max(20).nullable().optional(),
     submissionKey: z.string().max(64).optional(),
   })
   .superRefine((val, ctx) => {
