@@ -8,8 +8,8 @@ import type { TargetRegion, VisaProfile } from "./types";
  * Compare-my-best-countries, honest by design.
  *
  * The full check score comes from one AI assessment per country, grounded in
- * reviewed evidence. Running that for all 7 live countries would mean 6 extra
- * paid AI calls (plus evidence lookups) for every compare tap (7 live countries).
+ * reviewed evidence. Running that for all 8 live countries would mean 7 extra
+ * paid AI calls (plus evidence lookups) for every compare tap (8 live countries).
  *
  * Instead this reuses the checker's own fixed-rules engine
  * (evaluateDomainRequirements over data/pathways.json) in the browser:
@@ -65,6 +65,15 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
             nzGreenListTier1: "unknown" as const,
           }
         : {}),
+      // Ireland offer/salary answers only exist if Ireland was checked.
+      ...(region !== profile.targetRegion
+        ? {
+            ieSalaryEurYearly: null,
+            ieCriticalSkillsListed: "unknown" as const,
+            ieContractLength: "unknown" as const,
+            ieCareAgriRole: "unknown" as const,
+          }
+        : {}),
     };
     const normalized = normalizeProfile(adjusted);
 
@@ -116,11 +125,25 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
       const smc = evaluated.find((e) => e.pathway.id === "nz-smc-points");
       if (smc) best = smc;
     }
+    // Ireland routes are job-offer-first. Without Ireland offer/salary
+    // answers we must not fake a pass or a fail — say what is needed.
+    const ieOfferUnknown =
+      region === "ireland" &&
+      (profile.targetRegion !== "ireland" ||
+        !adjusted.hasJobOffer ||
+        adjusted.ieSalaryEurYearly == null ||
+        !Number.isFinite(adjusted.ieSalaryEurYearly));
+    if (ieOfferUnknown) {
+      const csep = evaluated.find((e) => e.pathway.id === "ie-critical-skills");
+      if (csep) best = csep;
+    }
     const needsInfo = nlSalaryUnknown
       ? "Salary needed: the Netherlands score depends on the offered salary (2026 minimum \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance). Run the Netherlands check with a salary to judge it fairly."
       : nzOfferUnknown
         ? "Needs a New Zealand job offer and pay: every New Zealand route needs an offer from a company approved by Immigration NZ, paid at least NZD $35/hour (2026 minimum pay). Run the New Zealand check with your offer details to judge it fairly."
-        : undefined;
+        : ieOfferUnknown
+          ? "Quick compare score: needs an Ireland job offer and salary. Both Ireland routes need an Irish employer offer first (2026 salary bands from \u20ac36,605/year). Run the Ireland check with your offer details to judge it fairly."
+          : undefined;
     const { result } = best;
 
     const blocker = needsInfo
@@ -132,6 +155,8 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
       ? "Run the Netherlands check and enter the offered salary (without holiday allowance)."
       : nzOfferUnknown
         ? "Run the New Zealand check and enter your accredited-employer offer and hourly pay in NZD."
+        : ieOfferUnknown
+          ? "Run the Ireland check and enter your Irish job offer and salary in euros per year."
       : result.marginalImprovements[0]?.actionName ??
       (blocker
         ? "Run the full check for this country to see the exact next step."

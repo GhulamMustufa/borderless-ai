@@ -99,6 +99,27 @@ export const REGIONS: RegionMeta[] = [
     ],
   },
   {
+    id: "ireland",
+    name: "Ireland",
+    countries: ["Ireland"],
+    shortDescription: "English-speaking work permits that need an Irish job offer and a set salary first.",
+    cost: "Medium",
+    difficulty: "Medium",
+    speed: "Medium",
+    bestFor:
+      "Skilled workers who can get a job offer in Ireland paid at or above the 2026 salary bands (Critical Skills \u20ac40,904/year, General \u20ac36,605/year).",
+    pros: [
+      "No government English test, age limit, or savings rule for the permit",
+      "Spouse can work: Stamp 1G (immediate family application on Critical Skills)",
+      "Stamp 4 (work without a permit) after 21 months on Critical Skills, 57 months on General",
+    ],
+    cons: [
+      "No Irish job offer = no permit — both routes need an employer first",
+      "Salary bands are strict and rise yearly; bonuses do not count",
+      "Not Schengen or EU free movement — an Irish permit is Ireland only",
+    ],
+  },
+  {
     id: "germany-nordics",
     name: "Germany",
     countries: ["Germany"],
@@ -360,6 +381,7 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   australia: { targetRegion: "australia-new-zealand", label: "Australia" },
   "australia-new-zealand": { targetRegion: "australia-new-zealand", label: "Australia" },
   "new-zealand": { targetRegion: "new-zealand", label: "New Zealand" },
+  ireland: { targetRegion: "ireland", label: "Ireland" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany (EU Blue Card only)" },
   netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
@@ -383,6 +405,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "australia-new-zealand",
   "netherlands",
   "new-zealand",
+  "ireland",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */

@@ -14,6 +14,10 @@ import {
   NEW_ZEALAND_EVIDENCE,
   NEW_ZEALAND_EVIDENCE_REVIEWED_BY,
 } from "./new-zealand-evidence-data";
+import {
+  IRELAND_EVIDENCE,
+  IRELAND_EVIDENCE_REVIEWED_BY,
+} from "./ireland-evidence-data";
 
 /**
  * Registry of countries whose official evidence rows can be seeded from the
@@ -129,6 +133,15 @@ export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
     checkLabel: "Check New Zealand chances",
     reviewedBy: NEW_ZEALAND_EVIDENCE_REVIEWED_BY,
     evidence: NEW_ZEALAND_EVIDENCE,
+  },
+  {
+    id: "ireland",
+    name: "Ireland",
+    note: "Official DETE + ISD (Ireland government) rows. After seeding, the full Ireland check stops saying \u201cnot ready\u201d and scores normally.",
+    checkHref: "/form?region=ireland",
+    checkLabel: "Check Ireland chances",
+    reviewedBy: IRELAND_EVIDENCE_REVIEWED_BY,
+    evidence: IRELAND_EVIDENCE,
   },
 ];
 

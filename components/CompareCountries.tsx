@@ -137,7 +137,7 @@ export function CompareCountries({
         Compare my best countries
       </h2>
       <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-        Same answers, checked against the basic fixed rules for all 7 live countries.
+        Same answers, checked against the basic fixed rules for all 8 live countries.
         {isSample ? " This uses the sample profile." : ""} Quick compare score —
         use it only to pick a country. Your full check score above is the main
         score. Neither score is your chance of approval. A job offer only counts

@@ -7,6 +7,7 @@ export type TargetRegion =
   | "germany-nordics"
   | "netherlands"
   | "new-zealand"
+  | "ireland"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -47,6 +48,14 @@ export type VisaProfile = {
   nzIqaStatus?: "done" | "exempt" | "not_yet" | "unknown";
   nzRegistration?: boolean;
   nzGreenListTier1?: "yes" | "no" | "unknown";
+  // Ireland-only answers (asked only when Ireland is selected).
+  ieSalaryEurYearly?: number | null;
+  ieCriticalSkillsListed?: "yes" | "no" | "unknown";
+  ieDegreeRelated?: "yes" | "no";
+  ieGraduationYear?: number | null;
+  ieGraduationPlace?: "ireland" | "other";
+  ieContractLength?: "2_plus" | "1_to_2" | "under_1" | "unknown";
+  ieCareAgriRole?: "yes" | "no" | "unknown";
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -82,6 +91,19 @@ export type NormalizedProfile = {
   nzSmcPointsGap?: number;
   nzAewvSkillOk?: boolean;
   nzGreenListOk?: boolean;
+  // Derived Ireland fixed-rules flags (lib/ireland.ts).
+  ieOfferOk?: boolean;
+  ieSalaryKnown?: boolean;
+  ieContract2Plus?: boolean;
+  ieRecentGrad?: boolean;
+  ieIrishRecentGrad?: boolean;
+  ieCsepThreshold?: number;
+  ieCsepOk?: boolean;
+  ieCsepNeedsListCheck?: boolean;
+  ieCsepSalaryGap?: number;
+  ieGepThreshold?: number;
+  ieGepOk?: boolean;
+  ieGepSalaryGap?: number;
 };
 
 export type VisaOption = {
