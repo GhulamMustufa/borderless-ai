@@ -291,9 +291,21 @@ export default function FormPage() {
     setSubmitting(true);
     trackEvent("check_started", targetRegion);
     try {
+      // Random device id for the guest daily limit (2 free checks/day).
+      // It is hashed on the server and never shown anywhere.
+      let deviceId = "";
+      try {
+        deviceId = localStorage.getItem("borderless-device-id") ?? "";
+        if (!deviceId) {
+          deviceId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+          localStorage.setItem("borderless-device-id", deviceId);
+        }
+      } catch {
+        deviceId = "";
+      }
       const res = await fetch("/api/score", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
         body: JSON.stringify({
           submissionKey: submissionKey(
             { nationality, targetRegion, age, education, yearsExperience, fieldOfWork, englishTest, testScore, savingsUsd, goal, hasJobOffer, ...netherlandsAnswers, ...newZealandAnswers },

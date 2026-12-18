@@ -8,8 +8,6 @@ import { retrieveEvidence, EvidenceUnavailableError } from "./evidence";
 import { detectConflicts } from "./validation";
 import { TraceContext } from "./trace";
 import { log } from "./logger";
-import { withRetry, RetryableError } from "./retry";
-import { openAiCircuitBreaker } from "./circuit-breaker";
 import { generateAiText, aiModelName, hasAiProvider, AI_UNAVAILABLE_MESSAGE } from "./ai-provider";
 import { evaluatePathwayForProfile, findMatchingDomainPathway, sanitizeCitationsForPathway } from "./evaluator";
 
@@ -96,14 +94,15 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
     const currentPrompt = buildAIOrchestratorPrompt(normalizedProfile, pathways, evidenceList);
     let parsedAIResponse: ReturnType<typeof parseAssessment> = null;
     
-    // Check Circuit Breaker before starting AI loop
-    if (await openAiCircuitBreaker.isOpen()) {
-      log("warn", "circuit_breaker_open_skipping_ai", { requestId });
-    } else {
+    // One pass through the provider fallback chain (PR 13): Gemini ->
+    // Groq -> Cloudflare -> OpenAI, each tried once. No same-provider
+    // retry loop (it only burned quota on 429s) and no circuit-breaker
+    // skip, so backup providers always get their chance.
+    {
       const text = await trace.runStep(`synthesize_iteration`, async () => {
-        return await withRetry(async () => {
+        {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 25_000);
+          const timer = setTimeout(() => controller.abort(), 60_000);
           try {
             const result = await generateAiText({
               prompt: currentPrompt,
@@ -128,17 +127,12 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
                 },
             });
             trace.recordModelInfo(result.model, result.promptTokens, result.completionTokens);
-            await openAiCircuitBreaker.recordSuccess();
+            log("info", "ai_provider_used", { requestId, provider: result.provider, model: result.model });
             return result.text;
-          } catch (err: any) {
-            if (err.name !== "RetryableError" && err.name !== "AbortError") {
-              await openAiCircuitBreaker.recordFailure();
-            }
-            throw err;
           } finally {
             clearTimeout(timer);
           }
-        }, { attempts: 3, baseDelayMs: 1000 });
+        }
       });
 
       parsedAIResponse = parseAssessment(text);

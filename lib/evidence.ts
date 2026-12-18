@@ -217,13 +217,17 @@ Output EXACTLY 3 queries as a JSON array of strings. No markdown formatting. Exa
     ];
   }
 
-  // 3. Execute vector searches: query versioned match_evidence_v2 directly
+  // 3. Execute vector searches: query versioned match_evidence_v2 directly.
+  // If the embedding call itself fails (rate limit, no embedding key),
+  // fall back to a deterministic fetch of reviewed rows for the country.
+  // Embeddings never switch provider (vector-space rule); with ~17 rows
+  // a country fetch returns the same official rules.
   let allEvidence: Evidence[] = [];
   try {
     const searchPromises = searchQueries.map(async (queryText) => {
       const embedding = await getEmbedding(queryText);
       const embeddingStr = `[${embedding.join(",")}]`;
-      
+
       const res = await db.query(
         `SELECT * FROM match_evidence_v2($1, $2, $3, $4, $5)`,
         [embeddingStr, 0.3, limit, filterCountries, pathwayId || null]
@@ -234,13 +238,20 @@ Output EXACTLY 3 queries as a JSON array of strings. No markdown formatting. Exa
     const resultsList = await Promise.all(searchPromises);
     allEvidence = resultsList.flat();
   } catch (err: any) {
-    if (err instanceof EvidenceUnavailableError) {
+    if (
+      err instanceof EvidenceUnavailableError &&
+      (err.code === "EMBEDDING_FAILURE" || err.code === "MISSING_API_KEY")
+    ) {
+      console.warn("Embedding unavailable, using deterministic country evidence fetch.");
+      allEvidence = await fetchEvidenceByCountries(filterCountries, pathwayId, limit);
+    } else if (err instanceof EvidenceUnavailableError) {
       throw err;
+    } else {
+      throw new EvidenceUnavailableError(
+        `Database evidence retrieval failed: ${err?.message || String(err)}`,
+        "DATABASE_ERROR"
+      );
     }
-    throw new EvidenceUnavailableError(
-      `Database evidence retrieval failed: ${err?.message || String(err)}`,
-      "DATABASE_ERROR"
-    );
   }
 
   // 4. Deduplicate and enforce application-level eligibility & authority gating
@@ -272,7 +283,23 @@ export async function retrieveEvidenceForQuery(
     );
   }
 
-  const embedding = await getEmbedding(queryText);
+  let embedding: number[];
+  try {
+    embedding = await getEmbedding(queryText);
+  } catch (err) {
+    // Embedding down / no embedding key: deterministic country fetch,
+    // never a different embedding provider (vector-space rule).
+    if (
+      err instanceof EvidenceUnavailableError &&
+      (err.code === "EMBEDDING_FAILURE" || err.code === "MISSING_API_KEY")
+    ) {
+      console.warn("Embedding unavailable, using deterministic country evidence fetch.");
+      return filterByAuthority(
+        await fetchEvidenceByCountries(targetCountries, pathwayId, limit),
+      );
+    }
+    throw err;
+  }
   const embeddingStr = `[${embedding.join(",")}]`;
 
   let res: any;
@@ -290,6 +317,39 @@ export async function retrieveEvidenceForQuery(
 
   const rawRows = (res?.rows as Evidence[]) || [];
   return filterByAuthority(rawRows);
+}
+
+/**
+ * Deterministic evidence fetch (PR 13): reviewed rows for the country,
+ * best authority first. Used only when the embedding call fails.
+ * Same human-review gates are re-checked in filterByAuthority.
+ */
+export async function fetchEvidenceByCountries(
+  countries: CanonicalCountry[],
+  pathwayId?: string,
+  limit: number = 10,
+): Promise<Evidence[]> {
+  let res: any;
+  try {
+    res = await db.query(
+      `SELECT * FROM immigration_evidence
+       WHERE country = ANY($1)
+         AND verification_status = 'VERIFIED'
+         AND human_reviewed_at IS NOT NULL
+         AND human_reviewed_by IS NOT NULL
+         AND authority_tier BETWEEN 1 AND 3
+         AND ($2::text IS NULL OR pathway = $2)
+       ORDER BY authority_tier ASC, human_reviewed_at DESC
+       LIMIT $3`,
+      [countries, pathwayId || null, limit],
+    );
+  } catch (err: any) {
+    throw new EvidenceUnavailableError(
+      `Database evidence retrieval failed: ${err?.message || String(err)}`,
+      "DATABASE_ERROR",
+    );
+  }
+  return (res?.rows as Evidence[]) || [];
 }
 
 /**

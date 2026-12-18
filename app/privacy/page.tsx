@@ -13,14 +13,14 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
     title: "Visa check (no account needed)",
     body: [
       "When you run a visa check, we save your answers (nationality, target region, age, education, work experience, type of work, English test and score, savings, goal, job-offer answer if you give one, for Netherlands checks only — offered salary, recognised-sponsor answer, graduation year/place, and degree-language answer, and — for New Zealand checks only — accredited-employer offer answer, hourly pay in NZD, years of skilled work in New Zealand, qualification place, IQA status, registration answer, and Green List answer), your result, the sources used, the time, and your IP address in our database. This happens even without an account. If you are signed in, the check is also linked to your account so you can see your history.",
-      "Your answers are sent to Google Gemini (our AI provider) to help produce the result. Please do not type passport numbers, bank account numbers, or other secrets into any field — the checker does not need them.",
+      "Your answers are sent to our AI provider to help produce the result. That is normally Google Gemini; if Gemini is busy or unavailable, the same answers may be sent to a backup AI provider instead (Groq, Cloudflare Workers AI, or OpenAI). Guests can run 2 full checks a day: to count them we use a one-way hash of your IP address and a random device id kept in your browser — the device id itself is not stored. If someone sends the exact same answers for the same country within 24 hours, we may reuse the saved result from server memory instead of asking the AI again. Please do not type passport numbers, bank account numbers, or other secrets into any field — the checker does not need them.",
     ],
   },
   {
     title: "Account and AI chat",
     body: [
       "Accounts are handled by Clerk, our sign-in provider. Clerk stores your sign-in details (such as your email address) and may use cookies that are needed to keep you signed in.",
-      "AI chat needs a free account. Your chat messages and the assistant's replies are saved in our database, linked to your account, so you can reopen past chats. Your messages are sent to Google Gemini (our AI provider) to generate answers.",
+      "AI chat needs a free account. Your chat messages and the assistant's replies are saved in our database, linked to your account, so you can reopen past chats. Your messages are sent to our AI provider (normally Google Gemini, or a backup provider — Groq, Cloudflare Workers AI, or OpenAI — if Gemini is unavailable) to generate answers. Only your last 10 chat messages are sent each time.",
       "If you tap 'Ask AI about this result', a short summary of that result (target region, top pathway, strength score, biggest blocker, and suggested next step) is kept in your browser and sent with your chat messages so answers can use it. You can remove it any time with 'Clear context' in chat. It is not saved as a separate record, but anything you or the assistant write in chat is saved as described above.",
     ],
   },
@@ -57,7 +57,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Changes to this page",
     body: [
-      "If what we store changes, we will update this page. Last updated: 17 December 2026.",
+      "If what we store changes, we will update this page. Last updated: 18 December 2026.",
     ],
   },
 ];

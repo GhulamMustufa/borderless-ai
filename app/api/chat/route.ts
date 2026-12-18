@@ -18,6 +18,7 @@ import {
   sanitizeResultContext,
   formatResultContextForPrompt,
 } from '@/lib/result-context';
+import { capChatHistory } from '@/lib/chat-history';
 
 const CONTEXT_REGION_COUNTRIES: Record<string, Array<'Canada' | 'United Kingdom' | 'United States' | 'Australia' | 'New Zealand' | 'Germany' | 'Sweden' | 'Denmark' | 'Norway' | 'Finland' | 'Netherlands'>> = {
   canada: ['Canada'],
@@ -226,8 +227,9 @@ To make sure you never get guessed or inaccurate advice, Borderless AI only answ
       return await createStaticChatStreamResponse(clarificationText, activeThreadId);
     }
 
-    // Build complete multi-part text history for downstream LLM calls
-    const coreMessages = messages
+    // Last 10 messages only are sent to the AI model (cost guard, PR 13).
+    // Older messages stay saved and visible; they are not re-billed.
+    const coreMessages = capChatHistory(messages)
       .map((m: any) => ({
         role: (m.role === 'assistant' || m.role === 'system' ? m.role : 'user') as
           | 'user'
