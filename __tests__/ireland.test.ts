@@ -98,15 +98,15 @@ describe("Ireland fixed rules (2026, from 1 Mar 2026)", () => {
 });
 
 describe("Ireland wiring", () => {
-  it("8 live, 9 coming soon, 17 regions", () => {
-    expect(CERTIFIED_TARGET_REGIONS.size).toBe(8);
+  it("9 live, 9 coming soon, 18 regions", () => {
+    expect(CERTIFIED_TARGET_REGIONS.size).toBe(9);
     expect(CERTIFIED_TARGET_REGIONS.has("ireland")).toBe(true);
-    expect(REGIONS).toHaveLength(17);
+    expect(REGIONS).toHaveLength(18);
     const live = REGIONS.filter((r) => {
       const m = EXPLORE_TO_FORM_REGION_MAP[r.id];
       return m && CERTIFIED_TARGET_REGIONS.has(m.targetRegion);
     });
-    expect(live).toHaveLength(8);
+    expect(live).toHaveLength(9);
     expect(REGIONS.length - live.length).toBe(9);
     expect(EXPLORE_TO_FORM_REGION_MAP["ireland"].targetRegion).toBe("ireland");
     expect(resolveRegionCountries("ireland")).toEqual(["Ireland"]);
@@ -120,21 +120,21 @@ describe("Ireland wiring", () => {
     const noOffer = evaluateDomainRequirements(pathways[1], normalizeProfile({ ...base, hasJobOffer: false }), []);
     expect(noOffer.blockingRequirements.length).toBeGreaterThan(0);
   });
-  it("country page: 5 FAQs, 8 pages, 2026 bands + euro-5 note + not Schengen", () => {
+  it("country page: 5 FAQs, 9 pages, 2026 bands + euro-5 note + not Schengen", () => {
     const ie = COUNTRY_PAGES.find((p) => p.slug === "ireland-work-visa-eligibility-checker");
     expect(ie).toBeTruthy();
     expect(ie?.regionParam).toBe("ireland");
     expect(ie?.faqs).toHaveLength(5);
     expect(ie?.updated).toBe("18 December 2026");
-    expect(COUNTRY_PAGES).toHaveLength(8);
+    expect(COUNTRY_PAGES).toHaveLength(9);
     const text = JSON.stringify(ie);
     for (const s of ["40,904", "36,848", "68,911", "36,605", "34,009", "32,691", "40,909", "Stamp 4", "21 months", "57 months", "Stamp 1G", "Schengen", "1,000"]) {
       expect(text).toContain(s);
     }
   });
-  it("compare from another country: 8 cards, Ireland needs offer+salary, no fake number", () => {
+  it("compare from another country: 9 cards, Ireland needs offer+salary, no fake number", () => {
     const cards = compareCountries({ ...base, targetRegion: "canada" });
-    expect(cards).toHaveLength(8);
+    expect(cards).toHaveLength(9);
     const ie = cards.find((c) => c.country === "Ireland");
     expect(ie?.basicFit).toBeNull();
     expect(ie?.needsInfo).toMatch(/needs an Ireland job offer and salary/i);

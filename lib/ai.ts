@@ -82,6 +82,23 @@ ${JSON.stringify({
         ieGepSalaryGapEur: profile.ieGepSalaryGap,
         ieNote: "If salary is below a band, state the exact euro gap. Listed=unknown means needs list check, never a pass. Employer 50:50 rule and 28-day advert (General) are employer blockers, not scored. No English/age/savings scoring for Ireland.",
       }
+    : {}),
+  // Sweden-only answers, present only when Sweden was checked.
+  ...(profile.original.targetRegion === "sweden"
+    ? {
+        seSalarySekMonthly: profile.original.seSalarySekMonthly ?? null,
+        seContractMonths: profile.original.seContractMonths ?? null,
+        seExemptOccupation: profile.original.seExemptOccupation ?? "unknown",
+        seInsuranceUnion: profile.original.seInsuranceUnion ?? "unknown",
+        seWorkPermitOk: profile.seWorkPermitOk,
+        seWorkPermitThreshold2026Sek: profile.seWorkPermitThresholdSek,
+        seWorkPermitGapSek: profile.seWorkPermitGapSek,
+        seExemptNeedsCheck: profile.seExemptNeedsCheck,
+        seBlueCardOk: profile.seBlueCardOk,
+        seBlueCardThresholdSek: profile.seBlueCardThresholdSek,
+        seBlueCardGapSek: profile.seBlueCardGapSek,
+        seNote: "If salary is below a gate, state the exact SEK gap. Exempt=unknown means use SEK 34,470 gate and needs list check, never guess exemption. Collective-agreement salary level, insurance and union comment are employer blockers. No degree/language/age/savings scoring for ordinary work permit. Fees: work permit SEK 2,200, EU Blue Card SEK 2,000.",
+      }
     : {})
 }, null, 2)}
 

@@ -8,6 +8,7 @@ export type TargetRegion =
   | "netherlands"
   | "new-zealand"
   | "ireland"
+  | "sweden"
   | "southern-europe"
   | "middle-east"
   | "usa"
@@ -56,6 +57,11 @@ export type VisaProfile = {
   ieGraduationPlace?: "ireland" | "other";
   ieContractLength?: "2_plus" | "1_to_2" | "under_1" | "unknown";
   ieCareAgriRole?: "yes" | "no" | "unknown";
+  // Sweden-only answers (asked only when Sweden is selected).
+  seSalarySekMonthly?: number | null;
+  seContractMonths?: number | null;
+  seExemptOccupation?: "yes" | "no" | "unknown";
+  seInsuranceUnion?: "yes" | "no" | "unknown";
 };
 
 export type CEFRLevel = "none" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
@@ -104,6 +110,21 @@ export type NormalizedProfile = {
   ieGepThreshold?: number;
   ieGepOk?: boolean;
   ieGepSalaryGap?: number;
+  // Derived Sweden fixed-rules flags (lib/sweden.ts).
+  seOfferOk?: boolean;
+  seSalaryKnown?: boolean;
+  seExemptNeedsCheck?: boolean;
+  seWorkPermitThresholdSek?: number;
+  seWorkSalaryOk?: boolean;
+  seWorkPermitGapSek?: number;
+  seInsuranceUnionOk?: boolean;
+  seWorkPermitOk?: boolean;
+  seBlueCardThresholdSek?: number;
+  seBlueSalaryOk?: boolean;
+  seBlueCardGapSek?: number;
+  seBlueContractOk?: boolean;
+  seBlueQualOk?: boolean;
+  seBlueCardOk?: boolean;
 };
 
 export type VisaOption = {

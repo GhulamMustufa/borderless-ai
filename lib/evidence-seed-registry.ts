@@ -18,6 +18,10 @@ import {
   IRELAND_EVIDENCE,
   IRELAND_EVIDENCE_REVIEWED_BY,
 } from "./ireland-evidence-data";
+import {
+  SWEDEN_EVIDENCE,
+  SWEDEN_EVIDENCE_REVIEWED_BY,
+} from "./sweden-evidence-data";
 
 /**
  * Registry of countries whose official evidence rows can be seeded from the
@@ -142,6 +146,15 @@ export const SEEDABLE_COUNTRIES: EvidenceSeedCountry[] = [
     checkLabel: "Check Ireland chances",
     reviewedBy: IRELAND_EVIDENCE_REVIEWED_BY,
     evidence: IRELAND_EVIDENCE,
+  },
+  {
+    id: "sweden",
+    name: "Sweden",
+    note: "Official Migrationsverket (Sweden government) rows. After seeding, the full Sweden check stops saying \u201cnot ready\u201d and scores normally.",
+    checkHref: "/form?region=sweden",
+    checkLabel: "Check Sweden chances",
+    reviewedBy: SWEDEN_EVIDENCE_REVIEWED_BY,
+    evidence: SWEDEN_EVIDENCE,
   },
 ];
 

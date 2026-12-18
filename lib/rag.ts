@@ -95,6 +95,19 @@ const SOURCES: RagSource[] = [
 - Stamp 4 after 21 months Critical Skills / 57 months General; spouse Stamp 1G can work; not Schengen/EU free movement; no government English test`,
   },
   {
+    id: "mv-sweden",
+    region: "sweden",
+    title: "Migrationsverket Sweden Work Permits",
+    url: "https://www.migrationsverket.se/en/word-explanations/salary-requirements-for-a-work-permit.html",
+    summary: "Official Sweden work permit and EU Blue Card rules.",
+    criteria: `- Both routes need a Swedish job offer and signed agreement first; no offer = no permit
+- Work permit 2026: salary at least SEK 34,470/month (90% of median from 16 Jun 2026); exempt occupations/groups SEK 28,725 (75%) — never guess exemption
+- Salary must also match collective-agreement / common-practice level; employer arranges health, life, injury and pension insurance; union gets chance to comment
+- EU Blue Card: SEK 53,625/month, contract 6+ months, degree or 5 years relevant experience, vacancy advertised 10+ days, permit up to 4 years
+- Fees: work permit SEK 2,200; EU Blue Card SEK 2,000 (separate official fees pages)
+- Permanent residence: 4 years work in 7 years; Blue Card 3 continuous years. Citizenship 8 years from 6 Jun 2026. Spouse can work`,
+  },
+  {
     id: "germany-makeit",
     region: "germany-nordics",
     title: "Make it in Germany",

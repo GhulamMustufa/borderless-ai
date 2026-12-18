@@ -201,13 +201,10 @@ describe("Phase 5A.2: Country Normalization & Multi-Country Region Handling", ()
     expect(resolveRegionCountries("australia-new-zealand")).toEqual(["Australia"]);
     expect(resolveRegionCountries("new-zealand")).toEqual(["New Zealand"]);
 
-    // germany-nordics must contain Germany AND Nordic countries
-    const gnCountries = resolveRegionCountries("germany-nordics");
-    expect(gnCountries).toContain("Germany");
-    expect(gnCountries).toContain("Sweden");
-    expect(gnCountries).toContain("Denmark");
-    expect(gnCountries).toContain("Norway");
-    expect(gnCountries).toContain("Finland");
+    // germany-nordics legacy id = Germany only; Sweden separate (PR15),
+    // Denmark/Norway/Finland not scored so evidence never mixes.
+    expect(resolveRegionCountries("germany-nordics")).toEqual(["Germany"]);
+    expect(resolveRegionCountries("sweden")).toEqual(["Sweden"]);
   });
 
   it("Item 10: Multi-country slugs throw AmbiguousRegionError when forced into single-country resolution", () => {

@@ -120,10 +120,31 @@ export const REGIONS: RegionMeta[] = [
     ],
   },
   {
+    id: "sweden",
+    name: "Sweden",
+    countries: ["Sweden"],
+    shortDescription: "One clear salary gate: a Swedish job offer paid at least SEK 34,470/month (2026).",
+    cost: "Medium",
+    difficulty: "Medium",
+    speed: "Medium",
+    bestFor:
+      "Workers who can get a Swedish job offer at or above SEK 34,470/month (2026), or SEK 53,625/month for the EU Blue Card.",
+    pros: [
+      "No degree, language test, age limit, or savings rule for the ordinary work permit",
+      "Spouse or partner can work in Sweden",
+      "Permanent residence possible after 4 years of work in 7 years (Blue Card: 3 years)",
+    ],
+    cons: [
+      "No Swedish job offer = no permit; salary gate is strict and resets every June",
+      "Employer must arrange insurance and let the union comment on terms",
+      "Citizenship now needs 8 years (from 6 June 2026) plus Swedish language and income rules",
+    ],
+  },
+  {
     id: "germany-nordics",
     name: "Germany",
     countries: ["Germany"],
-    shortDescription: "Germany only in our checker (EU Blue Card). Sweden, Denmark, Norway and Finland are not scored yet.",
+    shortDescription: "Germany only in our checker (EU Blue Card). Denmark, Norway and Finland are not scored yet; Sweden has its own checker.",
     cost: "Medium",
     difficulty: "Medium",
     speed: "Medium",
@@ -382,6 +403,7 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   "australia-new-zealand": { targetRegion: "australia-new-zealand", label: "Australia" },
   "new-zealand": { targetRegion: "new-zealand", label: "New Zealand" },
   ireland: { targetRegion: "ireland", label: "Ireland" },
+  sweden: { targetRegion: "sweden", label: "Sweden" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany (EU Blue Card only)" },
   netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
@@ -406,6 +428,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "netherlands",
   "new-zealand",
   "ireland",
+  "sweden",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */

@@ -181,6 +181,11 @@ export function resolveRegionCountries(input: string | null | undefined): Canoni
   if (cleaned === "australia new zealand") {
     return ["Australia"];
   }
+  // Legacy id: Germany only in our checker. Sweden has its own region;
+  // Denmark/Norway/Finland are not scored, so their evidence never mixes in.
+  if (cleaned === "germany nordics") {
+    return ["Germany"];
+  }
 
   // 1. Check multi-country regions
   if (MULTI_COUNTRY_REGIONS[cleaned]) {
@@ -347,6 +352,9 @@ const UNSUPPORTED_COUNTRY_ALIASES: Array<[RegExp, string]> = [
   [/\bnigeria\b/i, "Nigeria"],
   [/\bgreece\b/i, "Greece"],
   [/\bpoland\b/i, "Poland"],
+  [/\bdenmark\b/i, "Denmark"],
+  [/\bnorway\b/i, "Norway"],
+  [/\bfinland\b/i, "Finland"],
 ];
 
 function extractUnsupportedMatches(text: string): Set<string> {

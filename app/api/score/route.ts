@@ -105,6 +105,14 @@ export async function POST(req: Request) {
           nzGreenListTier1: d.nzGreenListTier1 ?? "unknown",
         }
       : {}),
+    ...(d.targetRegion === "sweden"
+      ? {
+          seSalarySekMonthly: d.seSalarySekMonthly ?? null,
+          seContractMonths: d.seContractMonths ?? null,
+          seExemptOccupation: d.seExemptOccupation ?? "unknown",
+          seInsuranceUnion: d.seInsuranceUnion ?? "unknown",
+        }
+      : {}),
     ...(d.targetRegion === "ireland"
       ? {
           ieSalaryEurYearly: d.ieSalaryEurYearly ?? null,
