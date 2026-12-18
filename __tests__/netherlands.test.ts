@@ -130,7 +130,7 @@ describe("Netherlands pathways + compare", () => {
   it("compare from another country: Netherlands needs salary, no fake number", () => {
     const canada: VisaProfile = { ...base, targetRegion: "canada", hasJobOffer: false };
     const cards = compareCountries(canada);
-    expect(cards).toHaveLength(12);
+    expect(cards).toHaveLength(13);
     const nl = cards.find((c) => c.country === "Netherlands");
     expect(nl).toBeTruthy();
     // Best NL pathway may be orientation for a recent graduate; this profile

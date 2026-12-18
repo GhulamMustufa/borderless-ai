@@ -258,9 +258,9 @@ describe("Phase 5A.2: Chat Country Scoping & Deterministic Enforcement", () => {
     const q2 = "I am from Pakistan and want to move to Germany.";
     expect(detectCountriesFromQuery(q2)).toEqual(["Germany"]);
 
-    // Destination Singapore is unsupported -> Returns [] to prompt clarification
+    // Destination Singapore is supported (PR19); Malaysia origin ignored
     const q3 = "I live in Malaysia but want a work visa for Singapore.";
-    expect(detectCountriesFromQuery(q3)).toEqual([]);
+    expect(detectCountriesFromQuery(q3)).toEqual(["Singapore"]);
 
     // Explicit comparison between Canada and Australia -> Both detected
     const q4 = "Compare immigration pathways in Canada and Australia.";

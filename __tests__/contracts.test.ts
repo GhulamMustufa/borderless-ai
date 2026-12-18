@@ -58,14 +58,14 @@ describe("Platform Contract & Regression Suite", () => {
     expect(getPathwaysForRegion("non-existent-region" as any)).toEqual([]);
   });
 
-  it("Country scoping separates unsupported destinations (Singapore) from unknown country", () => {
+  it("Country scoping separates unsupported destinations (Malaysia) from supported Singapore", () => {
     const q = "What are the visa requirements to work in Singapore?";
-    expect(detectCountriesFromQuery(q)).toEqual([]);
-    expect(detectUnsupportedCountryFromQuery(q)).toEqual(["Singapore"]);
+    expect(detectCountriesFromQuery(q)).toEqual(["Singapore"]);
+    expect(detectUnsupportedCountryFromQuery(q)).toEqual([]);
 
     const originAndDest = "I live in Malaysia but want a work visa for Singapore.";
-    expect(detectCountriesFromQuery(originAndDest)).toEqual([]);
-    expect(detectUnsupportedCountryFromQuery(originAndDest)).toEqual(["Singapore"]);
+    expect(detectCountriesFromQuery(originAndDest)).toEqual(["Singapore"]);
+    expect(detectUnsupportedCountryFromQuery(originAndDest)).toEqual([]);
   });
 
   it("Multi-turn thread context inherits Canada on follow-up questions without inheriting assistant example lists", () => {

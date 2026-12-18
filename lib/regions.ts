@@ -204,6 +204,27 @@ export const REGIONS: RegionMeta[] = [
     ],
   },
   {
+    id: "singapore",
+    name: "Singapore",
+    countries: ["Singapore"],
+    shortDescription: "Singapore job offer first. EP salary floor from S$6,000/month (2027, rises with age) plus COMPASS 40 points. PR discretionary, no promise.",
+    cost: "High",
+    difficulty: "Hard",
+    speed: "Fast",
+    bestFor:
+      "Skilled workers with a Singapore job offer paid at or above the EP floor for their age (from 1 Jan 2027: S$6,000/month at 23 or below to S$11,500 at 45+; finance S$6,600 to S$12,700).",
+    pros: [
+      "No English test for the Employment Pass; clear salary floor by age",
+      "EP fees are small: S$105 application + S$225 issuance, employer applies",
+      "Family can join if holder earns at least S$6,000/month",
+    ],
+    cons: [
+      "No Singapore employer = no EP/S Pass; COMPASS half depends on the firm — we show known points only",
+      "Employer must advertise 14 days first; instant offers are a scam sign",
+      "PR is discretionary, never promised — EP only lets you apply",
+    ],
+  },
+  {
     id: "germany-nordics",
     name: "Germany",
     countries: ["Germany"],
@@ -310,23 +331,23 @@ export const REGIONS: RegionMeta[] = [
   },
   {
     id: "sg-my",
-    name: "Singapore / Malaysia",
-    countries: ["Singapore", "Malaysia"],
-    shortDescription: "Skill-focused work permits tied to employers, plus remote-work options.",
+    name: "Malaysia",
+    countries: ["Malaysia"],
+    shortDescription: "Malaysia is coming soon \u2014 not scored yet. Singapore has its own checker. Read the guide for now.",
     cost: "Medium",
     difficulty: "Medium",
     speed: "Fast",
     bestFor:
-      "Mid-to-senior workers in tech, finance, logistics, or remote digital jobs.",
+      "Workers looking at Malaysia. Live scoring is coming soon, no date yet.",
     pros: [
-      "Fast approvals once an employer applies for your pass",
-      "Major business hubs with English-friendly workplaces",
+      "English-friendly workplaces in major cities",
       "Easy transition for workers already based in Asia",
+      "Singapore checker is live if you have a Singapore offer",
     ],
     cons: [
+      "Coming soon in Borderless \u2014 no score yet, do not rely on a guess",
       "Almost all work passes depend on having an employer",
       "Permanent residency is selective and not guaranteed",
-      "High minimum salary rules make it harder for junior workers",
     ],
   },
   {
@@ -470,12 +491,13 @@ export const EXPLORE_TO_FORM_REGION_MAP: Record<
   uae: { targetRegion: "uae", label: "UAE" },
   spain: { targetRegion: "spain", label: "Spain" },
   japan: { targetRegion: "japan", label: "Japan" },
+  singapore: { targetRegion: "singapore", label: "Singapore" },
   "germany-nordics": { targetRegion: "germany-nordics", label: "Germany (EU Blue Card only)" },
   netherlands: { targetRegion: "netherlands", label: "Netherlands" },
   "southern-europe": { targetRegion: "southern-europe", label: "Southern Europe" },
   "middle-east": { targetRegion: "middle-east", label: "Middle East" },
   usa: { targetRegion: "usa", label: "USA" },
-  "sg-my": { targetRegion: "sg-my", label: "Singapore/Malaysia" },
+  "sg-my": { targetRegion: "sg-my", label: "Malaysia" },
   "jp-kr": { targetRegion: "jp-kr", label: "South Korea" },
   "easy-entry": { targetRegion: "easy-entry", label: "Easy Entry Countries" },
   latam: { targetRegion: "latam", label: "Latin America" },
@@ -498,6 +520,7 @@ export const CERTIFIED_TARGET_REGIONS = new Set<TargetRegion>([
   "uae",
   "spain",
   "japan",
+  "singapore",
 ]);
 
 /** True only for Explore region ids whose target region can actually be scored. */

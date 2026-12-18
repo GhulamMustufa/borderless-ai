@@ -13,6 +13,7 @@ const REGIONS = [
   "uae",
   "spain",
   "japan",
+  "singapore",
   "southern-europe",
   "middle-east",
   "usa",
@@ -96,6 +97,10 @@ export const profileSchema = z
     jpJapaneseDegree: z.enum(["yes", "no"]).optional(),
     jpListedUniversity: z.enum(["yes", "no", "unknown"]).optional(),
     jpMba: z.enum(["yes", "no"]).optional(),
+    sgSalarySgdMonthly: z.coerce.number().min(0).max(1000000).nullable().optional(),
+    sgFinancialSector: z.enum(["yes", "no", "unknown"]).optional(),
+    sgDegreeTier: z.enum(["top_tier", "other_degree", "none", "unknown"]).optional(),
+    sgShortageOccupation: z.enum(["yes", "no", "unknown"]).optional(),
     submissionKey: z.string().max(64).optional(),
   })
   .superRefine((val, ctx) => {

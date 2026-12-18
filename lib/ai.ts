@@ -143,6 +143,23 @@ ${JSON.stringify({
         jpHspGap70: profile.jpHspGap70, jpSalaryGapJpy: profile.jpSalaryGapJpy,
         jpNote: "Japan: Japanese offer first. Engineer related degree or 10y related (international 3y, graduate translator/teacher waived), no fixed yen minimum, equal pay. HSP (i)(b) only, pass 70, 80 band, salary floor JPY 3,000,000/year, exact points given. Listed university unknown = 0. Employer/research bonuses not counted. J-Find/J-Skip info-only, never score/rank. PR 10y, 70->3y, 80->1y discretionary, tighten 1 Apr 2027. Spouse: Dependent max 28h/week with permission; HSP spouse specialist work. State exact points/yen gaps.",
       }
+    : {}),
+  ...(profile.original.targetRegion === "singapore"
+    ? {
+        sgSalarySgdMonthly: profile.original.sgSalarySgdMonthly ?? null,
+        sgFinancialSector: profile.original.sgFinancialSector ?? "unknown",
+        sgDegreeTier: profile.original.sgDegreeTier ?? "unknown",
+        sgShortageOccupation: profile.original.sgShortageOccupation ?? "unknown",
+        sgEpFloorSgd: profile.sgEpFloorSgd, sgEpFloorGeneralSgd: profile.sgEpFloorGeneralSgd,
+        sgEpFloorFinanceSgd: profile.sgEpFloorFinanceSgd, sgEpSalaryOk: profile.sgEpSalaryOk,
+        sgEpGapSgd: profile.sgEpGapSgd, sgSPassFloorSgd: profile.sgSPassFloorSgd,
+        sgSPassSalaryOk: profile.sgSPassSalaryOk, sgC2Points: profile.sgC2Points,
+        sgKnownPointsMin: profile.sgKnownPointsMin, sgKnownPointsMax: profile.sgKnownPointsMax,
+        sgStillNeededMin: profile.sgStillNeededMin, sgStillNeededMax: profile.sgStillNeededMax,
+        sgCompassExempt: profile.sgCompassExempt, sgFamilySalaryOk: profile.sgFamilySalaryOk,
+        sgCompassWording: profile.sgCompassWording,
+        sgNote: "Singapore: Singapore offer first, employer applies. EP Stage 1 salary floor by age/sector, date-switched 1 Jan 2027 (general S$6,000-11,500, finance S$6,600-12,700); exact floor/gap given. COMPASS needs 40: quote sgCompassWording exactly for known/still needed; C1 unknown never guess, C3/C4/C6 firm unscored, NEVER say the person passes COMPASS; employer runs MOM SAT; exempt >=S$22,500. S Pass floor exact, quota/levy S$650 employer info only. Family gate S$6,000. No English test. FCF 14-day ad. PR discretionary, never promise or score PR. Tech.Pass closes 27 Jan 2027 23:59 info-only, ONE Pass info-only, never score/rank them.",
+      }
     : {})
 }, null, 2)}
 
