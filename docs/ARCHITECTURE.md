@@ -102,7 +102,7 @@ flowchart LR
 ```
 
 1. **Client** submits `/form` answers to `POST /api/score`.
-2. **Checks:** Server checks IP rate limit, Clerk login status, monthly Free limit (`5/month`), and validates all inputs with Zod.
+2. **Checks:** Server checks IP rate limit, Clerk login status, monthly Free limit (`10/month`), and validates all inputs with Zod.
 3. **Clean Inputs:** `lib/profile.ts` converts job title and English test scores into standard formats.
 4. **Search Official Rules:** `lib/evidence.ts` maps the target region to canonical countries (`lib/countries.ts`) and loads human-reviewed rows from `immigration_evidence` via `match_evidence_v2`. If none are available, it returns `503` immediately.
 5. **AI Summary:** `lib/orchestrator.ts` sends the profile + official evidence to `gpt-4o-mini` (with timeout, retry, and circuit breaker protection).

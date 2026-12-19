@@ -14,6 +14,7 @@ import { buildResultContext, CHAT_CONTEXT_STORAGE_KEY } from "@/lib/result-conte
 import { trackEvent } from "@/lib/analytics";
 import { CompareCountries } from "@/components/CompareCountries";
 import { bestPathway, doThisFirst, scoreBand } from "@/lib/score-labels";
+import { ChecksRemaining } from "@/components/ChecksRemaining";
 
 function getProfileHeuristicScore(p: VisaProfile) {
   // Education points (0 - 28)
@@ -254,6 +255,9 @@ export default function ResultsPage() {
 
         </div>
 
+        {!isSample && (
+          <div className="mb-6"><ChecksRemaining /></div>
+        )}
         {isSample && (
           <div className="mb-6 rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50 dark:bg-indigo-950/40 px-4 py-3 text-sm text-indigo-900 dark:text-indigo-200" role="status">
             <strong>SAMPLE report</strong> — this is an example profile, not your result. Your own saved result (if any) is unchanged.

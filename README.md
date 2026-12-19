@@ -44,7 +44,7 @@ Compare **14 world regions** side by side by goal (`Work Visa`, `Study Abroad`, 
 
 ### 5. 📈 Personal Dashboard (`/dashboard`) & History (`/history`)
 Sign in with your account to:
-- Track how many free visa checks you have used this month (`5` free checks/month)
+- Track how many free visa checks you have used this month (`10` free checks/month)
 - Upgrade to **Pro ($9/month)** or manage your billing
 - View past visa checks and compare two past assessments side by side on `/history`
 

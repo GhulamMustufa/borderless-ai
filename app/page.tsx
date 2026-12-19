@@ -194,11 +194,11 @@ export default function Home() {
             <div className="mt-5 grid max-w-xl grid-cols-3 gap-2 text-[13px] leading-relaxed">
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
                 <p className="font-bold text-slate-900 dark:text-white">Guest</p>
-                <p className="mt-1 text-slate-600 dark:text-slate-300">Free checks, no account, no card.</p>
+                <p className="mt-1 text-slate-600 dark:text-slate-300">3 checks/day, no account, no card.</p>
               </div>
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
                 <p className="font-bold text-slate-900 dark:text-white">Free account</p>
-                <p className="mt-1 text-slate-600 dark:text-slate-300">AI chat + 5 checks/month + saved history.</p>
+                <p className="mt-1 text-slate-600 dark:text-slate-300">AI chat + 10 checks/month + saved history.</p>
               </div>
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
                 <p className="font-bold text-slate-900 dark:text-white">Pro coming soon</p>

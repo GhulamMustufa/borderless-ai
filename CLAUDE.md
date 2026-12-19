@@ -49,12 +49,12 @@ Copy `.env.example` to `.env.local`:
 - `/results` — Ranked `PathwayCard` results, citation drawer, printable PDF (`window.print()`), What-If Simulator
 - `/explore` — Filterable overview of **14 global regions** (`lib/regions.ts`)
 - `/chat` — AI Visa Assistant (**sign-in required**, guest gate UI, saved threads sidebar)
-- `/dashboard` — Protected Clerk portal: Free (`5/month`) vs Pro plan status, Stripe actions, recent checks
+- `/dashboard` — Protected Clerk portal: Free (`10/month`) vs Pro plan status, Stripe actions, recent checks
 - `/history` — Protected past assessment filter + side-by-side comparison
 - `/sign-in`, `/sign-up`, `/robots.ts`, `/sitemap.ts`
 
 ### API Routes (`app/api/`)
-- `POST /api/score` — IP rate-limited (`20/min`), checks Free limit (`5/month` when signed in), validates with Zod, stops safely (`503`) if a region lacks verified human-reviewed evidence, calls `runVisaAssessment()`, logs to `visa_submissions`.
+- `POST /api/score` — IP rate-limited (`20/min`), checks Free limit (`10/month` when signed in), validates with Zod, stops safely (`503`) if a region lacks verified human-reviewed evidence, calls `runVisaAssessment()`, logs to `visa_submissions`.
 - `GET` & `POST /api/chat` — **Requires Clerk sign-in (`401` for guests)**. Per-user rate-limited, detects country (`lib/countries.ts`), refuses uncertified destinations, queries country-scoped verified evidence (`match_evidence_v2`), streams via `gpt-4o-mini`, saves threads/messages.
 - `GET /api/history` — Requires Clerk sign-in (`401`), returns saved assessments from `visa_submissions`.
 - `POST /api/create-checkout` & `POST /api/create-portal` — Requires Clerk sign-in, uses `resolveTrustedOrigin(req)`.
