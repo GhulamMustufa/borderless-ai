@@ -19,6 +19,18 @@ const APPROVED_GOV_PATTERNS = [
   /\.gob\.[a-z]{2}$/i,
   /\.gouv\.[a-z]{2}$/i,
   /\.govt\.[a-z]{2}$/i,
+  // Japan (.go.jp) and South Korea (.go.kr) government second-level domains.
+  // Without this every Tier 1 Japan/Korea row was rejected and the check
+  // failed closed with "Live scoring isn't ready" even after seeding.
+  /\.go\.[a-z]{2}$/i,
+  // Official agency domains that do not use a .gov-style suffix.
+  /(^|\.)migrationsverket\.se$/i,
+  /(^|\.)irishimmigration\.ie$/i,
+  /(^|\.)boe\.es$/i,
+  /(^|\.)ine\.es$/i,
+  /(^|\.)u\.ae$/i,
+  /(^|\.)mdec\.my$/i,
+  /(^|\.)talentcorp\.com\.my$/i,
   /(^|\.)canada\.ca$/i,
   /(^|\.)gc\.ca$/i,
   /(^|\.)europa\.eu$/i,
