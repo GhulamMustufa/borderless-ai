@@ -159,19 +159,21 @@ describe("PR13 free LLM fallback chain", () => {
   });
 });
 
-describe("PR13 guest limit (2 full checks/day)", () => {
+describe("PR24 guest limit (3 full checks/day)", () => {
   beforeEach(() => clearGuestLimits());
   const day1 = new Date("2026-12-18T10:00:00Z");
 
-  it("guest: 1st and 2nd allowed, 3rd blocked with plain message", () => {
+  it("guest: 1st-3rd allowed, 4th blocked with plain message", () => {
     const id = { userId: null, ip: "1.2.3.4", deviceId: "device-a" };
     expect(guestCheckDecision({ ...id, now: day1 }).allowed).toBe(true);
     recordGuestCheck({ ...id, now: day1 });
     expect(guestCheckDecision({ ...id, now: day1 }).allowed).toBe(true);
     recordGuestCheck({ ...id, now: day1 });
-    const third = guestCheckDecision({ ...id, now: day1 });
-    expect(third.allowed).toBe(false);
-    expect(third.message).toBe(GUEST_LIMIT_MESSAGE);
+    expect(guestCheckDecision({ ...id, now: day1 }).allowed).toBe(true);
+    recordGuestCheck({ ...id, now: day1 });
+    const fourth = guestCheckDecision({ ...id, now: day1 });
+    expect(fourth.allowed).toBe(false);
+    expect(fourth.message).toBe(GUEST_LIMIT_MESSAGE);
     expect(GUEST_LIMIT_MESSAGE).toMatch(/free account/i);
   });
 
@@ -190,7 +192,7 @@ describe("PR13 guest limit (2 full checks/day)", () => {
   });
 
   it("database count for the IP today also blocks (shared across instances)", () => {
-    const d = guestCheckDecision({ userId: null, ip: "9.9.9.9", deviceId: null, now: day1, dbCountToday: 2 });
+    const d = guestCheckDecision({ userId: null, ip: "9.9.9.9", deviceId: null, now: day1, dbCountToday: 3 });
     expect(d.allowed).toBe(false);
   });
 });

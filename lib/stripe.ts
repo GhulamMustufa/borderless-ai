@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 
-export const FREE_MONTHLY_LIMIT = 5;
+export const FREE_MONTHLY_LIMIT = 10;
 
 export const PLANS = {
   free: { name: "Free", assessmentsPerMonth: FREE_MONTHLY_LIMIT, price: 0 },

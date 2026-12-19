@@ -39,17 +39,22 @@ export async function POST(req: Request) {
   }
 
   const { userId } = await auth();
+  let freeUsedBefore: number | null = null;
+  let isProUser = false;
 
   if (userId) {
     const subscription = await getUserSubscription(userId);
     const isPro = subscription?.plan === "pro" && subscription.status === "active";
+    isProUser = isPro;
     if (!isPro) {
       const used = await countMonthlySubmissions(userId);
+      freeUsedBefore = used;
       if (used >= FREE_MONTHLY_LIMIT) {
         return NextResponse.json(
           {
             error: `You've used all ${FREE_MONTHLY_LIMIT} free visa checks this month. Pro is coming soon — join the waitlist from your dashboard. Your free checks reset next month.`,
             upgradeRequired: true,
+            checks: { plan: "free", limit: FREE_MONTHLY_LIMIT, used, remaining: 0, period: "month" },
           },
           { status: 402 },
         );
@@ -196,17 +201,22 @@ export async function POST(req: Request) {
       log("warn", "score_persist_failed", { requestId, ip, promptVersion, modelUsed, details: String(err) });
     }
     log("info", "score_cache_hit", { requestId, latencyMs: Date.now() - startedAt });
-    return NextResponse.json(cached.response);
+    const cacheChecks = userId
+      ? isProUser
+        ? { plan: "pro", limit: null, used: 0, remaining: null, period: null }
+        : { plan: "free", limit: FREE_MONTHLY_LIMIT, used: freeUsedBefore ?? 0, remaining: Math.max(0, FREE_MONTHLY_LIMIT - (freeUsedBefore ?? 0)), period: "month" }
+      : (() => { const d = guestCheckDecision({ userId, ip, deviceId, dbCountToday: 0 }); return { plan: "guest", limit: d.limit, used: d.used, remaining: d.remaining, period: "day" }; })();
+    return NextResponse.json({ ...cached.response, checks: cacheChecks });
   }
 
-  // Guest limit: 2 full checks/day. Signed-in free (5/month) and Pro
-  // rules above are unchanged.
+  // Guest limit: 3 full checks/day. Signed-in free is 10/month.
+  // Failed checks never record, so they do not count.
   if (!userId) {
     const dbCountToday = deviceId ? 0 : await countGuestSubmissionsToday(ip);
     const decision = guestCheckDecision({ userId, ip, deviceId, dbCountToday });
     if (!decision.allowed) {
       return NextResponse.json(
-        { error: decision.message, guestLimitReached: true },
+        { error: decision.message, guestLimitReached: true, checks: { plan: "guest", limit: decision.limit, used: decision.used, remaining: decision.remaining, period: "day" } },
         { status: 429 },
       );
     }
@@ -218,7 +228,7 @@ export async function POST(req: Request) {
 
   try {
     const { response, evidenceList } = await runVisaAssessment(profile, requestId);
-    recordGuestCheck({ userId, ip, deviceId });
+    const guestAfter = recordGuestCheck({ userId, ip, deviceId });
     setCachedResult(cacheKey, {
       response,
       sourceIds: evidenceList.map((e) => e.source_id),
@@ -266,7 +276,12 @@ export async function POST(req: Request) {
     }
 
     log("info", "score_request_completed", { requestId, ip, modelUsed, promptVersion, latencyMs: Date.now() - startedAt });
-    return NextResponse.json(response);
+    const checks = userId
+      ? isProUser
+        ? { plan: "pro", limit: null, used: 0, remaining: null, period: null }
+        : { plan: "free", limit: FREE_MONTHLY_LIMIT, used: (freeUsedBefore ?? 0) + 1, remaining: Math.max(0, FREE_MONTHLY_LIMIT - ((freeUsedBefore ?? 0) + 1)), period: "month" }
+      : { plan: "guest", limit: guestAfter.limit, used: guestAfter.used, remaining: guestAfter.remaining, period: "day" };
+    return NextResponse.json({ ...response, checks });
 
   } catch (error) {
     if (error instanceof EvidenceUnavailableError) {

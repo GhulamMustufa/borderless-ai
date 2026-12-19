@@ -19,7 +19,7 @@ All server code lives under `app/api/` (route handlers) and `lib/` (shared logic
 | `lib/persistence.ts` | Runs PostgreSQL queries for saved Visa Checks (`visa_submissions`), Stripe plan state (`user_subscriptions`), and saved chat history (`chat_threads`, `chat_messages`). |
 | `lib/db.ts` | Shared PostgreSQL pool used by `lib/evidence.ts` and database scripts. |
 | `lib/rate-limit.ts` | In-memory request counter per IP (for `/api/score`) or per user (for `/api/chat`) to stop sudden request floods. *(Note: resets on cold server restarts.)* |
-| `lib/stripe.ts` | Sets up Stripe billing, defines `FREE_MONTHLY_LIMIT = 5`, and provides `resolveTrustedOrigin()` to prevent fake redirect attacks. |
+| `lib/stripe.ts` | Sets up Stripe billing, defines `FREE_MONTHLY_LIMIT = 10`, and provides `resolveTrustedOrigin()` to prevent fake redirect attacks. |
 | `lib/retry.ts` | Retries temporary network or rate-limit errors with short waits (`withRetry`). |
 | `lib/circuit-breaker.ts` | Temporarily pauses OpenAI calls in memory if OpenAI keeps failing, so requests fail fast instead of hanging. |
 | `lib/safe-fetch.ts` | Safety wrapper for scraping scripts that blocks local/private network addresses and limits response sizes. |

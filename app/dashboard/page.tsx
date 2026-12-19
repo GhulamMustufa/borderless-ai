@@ -83,7 +83,7 @@ export default async function DashboardPage({
             </div>
             {!isPro && (
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                {monthlyUsed} / {FREE_MONTHLY_LIMIT} visa checks used this month
+                {monthlyUsed} / {FREE_MONTHLY_LIMIT} visa checks used this month · {Math.max(0, FREE_MONTHLY_LIMIT - monthlyUsed)} left
               </p>
             )}
             {isPro && subscription?.currentPeriodEnd && (

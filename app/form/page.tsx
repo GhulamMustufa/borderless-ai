@@ -10,6 +10,7 @@ import { DEMO_PRESETS } from "@/lib/demo";
 import { CERTIFIED_TARGET_REGIONS, EXPLORE_TO_FORM_REGION_MAP } from "@/lib/regions";
 import { trackEvent } from "@/lib/analytics";
 import { submissionKey } from "@/lib/idempotency";
+import { ChecksRemaining, getOrCreateDeviceId } from "@/components/ChecksRemaining";
 
 const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "canada", value: "canada", label: "Canada" },
@@ -510,18 +511,8 @@ export default function FormPage() {
     setSubmitting(true);
     trackEvent("check_started", targetRegion);
     try {
-      // Random device id for the guest daily limit (2 free checks/day).
-      // It is hashed on the server and never shown anywhere.
-      let deviceId = "";
-      try {
-        deviceId = localStorage.getItem("borderless-device-id") ?? "";
-        if (!deviceId) {
-          deviceId = Math.random().toString(36).slice(2) + Date.now().toString(36);
-          localStorage.setItem("borderless-device-id", deviceId);
-        }
-      } catch {
-        deviceId = "";
-      }
+      // Random device id for the guest daily limit (3 free checks/day).
+      const deviceId = getOrCreateDeviceId();
       const res = await fetch("/api/score", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(deviceId ? { "x-device-id": deviceId } : {}) },
@@ -623,6 +614,7 @@ export default function FormPage() {
         <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
           Takes 3 quick steps. Guidance from official government rules — not legal advice. Free, no card.
         </p>
+        <div className="mt-3"><ChecksRemaining /></div>
         
         {/* Sample profiles: compact link row once a country is chosen */}
         {selectedRegionLabel ? (

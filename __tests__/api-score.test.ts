@@ -156,7 +156,7 @@ describe("POST /api/score — rate limiting & quota", () => {
       status: "active",
       currentPeriodEnd: null,
     });
-    mockCountMonthlySubmissions.mockResolvedValue(5);
+    mockCountMonthlySubmissions.mockResolvedValue(10);
 
     const res = await POST(makeRequest(VALID_PROFILE, `quota-${Date.now()}`));
     expect(res.status).toBe(402);

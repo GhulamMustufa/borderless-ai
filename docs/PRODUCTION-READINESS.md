@@ -36,7 +36,7 @@ Here is an honest summary of what protects Borderless AI in production today, wh
 - Typical OpenAI cost is very low:
   - **One Visa Check:** roughly `$0.0006 – $0.003` depending on evidence length
   - **One AI Chat message:** roughly `$0.001`
-- The Free plan (`5` checks/month when signed in) keeps AI spend predictable, with Pro (`$9/month`) covering heavy users.
+- The Free plan (`10` checks/month when signed in) keeps AI spend predictable, with Pro (`$9/month`) covering heavy users.
 
 ---
 

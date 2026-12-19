@@ -1,5 +1,5 @@
 /**
- * Guest full-check limit (PR 13): 2 full checks per day per guest.
+ * Guest full-check limit (PR 24): 3 full checks per day per guest.
  *
  * Identity is a SHA-256 hash of IP + device id (a random id the browser
  * keeps in local storage). The raw device id is never stored; the IP is
@@ -9,14 +9,14 @@
  * cold starts and are not shared between server instances. As a shared
  * backstop the score route also passes today's guest-check count for the
  * IP from the database (dbCountToday) when no device id was sent.
- * Signed-in users are never guest-limited (free 5/month and Pro rules
+ * Signed-in users are never guest-limited (free 10/month and Pro rules
  * are unchanged).
  */
 import { createHash } from "crypto";
 
-export const GUEST_DAILY_LIMIT = 2;
+export const GUEST_DAILY_LIMIT = 3;
 export const GUEST_LIMIT_MESSAGE =
-  "Free guest checks done today. Create a free account for 5 checks a month, or come back tomorrow.";
+  "Free guest checks done today. Create a free account for 10 checks a month, or come back tomorrow.";
 
 type GuestIdentity = {
   userId: string | null;
@@ -48,24 +48,30 @@ function pruneOldDays(today: string): void {
 export function guestCheckDecision(identity: GuestIdentity): {
   allowed: boolean;
   message?: string;
+  used: number;
+  limit: number;
+  remaining: number;
 } {
-  if (identity.userId) return { allowed: true };
+  if (identity.userId) return { allowed: true, used: 0, limit: GUEST_DAILY_LIMIT, remaining: GUEST_DAILY_LIMIT };
   const now = identity.now ?? new Date();
   pruneOldDays(dayKey(now));
   const usedInMemory = counts.get(guestKey(identity.ip, identity.deviceId, now)) ?? 0;
   const used = Math.max(usedInMemory, identity.dbCountToday ?? 0);
+  const remaining = Math.max(0, GUEST_DAILY_LIMIT - used);
   if (used >= GUEST_DAILY_LIMIT) {
-    return { allowed: false, message: GUEST_LIMIT_MESSAGE };
+    return { allowed: false, message: GUEST_LIMIT_MESSAGE, used, limit: GUEST_DAILY_LIMIT, remaining };
   }
-  return { allowed: true };
+  return { allowed: true, used, limit: GUEST_DAILY_LIMIT, remaining };
 }
 
-export function recordGuestCheck(identity: GuestIdentity): void {
-  if (identity.userId) return;
+export function recordGuestCheck(identity: GuestIdentity): { used: number; limit: number; remaining: number } {
+  if (identity.userId) return { used: 0, limit: GUEST_DAILY_LIMIT, remaining: GUEST_DAILY_LIMIT };
   const now = identity.now ?? new Date();
   pruneOldDays(dayKey(now));
   const key = guestKey(identity.ip, identity.deviceId, now);
-  counts.set(key, (counts.get(key) ?? 0) + 1);
+  const used = Math.max((counts.get(key) ?? 0) + 1, identity.dbCountToday ?? 0);
+  counts.set(key, used);
+  return { used, limit: GUEST_DAILY_LIMIT, remaining: Math.max(0, GUEST_DAILY_LIMIT - used) };
 }
 
 /** Test helper. */

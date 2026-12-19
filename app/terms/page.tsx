@@ -24,7 +24,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Free and Pro",
     body: [
-      "Your first visa check is free, with no card and no account. AI chat needs a free account. Signed-in Free accounts include 5 visa checks per month. Pro is coming soon and is not for sale yet. Free first: guest and Free account checks stay free within their limits, with no card. You can join the Pro waitlist from your dashboard; joining costs nothing and does not start a subscription.",
+      "Guests get 3 free visa checks a day, with no card and no account. AI chat needs a free account. Signed-in Free accounts include 10 visa checks per month. Pro is coming soon and is not for sale yet. Free first: guest and Free account checks stay free within their limits, with no card. You can join the Pro waitlist from your dashboard; joining costs nothing and does not start a subscription.",
       "When Pro opens, its price and payment provider will be shown before you pay anything. Questions: email ghulammustafa.mf@gmail.com.",
     ],
   },
