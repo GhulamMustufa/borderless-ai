@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Education, EnglishTest, Goal, TargetRegion } from "@/lib/types";
 import { RESULT_STORAGE_KEY, SAMPLE_RESULT_STORAGE_KEY } from "@/lib/storage";
 import { pushRecentSubmission } from "@/lib/submissions";
-import { DEMO_PRESETS } from "@/lib/demo";
+import { DEMO_PRESETS, type DemoPreset } from "@/lib/demo";
 import { CERTIFIED_TARGET_REGIONS, EXPLORE_TO_FORM_REGION_MAP } from "@/lib/regions";
 import { trackEvent } from "@/lib/analytics";
 import { submissionKey } from "@/lib/idempotency";
@@ -88,7 +88,17 @@ export default function FormPage() {
   const [targetRegionValue, setTargetRegionValue] = useState<TargetRegion | "">("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [ieSalaryRaw, setIeSalaryRaw] = useState("");
+  const [pendingSample, setPendingSample] = useState<DemoPreset | null>(null);
   const submitByButtonRef = useRef(false);
+
+  // Sample click = preview first. Only the confirm tap opens the sample
+  // result, so nobody loses their place in the form by accident.
+  function confirmSample() {
+    if (!pendingSample) return;
+    trackEvent("sample_viewed");
+    sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(pendingSample.result));
+    router.push("/results?sample=1");
+  }
 
   const progressPct = useMemo(() => (step / STEPS.length) * 100, [step]);
 
@@ -625,11 +635,8 @@ export default function FormPage() {
                 {i > 0 ? " · " : ""}
                 <button
                   type="button"
-                  onClick={() => {
-                    trackEvent("sample_viewed");
-                    sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(preset.result));
-                    router.push("/results?sample=1");
-                  }}
+                  aria-pressed={pendingSample?.id === preset.id}
+                  onClick={() => setPendingSample(preset)}
                   className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                 >
                   {preset.flag} Sample: {preset.title.split(" to ")[0]}
@@ -642,13 +649,46 @@ export default function FormPage() {
           <summary className="cursor-pointer font-semibold text-indigo-600 dark:text-indigo-400">Try a sample instead</summary>
           <p className="mt-2 flex flex-wrap gap-x-2 gap-y-1">
             {DEMO_PRESETS.map((preset) => (
-              <button key={preset.id} type="button" onClick={() => { trackEvent("sample_viewed"); sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(preset.result)); router.push("/results?sample=1"); }} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+              <button key={preset.id} type="button" aria-pressed={pendingSample?.id === preset.id} onClick={() => setPendingSample(preset)} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
                 {preset.flag} Sample: {preset.title.split(" to ")[0]}
               </button>
             ))}
           </p>
         </details>
         )}
+
+        {pendingSample ? (
+          <div
+            aria-live="polite"
+            className="mt-4 rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 px-4 py-3"
+          >
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+              {pendingSample.flag} {pendingSample.title}
+            </p>
+            <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+              {pendingSample.description}
+            </p>
+            <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-400">
+              This is a sample person, not your answers. Your form stays as it is.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={confirmSample}
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-[var(--ring)]"
+              >
+                See sample result
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingSample(null)}
+                className="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-[var(--ring)]"
+              >
+                Not now
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         {comingSoonRegionLabel ? (
           <div
