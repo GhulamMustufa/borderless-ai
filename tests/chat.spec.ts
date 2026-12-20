@@ -177,7 +177,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(page.locator('section', { hasText: 'Full check score' }).first()).toContainText('84 / 100');
     await expect(page.getByText('not your chance of approval').first()).toBeVisible();
     await expect(page.getByText('Mocked assessment grounded in verified UK and Canadian guidance.')).toBeVisible();
-    await expect(page.getByText('Skilled Worker Visa')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Skilled Worker Visa' })).toBeVisible();
     await expect(page.getByText('Must hold a Certificate of Sponsorship from a licensed UK employer.')).toBeVisible();
     await expect(page.getByText('No key strengths listed yet.')).toHaveCount(0);
 
