@@ -128,6 +128,7 @@ export function CompareCountries({
   isSample: boolean;
 }) {
   const [shown, setShown] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const [openRegion, setOpenRegion] = useState<string | null>(null);
   const cards = useMemo(() => (shown ? compareCountries(profile) : []), [shown, profile]);
 
@@ -170,6 +171,7 @@ export function CompareCountries({
               />
             ))}
           </div>
+          {showAll ? (
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {cards.slice(3).map((card) => (
               <Card
@@ -183,6 +185,10 @@ export function CompareCountries({
               />
             ))}
           </div>
+          ) : null}
+          <button type="button" onClick={() => setShowAll(!showAll)} aria-expanded={showAll} aria-label={showAll ? "Show top 3 only" : "See all 16 countries"} className="mt-4 inline-flex h-11 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 px-5 text-sm font-semibold text-slate-800 dark:text-slate-200">
+            {showAll ? "Show top 3 only" : `See all ${cards.length} countries`}
+          </button>
           <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             Ranked by fewest things holding you back first, then quick compare score. Countries check different
             numbers of basic rules, so use this to pick where to run a full check — the full

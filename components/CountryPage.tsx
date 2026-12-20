@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { COUNTRY_PAGES, type CountryPageData } from "@/lib/country-pages";
 import { SampleReportLink } from "@/components/SampleReportLink";
+import { StickyCountryCta } from "@/components/StickyCountryCta";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://borderless.ghulam-mustafa.com";
 
@@ -90,7 +91,7 @@ export function CountryPage({ page }: { page: CountryPageData }) {
         By Ghulam Mustafa, GM Labs · Last updated {page.updated ?? "17 December 2026"}
       </p>
 
-      <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div id="country-hero-cta" className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Link
           href={`/form?region=${page.regionParam}`}
           className="inline-flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-700"
@@ -214,14 +215,8 @@ export function CountryPage({ page }: { page: CountryPageData }) {
         check the official government links above before you apply or pay any fees.
         Borderless AI — Free Visa Checker, by Ghulam Mustafa / GM Labs.
       </p>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-3 backdrop-blur sm:hidden print:hidden">
-        <Link
-          href={`/form?region=${page.regionParam}`}
-          className="flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25"
-        >
-          Check my chances — free
-        </Link>
-      </div>
+      {/* Sticky CTA hides while hero CTA visible (IntersectionObserver) */}
+      <StickyCountryCta href={`/form?region=${page.regionParam}`} />
     </main>
   );
 }
