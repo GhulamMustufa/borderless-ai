@@ -10,8 +10,7 @@ import {
 import { DEMO_RESULT } from "@/lib/demo";
 import { SAMPLE_RESULT_STORAGE_KEY } from "@/lib/storage";
 import { trackEvent } from "@/lib/analytics";
-import { CERTIFIED_TARGET_REGIONS } from "@/lib/regions";
-import type { TargetRegion } from "@/lib/types";
+import { HOME_LIVE_DESTINATIONS, HOME_COMING_SOON } from "@/lib/home-destinations";
 
 function fmtTime(iso: string) {
   const d = new Date(iso);
@@ -115,6 +114,7 @@ const FAQS = [
 export default function Home() {
   const router = useRouter();
   const [recent, setRecent] = useState<RecentSubmission[]>([]);
+  const [showAllCountries, setShowAllCountries] = useState(false);
 
   useEffect(() => {
     setRecent(readRecentSubmissions());
@@ -191,7 +191,7 @@ export default function Home() {
               .
             </p>
 
-            <div className="mt-5 grid max-w-xl grid-cols-3 gap-2 text-[13px] leading-relaxed">
+            <div className="mt-5 grid max-w-xl grid-cols-1 sm:grid-cols-3 gap-2 text-[13px] leading-relaxed">
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
                 <p className="font-bold text-slate-900 dark:text-white">Guest</p>
                 <p className="mt-1 text-slate-600 dark:text-slate-300">3 checks/day, no account, no card.</p>
@@ -295,56 +295,20 @@ export default function Home() {
           Live scoring is ready for 16 countries. The other 7 are coming soon — read the guide for now. No date yet.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {Object.entries(REGIONS).map(([id, label]) => {
-            const live = CERTIFIED_TARGET_REGIONS.has(id as TargetRegion);
-            const countryHref =
-              id === "canada"
-                ? "/canada-visa-eligibility-checker"
-                : id === "uk"
-                  ? "/uk-work-visa-eligibility-checker"
-                  : id === "germany-nordics"
-                    ? "/germany-work-visa-eligibility-checker"
-                    : id === "usa"
-                      ? "/usa-work-visa-eligibility-checker"
-                      : id === "australia-new-zealand"
-                        ? "/australia-visa-eligibility-checker"
-                        : id === "netherlands"
-                          ? "/netherlands-work-visa-eligibility-checker"
-                          : id === "new-zealand"
-                            ? "/new-zealand-work-visa-eligibility-checker"
-                            : id === "ireland"
-                              ? "/ireland-work-visa-eligibility-checker"
-                              : id === "sweden"
-                                ? "/sweden-work-visa-eligibility-checker"
-                                : id === "uae"
-                                  ? "/uae-work-visa-eligibility-checker"
-                                  : id === "spain"
-                                    ? "/spain-work-visa-eligibility-checker"
-                                    : id === "japan"
-                                      ? "/japan-work-visa-eligibility-checker"
-                                      : id === "singapore"
-                                        ? "/singapore-work-visa-eligibility-checker"
-                                        : id === "malaysia"
-                                          ? "/malaysia-work-visa-eligibility-checker"
-                                          : id === "south-korea"
-                                            ? "/south-korea-work-visa-eligibility-checker"
-                                            : id === "portugal"
-                                              ? "/portugal-work-visa-eligibility-checker"
-                                  : null;
-            const chipClass = live
-              ? "rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-xs"
-              : "rounded-full border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400";
-            return countryHref ? (
-              <Link key={id} href={countryHref} className={`${chipClass} hover:border-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300`}>
-                {label} guide →
-              </Link>
-            ) : (
-              <span key={id} className={chipClass}>
-                {label}
-                {live ? "" : " · Coming soon"}
-              </span>
-            );
-          })}
+          {(showAllCountries ? HOME_LIVE_DESTINATIONS : HOME_LIVE_DESTINATIONS.slice(0, 8)).map((d) => (
+            <Link key={d.id} href={d.href} className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300">
+              {d.label} guide →
+            </Link>
+          ))}
+        </div>
+        <button type="button" onClick={() => setShowAllCountries(!showAllCountries)} aria-expanded={showAllCountries} className="mt-4 inline-flex h-11 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 px-5 text-sm font-semibold text-slate-800 dark:text-slate-200">
+          {showAllCountries ? "Show fewer countries" : "See all 16 countries"}
+        </button>
+        <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Coming soon</p>
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
+          {HOME_COMING_SOON.map((label) => (
+            <span key={label} className="rounded-full border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 px-3.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">{label}</span>
+          ))}
         </div>
         <div className="mt-6">
           <Link href="/explore" className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">

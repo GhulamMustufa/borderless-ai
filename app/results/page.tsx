@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
-import { parseStoredResult, RESULT_STORAGE_KEY, SAMPLE_RESULT_STORAGE_KEY } from "@/lib/storage";
+import { parseStoredResult, resolveSampleResult, RESULT_STORAGE_KEY, SAMPLE_RESULT_STORAGE_KEY } from "@/lib/storage";
+import { DEMO_RESULT } from "@/lib/demo";
 import type { StoredResult } from "@/lib/storage";
 import type { VisaProfile, RankedPathway } from "@/lib/types";
 import { PathwayCard } from "@/components/PathwayCard";
@@ -160,7 +161,7 @@ export default function ResultsPage() {
     const sample = new URLSearchParams(window.location.search).get("sample") === "1";
     setIsSample(sample);
     const raw = sessionStorage.getItem(sample ? SAMPLE_RESULT_STORAGE_KEY : RESULT_STORAGE_KEY);
-    const parsed = parseStoredResult(raw);
+    const parsed = sample ? resolveSampleResult(raw, DEMO_RESULT) : parseStoredResult(raw);
     setData(parsed);
     if (parsed?.profileSummary) {
       setSimulatedProfile(parsed.profileSummary);

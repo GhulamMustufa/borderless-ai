@@ -26,3 +26,9 @@ export function parseStoredResult(raw: string | null): StoredResult | null {
     return null;
   }
 }
+
+// Direct/shared sample links (/results?sample=1) have nothing stored yet:
+// build the sample on the spot instead of a dead end. Stored sample wins.
+export function resolveSampleResult(raw: string | null, demo: StoredResult): StoredResult {
+  return parseStoredResult(raw) ?? demo;
+}

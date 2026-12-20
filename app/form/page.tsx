@@ -638,36 +638,16 @@ export default function FormPage() {
             ))}
           </p>
         ) : (
-        <div className="mt-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-3">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-xs font-semibold text-indigo-950 dark:text-indigo-200 flex items-center gap-1.5">
-              <span>⚡</span> Try a Sample Profile (Instant Preview):
-            </span>
-            <span className="text-[13px] text-indigo-600 dark:text-indigo-400 font-medium">Skip filling out the form</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <details className="mt-4 text-[13px] text-slate-600 dark:text-slate-300">
+          <summary className="cursor-pointer font-semibold text-indigo-600 dark:text-indigo-400">Try a sample instead</summary>
+          <p className="mt-2 flex flex-wrap gap-x-2 gap-y-1">
             {DEMO_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => {
-                  trackEvent("sample_viewed");
-                  sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(preset.result));
-                  router.push("/results?sample=1");
-                }}
-                className="flex flex-col items-start rounded-lg border border-indigo-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-2.5 text-left shadow-xs transition hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-sm"
-              >
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100">
-                  <span>{preset.flag}</span>
-                  <span className="truncate">{preset.title.split(" to ")[0]}</span>
-                </div>
-                <span className="mt-1 text-[13px] font-medium text-indigo-600 dark:text-indigo-400 truncate w-full">
-                  {preset.badge}
-                </span>
+              <button key={preset.id} type="button" onClick={() => { trackEvent("sample_viewed"); sessionStorage.setItem(SAMPLE_RESULT_STORAGE_KEY, JSON.stringify(preset.result)); router.push("/results?sample=1"); }} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                {preset.flag} Sample: {preset.title.split(" to ")[0]}
               </button>
             ))}
-          </div>
-        </div>
+          </p>
+        </details>
         )}
 
         {comingSoonRegionLabel ? (
