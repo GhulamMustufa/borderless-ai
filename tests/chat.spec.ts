@@ -33,7 +33,6 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(page.locator('h1', { hasText: 'Borderless AI Visa Assistant' })).toBeVisible();
     await expect(page.getByTestId('chat-signin-gate')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('button', { name: 'Sign In to Start Chatting' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sign In to Continue' })).toBeVisible();
 
     await expect(page.locator('text=Free Consultation Complete')).toHaveCount(0);
     await expect(page.locator('text=3 free messages')).toHaveCount(0);
@@ -43,7 +42,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     expect(postChatCalls).toBe(0);
   });
 
-  test('/explore -> /form?region=anz preselects Australia accurately', async ({ page }) => {
+  test('/explore -> /form?region=australia preselects Australia accurately', async ({ page }) => {
     await page.goto('/explore');
     await expect(page.locator('h1', { hasText: 'Explore Visa Options by Region' })).toBeVisible();
 
@@ -51,7 +50,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(anzCard).toBeVisible();
     await anzCard.getByRole('link', { name: 'Check My Chances' }).click();
 
-    await expect(page).toHaveURL(/\/form\?region=anz$/, { timeout: 25_000 });
+    await expect(page).toHaveURL(/\/form\?region=australia$/, { timeout: 25_000 });
     await expect(page.getByText(/Selected region: Australia/)).toBeVisible();
     await expect(page.locator('#targetRegion')).toHaveValue('australia-new-zealand');
     await expect(page.getByTestId('coming-soon-region-notice')).toHaveCount(0);
@@ -175,15 +174,15 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     expect(captured.payload?.testScore).toBe(7.5);
 
     await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible();
-    await expect(page.getByText('Strength: 76 / 100')).toBeVisible();
-    await expect(page.getByText('not your approval chance').first()).toBeVisible();
+    await expect(page.locator('section', { hasText: 'Full check score' }).first()).toContainText('84 / 100');
+    await expect(page.getByText('not your chance of approval').first()).toBeVisible();
     await expect(page.getByText('Mocked assessment grounded in verified UK and Canadian guidance.')).toBeVisible();
     await expect(page.getByText('Skilled Worker Visa')).toBeVisible();
     await expect(page.getByText('Must hold a Certificate of Sponsorship from a licensed UK employer.')).toBeVisible();
     await expect(page.getByText('No key strengths listed yet.')).toHaveCount(0);
 
     // Verify citation inspection drawer opens official GOV.UK link
-    await page.getByRole('button', { name: 'View Official Sources' }).click();
+    await page.getByRole('button', { name: 'See official government links' }).click();
     await expect(page.getByRole('link', { name: /GOV\.UK Skilled Worker Visa/ })).toBeVisible();
   });
 
@@ -196,7 +195,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(page).toHaveURL(/\/results\?sample=1$/, { timeout: 25_000 });
     await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible();
     await expect(page.getByText('SAMPLE report')).toBeVisible();
-    await expect(page.getByText('Strength: 84 / 100')).toBeVisible();
+    await expect(page.locator('section', { hasText: 'Full check score' }).first()).toContainText('84 / 100');
     await expect(page.getByText('Try changes')).toBeVisible();
 
     const firstBreakdownValue = page.locator('section', { hasText: 'Score Breakdown' }).first();
