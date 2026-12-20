@@ -31,7 +31,7 @@ export function countryMetadata(page: CountryPageData): Metadata {
 
 function List({ items }: { items: string[] }) {
   return (
-    <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+    <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-slate-700 dark:text-slate-200">
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}
@@ -73,7 +73,7 @@ export function CountryPage({ page }: { page: CountryPageData }) {
         />
       ))}
 
-      <nav aria-label="Breadcrumb" className="text-xs text-slate-500 dark:text-slate-400">
+      <nav aria-label="Breadcrumb" className="text-sm text-slate-600 dark:text-slate-300">
         <Link href="/" className="hover:underline">Home</Link>
         {" / "}
         <Link href="/explore" className="hover:underline">Explore</Link>
@@ -85,9 +85,17 @@ export function CountryPage({ page }: { page: CountryPageData }) {
         <span aria-hidden="true">{page.flag} </span>
         {page.h1}
       </h1>
-      <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">{page.intro}</p>
-      <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{page.whoFor}</p>
-      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-4 text-lg leading-relaxed text-slate-700 dark:text-slate-200">
+        Check if you can apply to work in {page.country}. Free, about 2 minutes, no account.
+      </p>
+      <details className="mt-3">
+        <summary className="cursor-pointer text-base font-semibold text-indigo-700 dark:text-indigo-300">
+          Read more about {page.country}
+        </summary>
+        <p className="mt-3 text-base leading-relaxed text-slate-700 dark:text-slate-200">{page.intro}</p>
+        <p className="mt-3 text-base leading-relaxed text-slate-700 dark:text-slate-200">{page.whoFor}</p>
+      </details>
+      <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
         By Ghulam Mustafa, GM Labs · Last updated {page.updated ?? "17 December 2026"}
       </p>
 
@@ -100,7 +108,7 @@ export function CountryPage({ page }: { page: CountryPageData }) {
         </Link>
         <SampleReportLink />
       </div>
-      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
         About 2 minutes. No account or card. Full check score out of 100 shows how
         strong your answers look — not your chance of approval.
       </p>
@@ -115,7 +123,7 @@ export function CountryPage({ page }: { page: CountryPageData }) {
             className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-6"
           >
             <h3 className="text-lg font-bold text-slate-900 dark:text-white">{route.name}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{route.whoFits}</p>
+            <p className="mt-2 text-base leading-relaxed text-slate-700 dark:text-slate-200">{route.whoFits}</p>
 
             <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">Basic requirements</h4>
             <List items={route.requirements} />
@@ -134,7 +142,7 @@ export function CountryPage({ page }: { page: CountryPageData }) {
                 href={route.official.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                className="font-semibold text-indigo-600 dark:text-indigo-300 hover:underline"
               >
                 Official source: {route.official.title} ↗
               </a>
@@ -168,10 +176,10 @@ export function CountryPage({ page }: { page: CountryPageData }) {
               <summary className="cursor-pointer list-none text-sm font-bold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center justify-between gap-3">
                   {faq.q}
-                  <span aria-hidden="true" className="shrink-0 text-indigo-600 dark:text-indigo-400 transition-transform group-open:rotate-180">⌄</span>
+                  <span aria-hidden="true" className="shrink-0 text-indigo-600 dark:text-indigo-300 transition-transform group-open:rotate-180">⌄</span>
                 </span>
               </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{faq.a}</p>
+              <p className="mt-2 text-base leading-relaxed text-slate-700 dark:text-slate-200">{faq.a}</p>
             </details>
           ))}
         </div>
@@ -181,7 +189,7 @@ export function CountryPage({ page }: { page: CountryPageData }) {
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           See where you stand for {page.country}
         </h2>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="mx-auto mt-2 max-w-md text-base leading-relaxed text-slate-700 dark:text-slate-200">
           Free 2-minute check. Honest full check score, main thing holding you back, and one clear next step.
         </p>
         <Link
@@ -197,13 +205,13 @@ export function CountryPage({ page }: { page: CountryPageData }) {
         <ul className="mt-2 space-y-1.5">
           {others.map((other) => (
             <li key={other.slug}>
-              <Link href={`/${other.slug}`} className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+              <Link href={`/${other.slug}`} className="font-medium text-indigo-600 dark:text-indigo-300 hover:underline">
                 {other.flag} {other.h1}
               </Link>
             </li>
           ))}
           <li>
-            <Link href="/explore" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+            <Link href="/explore" className="font-medium text-indigo-600 dark:text-indigo-300 hover:underline">
               Explore all regions
             </Link>
           </li>

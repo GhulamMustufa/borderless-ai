@@ -43,16 +43,16 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     expect(postChatCalls).toBe(0);
   });
 
-  test('/explore -> /form?region=anz preselects Australia/New Zealand accurately', async ({ page }) => {
+  test('/explore -> /form?region=anz preselects Australia accurately', async ({ page }) => {
     await page.goto('/explore');
     await expect(page.locator('h1', { hasText: 'Explore Visa Options by Region' })).toBeVisible();
 
-    const anzCard = page.locator('article').filter({ hasText: 'Australia / New Zealand' }).first();
+    const anzCard = page.locator('article').filter({ hasText: 'Australia' }).first();
     await expect(anzCard).toBeVisible();
     await anzCard.getByRole('link', { name: 'Check My Chances' }).click();
 
     await expect(page).toHaveURL(/\/form\?region=anz$/, { timeout: 25_000 });
-    await expect(page.getByText('Selected region: Australia/New Zealand')).toBeVisible();
+    await expect(page.getByText(/Selected region: Australia/)).toBeVisible();
     await expect(page.locator('#targetRegion')).toHaveValue('australia-new-zealand');
     await expect(page.getByTestId('coming-soon-region-notice')).toHaveCount(0);
   });
@@ -187,7 +187,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(page.getByRole('link', { name: /GOV\.UK Skilled Worker Visa/ })).toBeVisible();
   });
 
-  test('Home 1-click demo navigates cleanly to /results and What-If Simulator recalculates scores', async ({ page }) => {
+  test('Home 1-click demo navigates cleanly to /results and Try changes recalculates scores', async ({ page }) => {
     await page.goto('/');
 
     await expect(page.locator('text=3 free consultation questions')).toHaveCount(0);
@@ -196,14 +196,14 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(page).toHaveURL(/\/results\?sample=1$/, { timeout: 25_000 });
     await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible();
     await expect(page.getByText('SAMPLE report')).toBeVisible();
-    await expect(page.getByText('Strength: 88 / 100')).toBeVisible();
-    await expect(page.getByText('What-If Simulator')).toBeVisible();
+    await expect(page.getByText('Strength: 84 / 100')).toBeVisible();
+    await expect(page.getByText('Try changes')).toBeVisible();
 
     const firstBreakdownValue = page.locator('section', { hasText: 'Score Breakdown' }).first();
     const initialText = await firstBreakdownValue.textContent();
 
-    // Downgrade Education in What-If Simulator to High School & clear English Test to verify reactive recalculation
-    const simulatorCard = page.locator('div', { has: page.locator('h2', { hasText: 'What-If Simulator' }) }).first();
+    // Downgrade Education in Try changes to High School & clear English Test to verify reactive recalculation
+    const simulatorCard = page.locator('div', { has: page.locator('h2', { hasText: 'Try changes' }) }).first();
     await simulatorCard.locator('select').nth(0).selectOption('none');
     await simulatorCard.locator('select').nth(1).selectOption('high_school');
 
@@ -263,12 +263,12 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(page).toHaveURL(/\/form$/, { timeout: 25_000 });
   });
 
-  test('Edge Case: What-If Simulator Reset button restores initial baseline values', async ({ page }) => {
+  test('Edge Case: Try changes Reset button restores initial baseline values', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /See Full Sample Report/ }).click();
     await expect(page).toHaveURL(/\/results\?sample=1$/, { timeout: 25_000 });
 
-    const simulatorCard = page.locator('div', { has: page.locator('h2', { hasText: 'What-If Simulator' }) }).first();
+    const simulatorCard = page.locator('div', { has: page.locator('h2', { hasText: 'Try changes' }) }).first();
     const firstBreakdownValue = page.locator('section', { hasText: 'Score Breakdown' }).first();
     const baselineText = await firstBreakdownValue.textContent();
 

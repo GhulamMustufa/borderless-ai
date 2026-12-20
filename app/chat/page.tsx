@@ -310,12 +310,14 @@ export default function ChatPage() {
                   <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-2 tracking-tight">
                     Borderless AI Visa Assistant
                   </h1>
-                  <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto text-sm leading-relaxed">
+                  <p className="text-slate-700 dark:text-slate-200 max-w-md mx-auto text-base leading-relaxed">
                     Ask any question about moving abroad. Answers use official government pages. AI can still make mistakes, so check the official link.
                   </p>
                 </div>
 
                 {isSignedIn ? (
+                  <>
+                  <p className="text-base font-semibold text-slate-700 dark:text-slate-200">Tap a question to start</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg mt-4">
                     <button
                       type="button"
@@ -339,6 +341,7 @@ export default function ChatPage() {
                       &ldquo;How much money must I show in my bank for a UK work visa?&rdquo;
                     </button>
                   </div>
+                  </>
                 ) : (
                   <div
                     data-testid="chat-signin-gate"
@@ -347,7 +350,7 @@ export default function ChatPage() {
                     <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
                       Sign in to chat with the Visa Assistant
                     </p>
-                    <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                       Free account, no card. Answers use official government pages,
                       and your chats are saved to your account.
                     </p>
@@ -386,7 +389,7 @@ export default function ChatPage() {
                     ? 'bg-indigo-600 text-white rounded-2xl rounded-br-sm'
                     : 'bg-white dark:bg-[#111] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-sm'
                 }`}>
-                  <div className="prose prose-sm prose-slate dark:prose-invert max-w-none">
+                  <div className="chat-answer text-base leading-relaxed [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:underline">
                     <Markdown>
                       {(m as any).content ||
                        (m.parts && m.parts.map((p: any) => p.type === 'text' ? p.text : '').join('')) ||
