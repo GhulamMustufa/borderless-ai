@@ -88,7 +88,11 @@ export function findMatchingDomainPathway(
     return sameCountry.find((p) => p.id === "au-skilled-independent");
   }
   if (/\bblue card\b/i.test(nameLower)) {
-    return sameCountry.find((p) => p.id === "de-blue-card");
+    // Blue Card exists in Germany, Sweden and Spain. Resolve inside the
+    // chosen country only: returning de-blue-card for Spain found nothing
+    // in sameCountry, so Spain evidence matched no route and the live
+    // report dropped Blue Card, leaving only Teleworker (21 Dec 2026).
+    return sameCountry.find((p) => p.id.endsWith("blue-card"));
   }
   if (/\b(highly skilled migrant|kennismigrant)\b/i.test(nameLower)) {
     return sameCountry.find((p) => p.id === "nl-highly-skilled-migrant");
@@ -120,8 +124,7 @@ export function findMatchingDomainPathway(
   if (/\bgreen visa\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "ae-green-skilled");
   if (/\bgolden visa\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "ae-golden-skilled");
   if (/\bstandard employment\b|\buae work\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "ae-standard-employment");
-  if (/\bteleworker\b|\bdigital nomad\b/i.test(nameLower) && /spain/i.test(nameLower)) return sameCountry.find((p) => p.id === "es-teleworker");
-  if (/\bblue card\b/i.test(nameLower) && /spain/i.test(nameLower)) return sameCountry.find((p) => p.id === "es-eu-blue-card");
+  if (/\bteleworker\b|\bdigital nomad\b/i.test(nameLower)) return sameCountry.find((p) => p.id === "es-teleworker");
   if (/\bhighly skilled\b|\bhsp\b/i.test(nameLower) && /japan/i.test(nameLower)) return sameCountry.find((p) => p.id === "jp-hsp");
   if (/\bengineer\b|\bgijinkoku\b/i.test(nameLower) && /japan/i.test(nameLower)) return sameCountry.find((p) => p.id === "jp-engineer");
   if (/\bemployment pass\b|\bep\b|\bcompass\b/i.test(nameLower) && /singapore/i.test(nameLower)) return sameCountry.find((p) => p.id === "sg-employment-pass");
