@@ -96,3 +96,24 @@ describe("Spain wiring", () => {
     expect(JSON.stringify(es!.evidence)).not.toContain("73.26");
   });
 });
+import { findMatchingDomainPathway } from "@/lib/evaluator";
+import { isEligibleAuthority } from "@/lib/evidence";
+describe("Spain live regression 21 Dec: Blue Card missing", () => {
+  it("evidence pathway names match Spain routes, not Germany", () => {
+    const ps = getPathwaysForRegion("spain");
+    for (const n of ["EU Blue Card", "EU Blue Card / Teleworker", "Spain EU Blue Card", "Highly qualified professionals (EU Blue Card)"])
+      expect(findMatchingDomainPathway(n, "Spain", ps)?.id, n).toBe("es-eu-blue-card");
+    for (const n of ["International Teleworker", "Spain International Teleworker"])
+      expect(findMatchingDomainPathway(n, "Spain", ps)?.id, n).toBe("es-teleworker");
+  });
+  it("all Spain seed domains pass authority gate", () => {
+    for (const r of getSeedableCountry("spain")!.evidence)
+      expect(isEligibleAuthority(r as never), r.source_url).toBe(true);
+  });
+  it("48k permanent local offer, remote no: Blue 100, Teleworker blocked", () => {
+    const p = { ...base, age: 30, esSalaryEurYearly: 48000, esContractMonths: 24, esRemoteWork: "no" as const };
+    const ps = getPathwaysForRegion("spain");
+    expect(evaluateDomainRequirements(ps[0], normalizeProfile(p), []).deterministicScore).toBe(100);
+    expect(evaluateDomainRequirements(ps[1], normalizeProfile(p), []).blockingRequirements.length).toBeGreaterThan(0);
+  });
+});
