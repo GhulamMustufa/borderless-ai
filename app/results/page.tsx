@@ -248,10 +248,7 @@ export default function ResultsPage() {
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               Your Visa Plan
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              We checked your answers against {simulatedPathways.length} visa routes.
-              Below: your best route, what may hold you back, and what to do first.
-            </p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{simulatedPathways.length} routes checked</p>
           </div>
 
         </div>
@@ -261,7 +258,7 @@ export default function ResultsPage() {
         )}
         {isSample && (
           <div className="mb-6 rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50 dark:bg-indigo-950/40 px-4 py-3 text-sm text-indigo-900 dark:text-indigo-200" role="status">
-            <strong>SAMPLE report</strong> — this is an example profile, not your result. Your own saved result (if any) is unchanged.
+            <strong>SAMPLE</strong> — example only, not your result.
           </div>
         )}
 
@@ -287,16 +284,11 @@ export default function ResultsPage() {
             <div className={`h-full rounded-full ${band.barClass}`} style={{ width: `${Math.min(100, Math.max(0, bestScore))}%` }} />
           </div>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            This score shows how strong your answers look for your best route. It is
-            not your chance of approval.
-            {simulatedPathways.length > 1
-              ? ` Average of all ${simulatedPathways.length} routes: ${Math.round(data.overall_score)} / 100. Judge by your best route above.`
-              : ""}
+            Not approval chance.{simulatedPathways.length > 1 ? ` Average: ${Math.round(data.overall_score)} / 100.` : ""}
           </p>
           {bestScore < 45 ? (
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              A low score today can save you money. This is not a rejection — no
-              government has seen your case.
+              Low today ≠ rejection.
             </p>
           ) : null}
           {first ? (
@@ -304,25 +296,18 @@ export default function ResultsPage() {
               <h2 className="text-sm font-bold text-indigo-900 dark:text-indigo-200">Do this first</h2>
               <p className="mt-1 text-sm leading-relaxed text-indigo-900 dark:text-indigo-100">{first}</p>
               {best?.next_steps && best.next_steps.length > 1 ? (
-                <>
-                <p className="mt-3 text-sm font-semibold text-indigo-900 dark:text-indigo-200">Then:</p>
-                <ol start={2} className="mt-1 list-decimal space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-200">
+                <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-indigo-900 dark:text-indigo-200">Next steps</summary>
+                <ol start={2} className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-200">
                   {best.next_steps.slice(1).map((step) => (
                     <li key={step}>{step}</li>
                   ))}
-                </ol>
-                </>
+                </ol></details>
               ) : null}
             </div>
           ) : null}
-          {data.summary ? (
-            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{data.summary}</p>
-          ) : null}
-          <p className="mt-4 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
-            Guidance only, not legal advice. Rules checked against official
-            government pages linked on each route below — rules change, so check
-            the date and current rules there before you apply or pay any fees.
-          </p>
+          <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold text-indigo-700 dark:text-indigo-300">More detail</summary>
+          {data.summary ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{data.summary}</p> : null}
+          <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">Guidance only, not legal advice. Check official links before you pay.</p></details>
           <div className="mt-5 flex flex-wrap items-center gap-2 print:hidden">
             <button
               type="button"
@@ -333,7 +318,7 @@ export default function ResultsPage() {
               }}
               className="inline-flex h-10 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700"
             >
-              Ask AI about this result (free account)
+              Ask AI
             </button>
             <button
               onClick={() => { trackEvent("result_saved_or_printed", data.profileSummary.targetRegion); window.print(); }}
@@ -401,7 +386,7 @@ export default function ResultsPage() {
             {/* Disclaimer */}
             <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 p-4 border border-amber-200 dark:border-amber-800/60">
               <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-300">
-                <strong>Important:</strong> These results give practical guidance based on official rules, not formal legal advice. Always check the official government website or talk to a licensed immigration lawyer before applying.
+                Guidance only. Check official site before applying.
               </p>
             </div>
           </div>

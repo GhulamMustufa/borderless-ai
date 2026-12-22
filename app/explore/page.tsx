@@ -70,16 +70,16 @@ export default function ExplorePage() {
           Explore
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          Explore Visa Options by Region
+          Explore countries
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
-          Compare how expensive, tough, and fast each region is. Live scoring is ready for 16 regions; the other 7 are coming soon — you can still read their pros and cons.
+          16 live · 7 soon
         </p>
       </div>
 
       <div className="mx-auto mt-8 grid max-w-4xl gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-card p-4 shadow-soft sm:grid-cols-3">
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-slate-800 dark:text-slate-200">Your Main Goal</span>
+          <span className="mb-1 block font-medium text-slate-800 dark:text-slate-200">Goal</span>
           <select
             value={goal}
             onChange={(e) => { setGoal(e.target.value as GoalFilter); onFilterChange(); }}
@@ -92,7 +92,7 @@ export default function ExplorePage() {
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-slate-800 dark:text-slate-200">Moving Budget</span>
+          <span className="mb-1 block font-medium text-slate-800 dark:text-slate-200">Budget</span>
           <select
             value={budget}
             onChange={(e) => { setBudget(e.target.value as BudgetFilter); onFilterChange(); }}
@@ -105,7 +105,7 @@ export default function ExplorePage() {
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-slate-800 dark:text-slate-200">How hard is the visa?</span>
+          <span className="mb-1 block font-medium text-slate-800 dark:text-slate-200">Difficulty</span>
           <select
             value={difficulty}
             onChange={(e) => { setDifficulty(e.target.value as DifficultyFilter); onFilterChange(); }}
@@ -155,7 +155,7 @@ export default function ExplorePage() {
         {visible.map((region) => (
           <article
             key={region.id}
-            className="flex h-full flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-card p-5 shadow-soft"
+            className="flex h-full flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-card p-4 shadow-soft"
           >
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{region.name}</h2>
@@ -172,7 +172,7 @@ export default function ExplorePage() {
               {region.shortDescription}
             </p>
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-1.5">
               <span
                 className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${toneForCost(region.cost)}`}
               >
@@ -190,14 +190,14 @@ export default function ExplorePage() {
               </span>
             </div>
 
-            <div className="mt-4 text-sm">
+            <div className="mt-3 text-sm">
               <p className="text-slate-700 dark:text-slate-300">
                 <span className="font-semibold text-slate-900 dark:text-white">Best for:</span>{" "}
                 {region.bestFor}
               </p>
             </div>
 
-            <div className="mt-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 p-3">
+            <div className="mt-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 p-3">
               <button
                 type="button"
                 aria-expanded={openProsId === region.id}

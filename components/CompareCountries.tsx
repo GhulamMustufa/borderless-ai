@@ -42,15 +42,15 @@ function Card({
       <p className="text-xs text-slate-500 dark:text-slate-400">{card.pathwayName}</p>
 
       <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-        {card.basicFit == null ? "Quick compare score: needs salary info" : `Quick compare score: ${card.basicFit} / 100`}
+        {card.basicFit == null ? "Needs salary" : `${card.basicFit} / 100`}
       </p>
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        {card.rulesMet} of {card.rulesTotal} basic rules met · not your chance of approval
+        {card.rulesMet}/{card.rulesTotal} rules · not approval chance
       </p>
 
       <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-        <span className="font-semibold text-slate-900 dark:text-white">Main thing holding you back: </span>
-        {card.blocker ?? "Nothing basic holding you back in our fixed rules."}
+        <span className="font-semibold text-slate-900 dark:text-white">Blocker: </span>
+        {card.blocker ?? "None in basic rules."}
       </p>
       <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         <span className="font-semibold text-slate-900 dark:text-white">Next step: </span>
@@ -137,13 +137,7 @@ export function CompareCountries({
       <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
         Compare my best countries
       </h2>
-      <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-        Same answers, checked against the basic fixed rules for all 16 live countries.
-        {isSample ? " This uses the sample profile." : ""} Quick compare score —
-        use it only to pick a country. Your full check score above is the main
-        score. Neither score is your chance of approval. A job offer only counts
-        for the country you checked.
-      </p>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Same answers · 16 countries · pick where to full-check.</p>
 
       {!shown ? (
         <button
@@ -189,12 +183,7 @@ export function CompareCountries({
           <button type="button" onClick={() => setShowAll(!showAll)} aria-expanded={showAll} aria-label={showAll ? "Show top 3 only" : "See all 16 countries"} className="mt-4 inline-flex h-11 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 px-5 text-sm font-semibold text-slate-800 dark:text-slate-200">
             {showAll ? "Show top 3 only" : `See all ${cards.length} countries`}
           </button>
-          <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Ranked by fewest things holding you back first, then quick compare score. Countries check different
-            numbers of basic rules, so use this to pick where to run a full check — the full
-            check uses official government pages and gives your main score and plan. Guidance
-            only, not legal advice.
-          </p>
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Fewest blockers first. Guidance only.</p>
         </>
       )}
     </section>

@@ -78,36 +78,27 @@ const REGIONS: Record<string, string> = {
 };
 
 const STEPS = [
-  {
-    title: "1. Answer a few questions",
-    text: "Country, age, degree, work experience, English score, and savings. About 2 minutes, no account. Netherlands, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia, South Korea, and Portugal ask a few extra job questions.",
-  },
-  {
-    title: "2. See your full check score",
-    text: "A strict score out of 100. This score shows how strong your answers look. It is not your chance of approval. You also see what helps, what holds you back, and your best next step.",
-  },
-  {
-    title: "3. Follow the plan",
-    text: "Document checklist, realistic wait times, and direct links to official government pages. Save or print it, then ask the AI Assistant (free account) if you get stuck.",
-  },
+  { icon: "✎", title: "1 · Answer", text: "2 minutes. No account." },
+  { icon: "◎", title: "2 · See score", text: "Score /100 + blocker." },
+  { icon: "✓", title: "3 · Follow plan", text: "Documents + official links." },
 ];
 
 const FAQS = [
   {
     q: "How is Borderless AI different from ChatGPT?",
-    a: "General AI chatbots can guess outdated fees or make up visa rules. Borderless AI checks verified official government pages first, links to the source, and tells you honestly if a country is not covered yet.",
+    a: "We check official government pages first and link the source.",
   },
   {
     q: "Why are the visa scores strict?",
-    a: "Because real visa officers are strict. Visas often get denied for missing language scores, low savings, or no job offer. Seeing weak spots early helps you fix them before spending government fees you cannot get back.",
+    a: "Strict early saves fees. Fix weak spots before you pay.",
   },
   {
     q: "Can I use this without signing up?",
-    a: "Yes. Run free checks, browse countries, and try the sample report without an account. A free account is only needed for AI Chat and saving your history.",
+    a: "Yes. Account only for AI chat + saved history.",
   },
   {
     q: "Where do your visa rules come from?",
-    a: "Official government immigration websites, including Canada (IRCC), the UK (GOV.UK), Germany (BAMF / Make it in Germany), Australia (Home Affairs), New Zealand (INZ), the Netherlands (IND), Ireland (DETE / ISD), Sweden (Migrationsverket), UAE (u.ae / ICP / GDRFA — no PR), Spain (UGE), Japan (ISA), Singapore (MOM), Malaysia (ESD / MDEC — no automatic PR), South Korea (MOJ / HiKorea), Portugal (AIMA / MNE), and the US (USCIS). Rules change, so always check the linked government page before you apply.",
+    a: "Official government sites only. Check the linked page before you apply.",
   },
 ];
 
@@ -155,10 +146,8 @@ export default function Home() {
             </h1>
 
             <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-              For <strong>skilled workers</strong> planning a move abroad. We check your
-              answers against <strong>real government rules</strong>, show what might get
-              your visa rejected, and give you a clear plan — before you pay an agent or
-              a government fee.
+              <strong>16 countries.</strong> Official rules. Clear next step.
+              <span className="block">Before you pay an agent or fee.</span>
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -179,36 +168,15 @@ export default function Home() {
               </button>
             </div>
 
-            <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
-              Questions first?{" "}
-              <Link href="/chat" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-                Ask AI Assistant (free account)
-              </Link>{" "}
-              or{" "}
-              <Link href="/explore" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-                explore countries
-              </Link>
-              .
+            <p className="mt-5 grid max-w-xl grid-cols-1 sm:grid-cols-3 gap-2 text-[13px] font-semibold text-slate-700 dark:text-slate-200">
+              <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5">Guest 3 checks/day</span>
+              <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5">Free 10 checks/month + AI</span>
+              <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5">Pro coming soon</span>
             </p>
-
-            <div className="mt-5 grid max-w-xl grid-cols-1 sm:grid-cols-3 gap-2 text-[13px] leading-relaxed">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-                <p className="font-bold text-slate-900 dark:text-white">Guest</p>
-                <p className="mt-1 text-slate-600 dark:text-slate-300">3 checks/day, no account, no card.</p>
-              </div>
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-                <p className="font-bold text-slate-900 dark:text-white">Free account</p>
-                <p className="mt-1 text-slate-600 dark:text-slate-300">AI chat + 10 checks/month + saved history.</p>
-              </div>
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-                <p className="font-bold text-slate-900 dark:text-white">Pro coming soon</p>
-                <p className="mt-1 text-slate-600 dark:text-slate-300">Free first. Join the waitlist from your dashboard — no card today.</p>
-              </div>
-            </div>
             <p className="mt-3 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
               Made by Ghulam Mustafa,{" "}
               <a href="https://agency.ghulam-mustafa.com/" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">GM Labs</a>
-              . Rules from official government pages — not a government website. What we store:{" "}
+. Not a government site. {" "}
               <Link href="/privacy" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Privacy page</Link>.
             </p>
           </div>
@@ -232,15 +200,11 @@ export default function Home() {
               <div className="h-full rounded-full bg-emerald-500" style={{ width: `${DEMO_RESULT.overall_score}%` }} />
             </div>
 
-            <p className="mt-3.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Sample profile: age 29, Master&apos;s, 6 years in tech, IELTS 8.0. Estimated
-              ranking points (~478) are strong for tech selection rounds. This score shows
-              how strong your answers look. It is not your chance of approval.
-            </p>
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Age 29 · Master&apos;s · IELTS 8.0 · ~478 points. Not approval chance.</p>
 
             <div className="mt-4 space-y-2.5 text-xs">
               <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3.5">
-                <p className="font-semibold text-slate-800 dark:text-slate-200 mb-2">What Helps &amp; Hurts</p>
+                <p className="font-semibold text-slate-800 dark:text-slate-200 mb-2">Helps / holds back</p>
                 <ul className="space-y-1.5 text-slate-600 dark:text-slate-300">
                   <li className="flex justify-between"><span>Master&apos;s degree</span><span className="text-emerald-600 dark:text-emerald-400 font-semibold">Helps</span></li>
                   <li className="flex justify-between"><span>High English score (IELTS 8.0)</span><span className="text-emerald-600 dark:text-emerald-400 font-semibold">Helps</span></li>
@@ -264,35 +228,29 @@ export default function Home() {
       </section>
 
       {/* How it works + trust */}
-      <section className="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0a0f1d] py-14">
+      <section className="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0a0f1d] py-10">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             How It Works
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-center text-sm text-slate-500 dark:text-slate-400">
-            No agent fees to learn where you stand. We score like a strict visa officer,
-            not a salesperson — a low score today can save thousands in fees you cannot get back.
-          </p>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+          
+          <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-4">
             {STEPS.map((step) => (
-              <article key={step.title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">{step.title}</h3>
+              <article key={step.title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center shadow-sm sm:p-6">
+                <p aria-hidden="true" className="text-2xl text-indigo-600 dark:text-indigo-400">{step.icon}</p><h3 className="mt-2 text-sm font-bold text-slate-900 dark:text-white sm:text-base">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{step.text}</p>
               </article>
             ))}
           </div>
-          <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Guidance only, not legal advice. Every result links to the official government
-            source — rules change, so check the date and current rules there before you apply.
-          </p>
+          <p className="mx-auto mt-6 text-center text-xs text-slate-500 dark:text-slate-400">Guidance only, not legal advice.</p>
         </div>
       </section>
 
       {/* Destinations */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 text-center">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 text-center">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Destinations</h2>
         <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500 dark:text-slate-400">
-          Live scoring is ready for 16 countries. The other 7 are coming soon — read the guide for now. No date yet.
+          16 live · 7 soon
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {(showAllCountries ? HOME_LIVE_DESTINATIONS : HOME_LIVE_DESTINATIONS.slice(0, 8)).map((d) => (
@@ -328,7 +286,7 @@ export default function Home() {
               </Link>
             </div>
             <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-              Saved on this device only. Clear your browser data to remove this list.
+              On this device only.
             </p>
             <ul className="space-y-2">
               {recent.map((item) => (
@@ -351,9 +309,9 @@ export default function Home() {
       )}
 
       {/* FAQ — exclusive accordion */}
-      <section className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <h2 className="text-center text-2xl font-bold text-slate-900 dark:text-white">
-          Simple Answers Before You Start
+          Questions
         </h2>
         <div className="mt-8 space-y-3">
           {FAQS.map((item) => (
@@ -380,12 +338,9 @@ export default function Home() {
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.25),transparent_70%)]" />
           <div className="relative z-10 max-w-2xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-              Stop Guessing. See Your Real Visa Options Today.
+              See your options today.
             </h2>
-            <p className="mx-auto mt-4 text-sm sm:text-base leading-relaxed text-indigo-200">
-              A 2-minute check saves months of blind searching. Know where you qualify
-              and what to fix next.
-            </p>
+            <p className="mx-auto mt-3 text-sm text-indigo-200">2 minutes · free · no card</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href="/form"
