@@ -108,13 +108,17 @@ export function CountryPage({ page }: { page: CountryPageData }) {
         </Link>
         <SampleReportLink />
       </div>
-      <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-        About 2 minutes. No account or card. Full check score out of 100 shows how
-        strong your answers look — not your chance of approval.
-      </p>
+      <section aria-label="At a glance" className="mt-6">
+        <h2 className="sr-only">At a glance</h2>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[["Routes", String(page.routes.length)],["Time","~2 min"],["Cost","Free"],["Score","/100 · not approval"]].map(([k,v])=>(
+            <div key={k} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-center"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{k}</p><p className="mt-1 font-bold text-slate-900 dark:text-white">{v}</p></div>
+          ))}
+        </div>
+      </section>
 
       <h2 className="mt-12 text-2xl font-bold text-slate-900 dark:text-white">
-        Main {page.country} ways in our checker
+        Routes
       </h2>
       <div className="mt-5 space-y-4">
         {page.routes.map((route) => (
@@ -125,13 +129,14 @@ export function CountryPage({ page }: { page: CountryPageData }) {
             <h3 className="text-lg font-bold text-slate-900 dark:text-white">{route.name}</h3>
             <p className="mt-2 text-base leading-relaxed text-slate-700 dark:text-slate-200">{route.whoFits}</p>
 
-            <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">Basic requirements</h4>
+            <details name={`route-${page.slug}`} className="group mt-3"><summary className="cursor-pointer list-none text-sm font-semibold text-indigo-700 dark:text-indigo-300 [&::-webkit-details-marker]:hidden">See requirements <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-180">⌄</span></summary>
+            <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">Requirements</h4>
             <List items={route.requirements} />
 
-            <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">What can stop you</h4>
+            <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">Blockers</h4>
             <List items={route.blockers} />
 
-            <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">Documents to prepare</h4>
+            <h4 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">Documents</h4>
             <List items={route.documents} />
 
             {route.waitNote && (
@@ -147,24 +152,25 @@ export function CountryPage({ page }: { page: CountryPageData }) {
                 Official source: {route.official.title} ↗
               </a>
             </p>
+            </details>
           </article>
         ))}
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-6">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">What lowers your score</h2>
-          <List items={page.lowersScore} />
+          <details name={`tips-${page.slug}`}><summary className="cursor-pointer text-lg font-bold text-slate-900 dark:text-white">What lowers score</summary>
+          <List items={page.lowersScore} /></details>
         </section>
         <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-6">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">How to improve</h2>
-          <List items={page.improve} />
+          <details name={`tips-${page.slug}`}><summary className="cursor-pointer text-lg font-bold text-slate-900 dark:text-white">How to improve</summary>
+          <List items={page.improve} /></details>
         </section>
       </div>
 
       <section className="mt-12">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-          {page.country} visa questions, in simple words
+          Questions
         </h2>
         <div className="mt-5 space-y-3">
           {page.faqs.map((faq) => (
@@ -187,10 +193,10 @@ export function CountryPage({ page }: { page: CountryPageData }) {
 
       <section className="mt-12 rounded-2xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50 dark:bg-indigo-950/40 p-6 text-center">
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-          See where you stand for {page.country}
+          Check {page.country}
         </h2>
         <p className="mx-auto mt-2 max-w-md text-base leading-relaxed text-slate-700 dark:text-slate-200">
-          Free 2-minute check. Honest full check score, main thing holding you back, and one clear next step.
+          Free · 2 min · next step
         </p>
         <Link
           href={`/form?region=${page.regionParam}`}
@@ -203,25 +209,29 @@ export function CountryPage({ page }: { page: CountryPageData }) {
       <nav aria-label="Other country checkers" className="mt-10 text-sm text-slate-600 dark:text-slate-300">
         <p className="font-bold text-slate-900 dark:text-white">Other country checkers</p>
         <ul className="mt-2 space-y-1.5">
-          {others.map((other) => (
+          {others.slice(0,6).map((other) => (
             <li key={other.slug}>
               <Link href={`/${other.slug}`} className="font-medium text-indigo-600 dark:text-indigo-300 hover:underline">
                 {other.flag} {other.h1}
               </Link>
             </li>
           ))}
+        </ul>
+        <details className="mt-2"><summary className="cursor-pointer font-semibold text-indigo-700 dark:text-indigo-300">More countries</summary>
+        <ul className="mt-2 space-y-1.5">
+          {others.slice(6).map((other) => (
+            <li key={other.slug}><Link href={`/${other.slug}`} className="font-medium text-indigo-600 dark:text-indigo-300 hover:underline">{other.flag} {other.h1}</Link></li>
+          ))}
           <li>
             <Link href="/explore" className="font-medium text-indigo-600 dark:text-indigo-300 hover:underline">
               Explore all regions
             </Link>
           </li>
-        </ul>
+        </ul></details>
       </nav>
 
       <p className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-4 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
-        Guidance only, not legal advice. Rules, fees, and wait times change — always
-        check the official government links above before you apply or pay any fees.
-        Borderless AI — Free Visa Checker, by Ghulam Mustafa / GM Labs.
+        Guidance only. Check official links before you pay. By Ghulam Mustafa / GM Labs.
       </p>
       {/* Sticky CTA hides while hero CTA visible (IntersectionObserver) */}
       <StickyCountryCta href={`/form?region=${page.regionParam}`} />

@@ -622,14 +622,14 @@ export default function FormPage() {
           Tell us about yourself
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          Takes 3 quick steps. Guidance from official government rules — not legal advice. Free, no card.
+          3 steps · free · no card
         </p>
         <div className="mt-3"><ChecksRemaining /></div>
         
         {/* Sample profiles: compact link row once a country is chosen */}
         {selectedRegionLabel ? (
           <p className="mt-4 text-[13px] text-slate-600 dark:text-slate-300">
-            Just looking?{" "}
+            Sample:{" "}
             {DEMO_PRESETS.map((preset, i) => (
               <span key={preset.id}>
                 {i > 0 ? " · " : ""}

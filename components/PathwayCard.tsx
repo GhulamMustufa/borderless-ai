@@ -83,7 +83,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${scoreBand(safeScore).badgeClass}`}>
-              Full check score: {Math.round(safeScore)} / 100
+              {Math.round(safeScore)} / 100
             </span>
             <div className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold tracking-wide uppercase ${statusStyle}`}>
               {statusLabel}
@@ -92,15 +92,21 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
         </div>
       </div>
 
+      <div className="px-5 pt-4 sm:px-6 flex flex-wrap gap-2 text-xs">
+        {pathway.satisfiedRequirements?.slice(0,2).map(r=><span key={r.id} className="rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 font-medium text-emerald-800 dark:text-emerald-300">✓ {r.description}</span>)}
+        {pathway.blockingRequirements?.slice(0,1).map(r=><span key={r.id} className="rounded-full bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 font-medium text-rose-800 dark:text-rose-300">! {r.description}</span>)}
+      </div>
+      <details name="route-detail" className="group">
+        <summary className="cursor-pointer list-none px-5 py-3 text-sm font-semibold text-indigo-700 dark:text-indigo-300 [&::-webkit-details-marker]:hidden">See route detail <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-180">⌄</span></summary>
       {/* Main Body */}
-      <div className="p-5 sm:p-6 grid gap-8 lg:grid-cols-12">
+      <div className="p-5 pt-2 sm:p-6 sm:pt-2 grid gap-6 lg:grid-cols-12">
         
         {/* Left Column: Scores & Why */}
         <div className="lg:col-span-7 space-y-8">
           
           {/* Why You Got This Score */}
           <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Why you got this score</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Why</h3>
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300 mb-4 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
               {pathway.reason}
             </p>
@@ -109,7 +115,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
               {/* Positive Factors (Satisfied reqs + General) */}
               <div>
                 <h4 className="flex items-center gap-1.5 text-sm font-medium text-emerald-800 dark:text-emerald-400 mb-2">
-                  <span className="text-emerald-500">⊕</span> What Helps Your Chances
+                  <span className="text-emerald-500">⊕</span> Helps
                 </h4>
                 <ul className="space-y-2">
                   {pathway.satisfiedRequirements?.filter(r => r.type === "points" || r.type === "hard" || r.type === "conditional").map(r => (
@@ -127,7 +133,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
               {/* Negative / Blocking Factors */}
               <div>
                 <h4 className="flex items-center gap-1.5 text-sm font-medium text-rose-800 dark:text-rose-400 mb-2">
-                  <span className="text-rose-500">⊖</span> What Could Hold You Back
+                  <span className="text-rose-500">⊖</span> Blockers
                 </h4>
                 <ul className="space-y-2">
                   {pathway.blockingRequirements?.map(r => (
@@ -150,7 +156,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
           {/* Next Best Action */}
           {topAction && (
             <section className="rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50 dark:bg-indigo-950/40 p-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">Best Step to Improve</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">Best step</h3>
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400">
                   <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"></path></svg>
@@ -158,7 +164,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
                 <div>
                   <p className="text-sm font-medium text-indigo-900 dark:text-indigo-200">{topAction.actionName}</p>
                   <p className="mt-1 text-xs text-indigo-700 dark:text-indigo-300">
-                    Estimated boost: +{topAction.pointImpact} points · Effort: {topAction.metrics?.difficulty} out of 5.
+                    +{topAction.pointImpact} pts · effort {topAction.metrics?.difficulty}/5
                   </p>
                 </div>
               </div>
@@ -169,10 +175,10 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
         {/* Right Column: Metrics & Documents */}
         <div className="lg:col-span-5 space-y-8">
           
-          {/* Score Breakdown */}
+          {/* Breakdown */}
           <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Score Breakdown</h3>
-            <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Each part is scored out of 100. This shows how strong your answers look, not your chance of approval.</p>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Breakdown</h3>
+            <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">Not approval chance.</p>
             <div className="space-y-3">
               {[
                 { label: "Meets Basic Rules", value: breakdown.eligibilityFit, color: "bg-blue-500" },
@@ -198,7 +204,7 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
 
           {/* Document Readiness */}
           <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Documents You&apos;ll Need</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Documents</h3>
             <ul className="space-y-2">
               {pathway.documents?.map((doc, idx) => {
                 const cat = categorizeDocument(doc);
@@ -216,21 +222,20 @@ export function PathwayCard({ pathway }: { pathway: RankedPathway }) {
         </div>
       </div>
 
+      </details>
       {/* Footer / Source Panel */}
       <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3 sm:px-6 flex flex-col">
         <div className="flex justify-between items-center w-full">
           <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-400"></span>
-            Rules from official government pages. Official link
-            {pathway.citations && pathway.citations.length > 0 ? " below" : ""} — rules
-            change, so check the date and current rules on the government site.
+            Official links below.
           </p>
           {pathway.citations && pathway.citations.length > 0 && (
             <button 
               onClick={() => setShowSources(!showSources)}
               className="text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors flex items-center gap-1"
             >
-              {showSources ? "Hide official links" : "See official government links"}
+              {showSources ? "Hide links" : "Official links"}
               <svg className={`h-3 w-3 transform transition-transform ${showSources ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
