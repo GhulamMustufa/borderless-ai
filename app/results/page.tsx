@@ -16,6 +16,8 @@ import { trackEvent } from "@/lib/analytics";
 import { CompareCountries } from "@/components/CompareCountries";
 import { bestPathway, doThisFirst, scoreBand } from "@/lib/score-labels";
 import { ChecksRemaining } from "@/components/ChecksRemaining";
+import { betterCountries, plainVerdict, PREFILL_PROFILE_KEY } from "@/lib/better-countries";
+import { COUNTRY_PAGES } from "@/lib/country-pages";
 
 function getProfileHeuristicScore(p: VisaProfile) {
   // Education points (0 - 28)
@@ -248,7 +250,7 @@ export default function ResultsPage() {
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               Your Visa Plan
             </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{simulatedPathways.length} routes checked</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{simulatedPathways.length} ways to apply checked</p>
           </div>
 
         </div>
@@ -267,10 +269,13 @@ export default function ResultsPage() {
           const bestScore = Math.round(best?.baseScore ?? data.overall_score);
           const band = scoreBand(bestScore);
           const first = doThisFirst(simulatedPathways);
+          const countryName = COUNTRY_PAGES.find((c) => c.regionParam === data.profileSummary.targetRegion)?.country ?? "Your country";
+          const mainProblem = best?.blockingRequirements?.[0]?.description ?? null;
+          const better = betterCountries(data.profileSummary, bestScore, best?.status);
           return (
         <section className="mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm">
           <p className="text-[13px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Full check score{best ? ` — best route: ${best.name}` : ""}
+            {countryName} — full check score
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-3">
             <p className="text-[44px] leading-none font-extrabold tracking-tight text-slate-900 dark:text-white">
@@ -283,14 +288,10 @@ export default function ResultsPage() {
           <div className="mt-3 h-2.5 max-w-md overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
             <div className={`h-full rounded-full ${band.barClass}`} style={{ width: `${Math.min(100, Math.max(0, bestScore))}%` }} />
           </div>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Not approval chance.
+          <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-700 dark:text-slate-200">
+            {plainVerdict(countryName, bestScore, mainProblem)}
           </p>
-          {bestScore < 45 ? (
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Low today ≠ rejection.
-            </p>
-          ) : null}
+          <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400">Not approval chance.</p>
           {first ? (
             <div className="mt-4 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50 dark:bg-indigo-950/40 p-4">
               <h2 className="text-sm font-bold text-indigo-900 dark:text-indigo-200">Do this first</h2>
@@ -305,12 +306,32 @@ export default function ResultsPage() {
               ) : null}
             </div>
           ) : null}
-          {best?.documents?.length ? (<div className="mt-4 rounded-xl border border-slate-200 dark:border-slate-800 p-4"><h2 className="text-sm font-bold">You need</h2><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{best.documents.slice(0,3).map(d=><li key={d}>{d}</li>)}</ul>
-          {best.citations?.[0] ? <a className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300 hover:underline" href={best.citations[0].url} target="_blank" rel="noreferrer">Official link ↗</a> : null}</div>) : null}
-          <details className="mt-4"><summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300">More detail</summary>
+          {best?.documents?.length ? (<div className="mt-4 rounded-xl border border-slate-200 dark:border-slate-800 p-4"><h2 className="text-sm font-bold">You need — papers you need first</h2><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{best.documents.slice(0,3).map(d=><li key={d}>{d}</li>)}</ul>
+          {best.citations?.[0] ? <a className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700" href={best.citations[0].url} target="_blank" rel="noreferrer">Official government page ↗</a> : null}</div>) : null}
+                    {better.kind === "better" ? (
+            <div className="mt-5">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">Better for you</h2>
+              <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400">Same answers. Basic fit uses fixed rules — full check score can be different. Not approval chance.</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {better.cards.map((c) => (
+                  <article key={c.region} className="flex flex-col rounded-xl border border-indigo-200 dark:border-indigo-900/60 p-4">
+                    <h3 className="font-bold text-slate-900 dark:text-white">{c.flag} {c.country} — Basic fit {c.basicFit} / 100</h3>
+                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-300"><span className="font-semibold">Why better:</span> {c.whyBetter}</p>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><span className="font-semibold">Main problem:</span> {c.mainProblem}</p>
+                    <button type="button" onClick={() => { sessionStorage.setItem(PREFILL_PROFILE_KEY, JSON.stringify({ ...data.profileSummary, targetRegion: c.region, hasJobOffer: false })); router.push(`/form?region=${c.region}`); }} className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">Check {c.country} — answers kept</button>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ) : better.kind === "none" ? (
+            <p className="mt-5 rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-sm text-slate-600 dark:text-slate-300">No clearly better country with these answers. Improve the main problem first, then check again.</p>
+          ) : (
+            <p className="mt-5 text-sm text-slate-600 dark:text-slate-300">Good match. You can also compare other countries in See detail below.</p>
+          )}
+          <details className="mt-4"><summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300">See detail</summary>
           {simulatedPathways.length > 1 ? <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Average: {Math.round(data.overall_score)} / 100</p> : null}
           {data.summary ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{data.summary}</p> : null}
-          <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">Guidance only, not legal advice. Check official links before you pay.</p></details>
+          <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">Help only, not legal advice. Check official links before you pay.</p></details>
           <div className="mt-5 flex flex-wrap items-center gap-2 print:hidden">
             <button
               type="button"
@@ -319,7 +340,7 @@ export default function ResultsPage() {
                 if (ctx) sessionStorage.setItem(CHAT_CONTEXT_STORAGE_KEY, JSON.stringify(ctx));
                 router.push("/chat?context=result");
               }}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700"
+              className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
             >
               Ask AI
             </button>
@@ -327,7 +348,7 @@ export default function ResultsPage() {
               onClick={() => { trackEvent("result_saved_or_printed", data.profileSummary.targetRegion); window.print(); }}
               className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-700"
             >
-              Save / print plan
+              Save plan
             </button>
             <Link
               href="/form"
@@ -340,7 +361,7 @@ export default function ResultsPage() {
           );
         })()}
 
-        <details className="mb-8"><summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300">Compare other countries</summary><CompareCountries profile={data.profileSummary} isSample={isSample} /></details>
+        <details className="mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5"><summary className="inline-flex min-h-11 cursor-pointer items-center text-base font-bold text-slate-900 dark:text-white">See detail — compare, your answers, all ways to apply</summary><div className="mt-4"><CompareCountries profile={data.profileSummary} isSample={isSample} /></div>
 
         <div className="grid gap-8 lg:grid-cols-12 items-start">
           
@@ -389,7 +410,7 @@ export default function ResultsPage() {
             {/* Disclaimer */}
             <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 p-4 border border-amber-200 dark:border-amber-800/60">
               <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-300">
-                Guidance only. Check official site before applying.
+                Help only, not legal advice. Check official site before applying.
               </p>
             </div>
           </div>
@@ -398,7 +419,7 @@ export default function ResultsPage() {
           <div className="lg:col-span-8 space-y-6">
             {simulatedPathways.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center shadow-sm">
-                <p className="text-slate-500 dark:text-slate-400">No matching visa options were found for those details.</p>
+                <p className="text-slate-500 dark:text-slate-400">No way to apply found for those answers.</p>
               </div>
             ) : (
               simulatedPathways.map((pathway, idx) => (
@@ -406,8 +427,8 @@ export default function ResultsPage() {
               ))
             )}
           </div>
-          
         </div>
+        </details>
       </div>
     </div>
   );

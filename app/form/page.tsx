@@ -11,6 +11,7 @@ import { CERTIFIED_TARGET_REGIONS, EXPLORE_TO_FORM_REGION_MAP } from "@/lib/regi
 import { trackEvent } from "@/lib/analytics";
 import { submissionKey } from "@/lib/idempotency";
 import { ChecksRemaining, getOrCreateDeviceId } from "@/components/ChecksRemaining";
+import { PREFILL_PROFILE_KEY } from "@/lib/better-countries";
 
 const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "canada", value: "canada", label: "Canada" },
@@ -117,6 +118,22 @@ export default function FormPage() {
     }
     setSelectedRegionLabel(mapped.label);
     setTargetRegionValue(mapped.targetRegion);
+    // Better-for-you tap: answers kept, only country changes.
+    try {
+      const raw = sessionStorage.getItem(PREFILL_PROFILE_KEY);
+      if (raw) {
+        const prof = JSON.parse(raw) as Record<string, unknown>;
+        sessionStorage.removeItem(PREFILL_PROFILE_KEY);
+        requestAnimationFrame(() => {
+          for (const id of ["nationality","age","education","yearsExperience","fieldOfWork","englishTest","testScore","savingsUsd"]) {
+            const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+            if (el && prof[id] != null) el.value = String(prof[id]);
+          }
+          const goal = document.querySelector<HTMLInputElement>(`input[name="goal"][value="${String(prof.goal ?? "")}"]`);
+          if (goal) goal.checked = true;
+        });
+      }
+    } catch { /* prefill is a helper only */ }
   }, []);
 
   // Guided mode: show one question wrapper at a time in the active section.
