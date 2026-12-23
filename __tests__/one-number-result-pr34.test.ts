@@ -1,0 +1,2 @@
+import {readFileSync} from "node:fs";import {describe,expect,it} from "vitest";const s=readFileSync("app/results/page.tsx","utf8");
+describe("PR34 one number",()=>{it("score verdict do first you need official",()=>{expect(s).toContain("You need");expect(s).toContain("Official link");expect(s).toContain("Do this first")});it("average and compare behind detail",()=>{const i=s.indexOf("More detail");expect(s.indexOf("Average:")).toBeGreaterThan(i);expect(s).toContain("Compare other countries")});it("big tap buttons",()=>{expect(s).toContain("min-h-11")})});

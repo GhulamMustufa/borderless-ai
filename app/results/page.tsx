@@ -284,7 +284,7 @@ export default function ResultsPage() {
             <div className={`h-full rounded-full ${band.barClass}`} style={{ width: `${Math.min(100, Math.max(0, bestScore))}%` }} />
           </div>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Not approval chance.{simulatedPathways.length > 1 ? ` Average: ${Math.round(data.overall_score)} / 100.` : ""}
+            Not approval chance.
           </p>
           {bestScore < 45 ? (
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -305,7 +305,10 @@ export default function ResultsPage() {
               ) : null}
             </div>
           ) : null}
-          <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold text-indigo-700 dark:text-indigo-300">More detail</summary>
+          {best?.documents?.length ? (<div className="mt-4 rounded-xl border border-slate-200 dark:border-slate-800 p-4"><h2 className="text-sm font-bold">You need</h2><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{best.documents.slice(0,3).map(d=><li key={d}>{d}</li>)}</ul>
+          {best.citations?.[0] ? <a className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300 hover:underline" href={best.citations[0].url} target="_blank" rel="noreferrer">Official link ↗</a> : null}</div>) : null}
+          <details className="mt-4"><summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300">More detail</summary>
+          {simulatedPathways.length > 1 ? <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Average: {Math.round(data.overall_score)} / 100</p> : null}
           {data.summary ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{data.summary}</p> : null}
           <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">Guidance only, not legal advice. Check official links before you pay.</p></details>
           <div className="mt-5 flex flex-wrap items-center gap-2 print:hidden">
@@ -316,19 +319,19 @@ export default function ResultsPage() {
                 if (ctx) sessionStorage.setItem(CHAT_CONTEXT_STORAGE_KEY, JSON.stringify(ctx));
                 router.push("/chat?context=result");
               }}
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700"
             >
               Ask AI
             </button>
             <button
               onClick={() => { trackEvent("result_saved_or_printed", data.profileSummary.targetRegion); window.print(); }}
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-700"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               Save / print plan
             </button>
             <Link
               href="/form"
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-700"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               Check another country
             </Link>
@@ -337,7 +340,7 @@ export default function ResultsPage() {
           );
         })()}
 
-        <CompareCountries profile={data.profileSummary} isSample={isSample} />
+        <details className="mb-8"><summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300">Compare other countries</summary><CompareCountries profile={data.profileSummary} isSample={isSample} /></details>
 
         <div className="grid gap-8 lg:grid-cols-12 items-start">
           
