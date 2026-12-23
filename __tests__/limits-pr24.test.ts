@@ -79,8 +79,8 @@ describe("PR24 limits guest 3/day free 10/month", () => {
 
   it("copy everywhere says 3/day and 10/month", () => {
     const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-    expect(read("app/page.tsx")).toMatch(/3 checks\/day/);
-    expect(read("app/page.tsx")).toMatch(/10 checks\/month/);
+    expect(read("app/page.tsx")).toContain("Guest 3/day");
+    expect(read("app/page.tsx")).toContain("Free 10/month + AI chat");
     expect(read("app/privacy/page.tsx")).toMatch(/3 full checks a day/);
     expect(read("app/terms/page.tsx")).toMatch(/10 visa checks per month/);
     expect(read("components/ChecksRemaining.tsx")).toMatch(/checks-remaining/);

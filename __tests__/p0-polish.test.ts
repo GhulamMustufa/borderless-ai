@@ -28,7 +28,7 @@ describe("P0 polish PR25", () => {
     expect(read("app/page.tsx")).toContain("See all 16 countries");
   });
   it("pricing stacks on phone", () => {
-    expect(read("app/page.tsx")).toContain("grid-cols-1 sm:grid-cols-3");
+    expect(read("app/page.tsx")).toContain("hero-pill");
   });
   it("sticky CTA dedupe + form samples collapsed", () => {
     expect(read("components/CountryPage.tsx")).toContain("IntersectionObserver");

@@ -168,11 +168,11 @@ export default function Home() {
               </button>
             </div>
 
-            <p className="mt-5 grid max-w-xl grid-cols-1 sm:grid-cols-3 gap-2 text-[13px] font-semibold text-slate-700 dark:text-slate-200">
-              <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5">Guest 3 checks/day</span>
-              <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5">Free 10 checks/month + AI</span>
-              <span className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5">Pro coming soon</span>
-            </p>
+            <div className="mt-5 flex flex-wrap gap-2 text-[13px] font-semibold text-slate-700 dark:text-slate-200">
+              <span className="hero-pill inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-center" title="Guest: 3 checks a day, no account"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />Guest 3/day</span>
+              <span className="hero-pill inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-center" title="Free account: 10 checks a month plus AI chat"><span className="h-1.5 w-1.5 rounded-full bg-indigo-500" aria-hidden="true" />Free 10/month + AI chat</span>
+              <span className="hero-pill inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-center" title="Pro coming soon"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />Pro soon</span>
+            </div>
             <p className="mt-3 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
               Made by Ghulam Mustafa,{" "}
               <a href="https://agency.ghulam-mustafa.com/" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">GM Labs</a>
