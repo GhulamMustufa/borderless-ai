@@ -11,6 +11,7 @@ import { DEMO_RESULT } from "@/lib/demo";
 import { SAMPLE_RESULT_STORAGE_KEY } from "@/lib/storage";
 import { trackEvent } from "@/lib/analytics";
 import { HOME_LIVE_DESTINATIONS, HOME_COMING_SOON } from "@/lib/home-destinations";
+import QuickStart from "@/components/QuickStart";
 
 function fmtTime(iso: string) {
   const d = new Date(iso);
@@ -150,23 +151,8 @@ export default function Home() {
               <span className="block">Before you pay an agent or fee.</span>
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link
-                href="/form"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-700 active:scale-98"
-              >
-                <span>Check My Chances — Free</span>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-              </Link>
-              <button
-                onClick={handleTryDemo}
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-sm transition hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-98"
-              >
-                See a Sample Report
-              </button>
-            </div>
+            <QuickStart />
+            <button onClick={handleTryDemo} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300 hover:underline">See a sample report</button>
 
             <div className="mt-5 flex flex-wrap gap-2 text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               <span className="hero-pill inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-center" title="Guest: 3 checks a day, no account"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />Guest 3/day</span>
