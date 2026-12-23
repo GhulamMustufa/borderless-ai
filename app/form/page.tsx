@@ -670,23 +670,18 @@ export default function FormPage() {
   }
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-10 sm:px-6 sm:py-14">
-      <div className="mb-8">
-        <p className="text-xs font-medium uppercase tracking-widest text-accent">
-          Check if you can apply
-        </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-          Tell us about yourself
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          One question at a time · free · no card
-        </p>
-        <div className="mt-3"><ChecksRemaining /></div>
-        <button type="button" onClick={() => setGuided(!guided)} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300">{guided ? "Show all questions" : "One question at a time"}</button>
+    <main className="mx-auto max-w-lg px-4 pt-4 pb-28 sm:px-6 sm:pt-6 sm:pb-28">
+      <div className="mb-4">
+        <div data-testid="form-top-row" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Tell us about yourself</h1>
+          <ChecksRemaining />
+        </div>
+        <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-400">One question at a time · free · no card</p>
+        <button type="button" onClick={() => setGuided(!guided)} className="inline-flex min-h-11 items-center text-[13px] font-semibold text-indigo-700 dark:text-indigo-300">{guided ? "Show all questions" : "One question at a time"}</button>
         
         {/* Sample profiles: compact link row once a country is chosen */}
         {selectedRegionLabel ? (
-          <p className="mt-4 text-[13px] text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-300">
             Sample:{" "}
             {DEMO_PRESETS.map((preset, i) => (
               <span key={preset.id}>
@@ -703,7 +698,7 @@ export default function FormPage() {
             ))}
           </p>
         ) : (
-        <details className="mt-4 text-[13px] text-slate-600 dark:text-slate-300">
+        <details className="mt-1 text-[13px] text-slate-600 dark:text-slate-300">
           <summary className="cursor-pointer font-semibold text-indigo-600 dark:text-indigo-400">Try a sample instead</summary>
           <p className="mt-2 flex flex-wrap gap-x-2 gap-y-1">
             {DEMO_PRESETS.map((preset) => (
@@ -765,7 +760,7 @@ export default function FormPage() {
         ) : null}
       </div>
 
-      <div className="mb-6">
+      <div className="mb-4">
         <div className="mb-3 flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
           <span>
             {guided ? `Question ${questionIdx + 1} of ${questionTotal}` : `Step ${step} of ${STEPS.length}`}
@@ -1876,7 +1871,7 @@ export default function FormPage() {
           passport or bank numbers.
         </p>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div data-testid="form-actions" className="sticky bottom-0 z-20 -mx-4 border-t border-slate-200 bg-white/95 px-4 pt-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95 sm:-mx-6 sm:px-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
           <Link
             href="/"
             className="order-3 text-center text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 sm:order-1 sm:text-left transition-colors"
