@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { REGIONS, isCertifiedExploreRegion } from "@/lib/regions";
+import { GUIDE_LINKS, exploreSubtitle, shortBestFor } from "@/lib/explore-card";
 import { useMemo, useState } from "react";
 
 function toneForCost(value: "Low" | "Medium" | "High") { return "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300"; }
@@ -48,6 +49,8 @@ export default function ExplorePage() {
   }, [goal, budget, difficulty]);
 
   const visible = showAll ? filtered : filtered.slice(0, PAGE_SIZE);
+  const liveCount = REGIONS.filter((r) => isCertifiedExploreRegion(r.id)).length;
+  const soonCount = REGIONS.length - liveCount;
   const hasFilters = goal !== "Any" || budget !== "Any" || difficulty !== "Any";
 
   const resetFilters = () => {
@@ -73,7 +76,7 @@ export default function ExplorePage() {
           Explore countries
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
-          16 live · 7 soon
+          {liveCount} live countries · {soonCount} coming soon
         </p>
       </div>
 
@@ -121,9 +124,12 @@ export default function ExplorePage() {
 
       <div className="mx-auto mt-6 flex max-w-4xl flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-600 dark:text-slate-300" role="status">
-          Showing <strong className="text-slate-900 dark:text-white">{filtered.length}</strong>{" "}
-          {filtered.length === 1 ? "region" : "regions"}
-          {filtered.length > PAGE_SIZE && !showAll ? ` (first ${PAGE_SIZE})` : ""}
+          {hasFilters ? (
+            <><strong className="text-slate-900 dark:text-white">{filtered.length}</strong> match</>
+          ) : (
+            <><strong className="text-slate-900 dark:text-white">{liveCount} live countries</strong> · {soonCount} coming soon</>
+          )}
+          {filtered.length > PAGE_SIZE && !showAll ? ` — showing first ${PAGE_SIZE}` : ""}
         </p>
         {hasFilters && (
           <button
@@ -138,9 +144,9 @@ export default function ExplorePage() {
 
       {filtered.length === 0 ? (
         <div className="mx-auto mt-10 max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-card p-8 text-center shadow-soft">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">No regions match those filters</h2>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">No countries match those filters</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Try a different goal, budget, or difficulty — or clear the filters to see all 22 regions again.
+            Try a different goal, budget, or difficulty — or clear the filters to see all countries again.
           </p>
           <button
             type="button"
@@ -151,7 +157,7 @@ export default function ExplorePage() {
           </button>
         </div>
       ) : (
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((region) => (
           <article
             key={region.id}
@@ -165,49 +171,54 @@ export default function ExplorePage() {
                 </span>
               )}
             </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {region.countries.join(", ")}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {exploreSubtitle(region.name, region.countries) && (
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {exploreSubtitle(region.name, region.countries)}
+              </p>
+            )}
+            <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600 dark:text-slate-300">
               {region.shortDescription}
             </p>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-3 grid grid-cols-3 gap-1.5">
               <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${toneForCost(region.cost)}`}
+                className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-full border px-1 py-1 text-[11px] font-medium sm:text-xs ${toneForCost(region.cost)}`}
               >
-                Cost: {region.cost}
+                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50" />Cost: {region.cost}
               </span>
               <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${toneForDifficulty(region.difficulty)}`}
+                className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-full border px-1 py-1 text-[11px] font-medium sm:text-xs ${toneForDifficulty(region.difficulty)}`}
               >
-                How hard: {region.difficulty}
+                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50" />Hard: {region.difficulty}
               </span>
               <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${toneForSpeed(region.speed)}`}
+                className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-full border px-1 py-1 text-[11px] font-medium sm:text-xs ${toneForSpeed(region.speed)}`}
               >
-                Wait: {region.speed}
+                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50" />Wait: {region.speed}
               </span>
             </div>
 
-            <div className="mt-3 text-sm">
-              <p className="text-slate-700 dark:text-slate-300">
-                <span className="font-semibold text-slate-900 dark:text-white">Best for:</span>{" "}
-                {region.bestFor}
-              </p>
-            </div>
+            <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-slate-700 dark:text-slate-300">
+              <span className="font-semibold text-slate-900 dark:text-white">Best for:</span>{" "}
+              {shortBestFor(region.id, region.bestFor)}
+            </p>
 
-            <div className="mt-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 p-3">
+            <div className="mt-auto pt-3">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 px-3">
               <button
                 type="button"
                 aria-expanded={openProsId === region.id}
                 onClick={() => setOpenProsId(openProsId === region.id ? null : region.id)}
-                className="flex w-full items-center justify-between text-left text-sm font-medium text-slate-800 dark:text-slate-200"
+                className="flex h-11 w-full items-center justify-between text-left text-sm font-medium text-slate-800 dark:text-slate-200"
               >
                 <span>Pros &amp; Cons</span>
                 <span aria-hidden="true">{openProsId === region.id ? "⌃" : "⌄"}</span>
               </button>
               {openProsId === region.id && (
+              <div className="pb-3">
+                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                  <span className="font-semibold text-slate-900 dark:text-white">Best for:</span> {region.bestFor}
+                </p>
               <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                 <div>
                   <p className="font-semibold text-emerald-700 dark:text-emerald-400">Pros</p>
@@ -226,107 +237,34 @@ export default function ExplorePage() {
                   </ul>
                 </div>
               </div>
+              </div>
               )}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3 pt-1">
+            <div className="mt-3 flex items-center gap-2">
               {isCertifiedExploreRegion(region.id) ? (
                 <>
                 <Link
                   href={`/form?region=${encodeURIComponent(region.id)}`}
-                  className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white transition hover:bg-indigo-600"
+                  className="inline-flex h-10 flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-accent px-3 text-sm font-medium text-white transition hover:bg-indigo-600"
                 >
                   Check My Chances
                 </Link>
-                {region.id === "canada" && (
-                  <Link href="/canada-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Canada guide →
-                  </Link>
-                )}
-                {region.id === "uk" && (
-                  <Link href="/uk-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    UK guide →
-                  </Link>
-                )}
-                {region.id === "germany-nordics" && (
-                  <Link href="/germany-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Germany guide →
-                  </Link>
-                )}
-                {region.id === "usa" && (
-                  <Link href="/usa-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    USA guide →
-                  </Link>
-                )}
-                {region.id === "netherlands" && (
-                  <Link href="/netherlands-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Netherlands guide →
-                  </Link>
-                )}
-                {region.id === "new-zealand" && (
-                  <Link href="/new-zealand-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    New Zealand guide →
-                  </Link>
-                )}
-                {region.id === "sweden" && (
-                  <Link href="/sweden-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Sweden guide →
-                  </Link>
-                )}
-                {region.id === "uae" && (
-                  <Link href="/uae-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    UAE guide (no PR) →
-                  </Link>
-                )}
-                {region.id === "spain" && (
-                  <Link href="/spain-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Spain guide →
-                  </Link>
-                )}
-                {region.id === "singapore" && (
-                  <Link href="/singapore-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Singapore guide →
-                  </Link>
-                )}
-                {region.id === "malaysia" && (
-                  <Link href="/malaysia-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Malaysia guide (no automatic PR) →
-                  </Link>
-                )}
-                {region.id === "south-korea" && (
-                  <Link href="/south-korea-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    South Korea guide →
-                  </Link>
-                )}
-                {region.id === "portugal" && (
-                  <Link href="/portugal-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Portugal guide →
-                  </Link>
-                )}
-                {region.id === "japan" && (
-                  <Link href="/japan-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Japan guide →
-                  </Link>
-                )}
-                {region.id === "ireland" && (
-                  <Link href="/ireland-work-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Ireland guide →
-                  </Link>
-                )}
-                {region.id === "australia" && (
-                  <Link href="/australia-visa-eligibility-checker" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Australia guide →
+                {GUIDE_LINKS[region.id] && (
+                  <Link href={GUIDE_LINKS[region.id]} aria-label={`${region.name} guide`} className="inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 px-3 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-indigo-400 dark:hover:bg-slate-800">
+                    Guide →
                   </Link>
                 )}
                 </>
               ) : (
                 <span
                   aria-disabled="true"
-                  className="inline-flex h-10 cursor-not-allowed items-center justify-center rounded-lg bg-slate-200 dark:bg-slate-800 px-4 text-sm font-medium text-slate-500 dark:text-slate-400"
+                  className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center whitespace-nowrap rounded-lg bg-slate-200 dark:bg-slate-800 px-3 text-sm font-medium text-slate-500 dark:text-slate-400"
                 >
                   Check coming soon
                 </span>
               )}
+            </div>
             </div>
           </article>
         ))}
@@ -340,7 +278,7 @@ export default function ExplorePage() {
             onClick={() => setShowAll(!showAll)}
             className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-800"
           >
-            {showAll ? "Show less" : `Show all ${filtered.length} regions`}
+            {showAll ? "Show less" : `Show all ${filtered.length} countries`}
           </button>
         </div>
       )}
