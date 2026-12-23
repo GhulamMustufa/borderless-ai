@@ -52,6 +52,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
 
     await expect(page).toHaveURL(/\/form\?region=australia$/, { timeout: 25_000 });
     await expect(page.getByText(/Selected region: Australia/)).toBeVisible();
+    await page.getByRole('button', { name: 'Show all questions' }).click();
     await expect(page.locator('#targetRegion')).toHaveValue('australia-new-zealand');
     await expect(page.getByTestId('coming-soon-region-notice')).toHaveCount(0);
   });
@@ -122,6 +123,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     });
 
     await page.goto('/form');
+    await page.getByRole('button', { name: 'Show all questions' }).click();
 
     // No stranger pre-fills; coming-soon regions cannot be selected
     await expect(page.locator('#nationality')).toHaveValue('');
@@ -225,6 +227,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
 
     // Direct link to a coming-soon region is guarded up front
     await page.goto('/form?region=southern-europe');
+    await page.getByRole('button', { name: 'Show all questions' }).click();
     await expect(page.getByTestId('coming-soon-region-notice')).toBeVisible();
     await expect(page.locator('#targetRegion')).toHaveValue('');
 

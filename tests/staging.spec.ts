@@ -236,6 +236,7 @@ test.describe('Live Staging End-to-End Verification', () => {
     await anzCard.getByRole('link', { name: 'Check My Chances' }).click();
 
     await expect(page).toHaveURL(/\/form\?region=anz$/);
+    await page.getByRole('button', { name: 'Show all questions' }).click();
     await expect(page.locator('#targetRegion')).toHaveValue('australia-new-zealand');
 
     await page.locator('#nationality').selectOption('India');

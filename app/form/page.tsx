@@ -76,7 +76,7 @@ const STEPS = [
 ] as const;
 
 const inputClass =
-  "mt-1.5 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 outline-none transition placeholder:text-slate-500 dark:placeholder:text-slate-500 focus:border-accent focus:ring-4 focus:ring-[var(--ring)]";
+  "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 outline-none transition placeholder:text-slate-500 dark:placeholder:text-slate-500 focus:border-accent focus:ring-4 focus:ring-[var(--ring)]";
 
 export default function FormPage() {
   const router = useRouter();
@@ -89,6 +89,9 @@ export default function FormPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [ieSalaryRaw, setIeSalaryRaw] = useState("");
   const [pendingSample, setPendingSample] = useState<DemoPreset | null>(null);
+  const [guided, setGuided] = useState(true);
+  const [questionIdx, setQuestionIdx] = useState(0);
+  const [questionTotal, setQuestionTotal] = useState(11);
   const submitByButtonRef = useRef(false);
 
   // Sample click = preview first. Only the confirm tap opens the sample
@@ -100,7 +103,7 @@ export default function FormPage() {
     router.push("/results?sample=1");
   }
 
-  const progressPct = useMemo(() => (step / STEPS.length) * 100, [step]);
+  const progressPct = guided ? ((questionIdx + 1) / Math.max(questionTotal,1)) * 100 : (step / STEPS.length) * 100;
 
   useEffect(() => {
     const rawRegion = new URLSearchParams(window.location.search).get("region");
@@ -115,6 +118,31 @@ export default function FormPage() {
     setSelectedRegionLabel(mapped.label);
     setTargetRegionValue(mapped.targetRegion);
   }, []);
+
+  // Guided mode: show one question wrapper at a time in the active section.
+  useEffect(() => {
+    const form = document.getElementById("visa-form");
+    if (!form) return;
+    const sections = Array.from(form.querySelectorAll<HTMLElement>("[data-step-section]"));
+    const allIds: string[] = [];
+    sections.forEach((sec) => {
+      sec.querySelectorAll<HTMLElement>("input[id],select[id],fieldset[id]").forEach((el) => { if (!allIds.includes(el.id)) allIds.push(el.id); });
+    });
+    setQuestionTotal(Math.max(allIds.length, 1));
+    sections.forEach((sec) => {
+      const active = Number(sec.dataset.stepSection) === step;
+      sec.querySelectorAll<HTMLElement>("input[id],select[id],fieldset[id]").forEach((el) => {
+        const wrap = el.parentElement as HTMLElement | null;
+        if (!wrap) return;
+        const idx = allIds.indexOf(el.id);
+        const show = !guided || idx === questionIdx;
+        wrap.style.display = active && show ? "" : "none";
+        // Show country container ancestors of the current question.
+        let parent = wrap.parentElement;
+        while (parent && parent !== sec) { if (active && show) parent.style.display = ""; parent = parent.parentElement; }
+      });
+    });
+  }, [guided, questionIdx, step, targetRegionValue]);
 
   type FieldError = { field: string; message: string };
 
@@ -298,31 +326,60 @@ export default function FormPage() {
     ) : null;
   }
 
+  function questionIds() {
+    const form = document.getElementById("visa-form");
+    if (!form) return [] as string[];
+    const ids: string[] = [];
+    form.querySelectorAll<HTMLElement>("[data-step-section] input[id],[data-step-section] select[id],[data-step-section] fieldset[id]").forEach((el) => { if (!ids.includes(el.id)) ids.push(el.id); });
+    return ids;
+  }
+  function goQuestion(idx: number) {
+    const ids = questionIds();
+    const id = ids[idx];
+    const el = id ? document.getElementById(id) : null;
+    const sec = el?.closest("[data-step-section]") as HTMLElement | null;
+    if (sec) setStep(Number(sec.dataset.stepSection));
+    setQuestionIdx(idx);
+  }
+  function jumpToField(field: string) {
+    const ids = questionIds();
+    const idx = ids.indexOf(field === "goal" ? "goalGroup" : field);
+    if (idx >= 0) goQuestion(idx);
+  }
   function next() {
     const form = document.getElementById("visa-form") as HTMLFormElement | null;
     if (!form) return;
-    setError(null);
-    setFieldErrors({});
-    if (step === 1) {
-      const e = validateStep1(form);
-      if (e) {
-        showFieldError(e);
-        return;
-      }
-      setStep(2);
-    } else if (step === 2) {
-      const e = validateStep2(form);
-      if (e) {
-        showFieldError(e);
-        return;
-      }
-      setStep(3);
+    setError(null); setFieldErrors({});
+    if (!guided) {
+      const e = step === 1 ? validateStep1(form) : step === 2 ? validateStep2(form) : null;
+      if (e) { showFieldError(e); return; }
+      setStep((v) => Math.min(3, v + 1)); return;
     }
+    const ids = questionIds();
+    const nextIdx = questionIdx + 1;
+    const curSec = document.getElementById(ids[questionIdx])?.closest("[data-step-section]") as HTMLElement | null;
+    const nextSec = nextIdx < ids.length ? document.getElementById(ids[nextIdx])?.closest("[data-step-section]") as HTMLElement | null : null;
+    if (!nextSec || nextSec !== curSec) {
+      const secNum = Number(curSec?.dataset.stepSection ?? step);
+      const e = secNum === 1 ? validateStep1(form) : secNum === 2 ? validateStep2(form) : validateStep3(form);
+      if (e) { showFieldError(e); jumpToField(e.field); return; }
+    }
+    if (nextIdx < ids.length) goQuestion(nextIdx);
   }
-
   function back() {
     setError(null);
-    setStep((s) => Math.max(1, s - 1));
+    if (guided && questionIdx > 0) { goQuestion(questionIdx - 1); return; }
+    setStep((v) => Math.max(1, v - 1));
+  }
+  function dontKnow() {
+    const ids = questionIds();
+    const el = document.getElementById(ids[questionIdx]) as HTMLInputElement | HTMLSelectElement | null;
+    if (el && "value" in el) {
+      const opts = el instanceof HTMLSelectElement ? Array.from(el.options).map((o) => o.value) : [];
+      el.value = opts.includes("unknown") ? "unknown" : opts.includes("none") ? "none" : "";
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    next();
   }
 
   function handleFormKeyDown(e: React.KeyboardEvent<HTMLFormElement>) {
@@ -346,18 +403,18 @@ export default function FormPage() {
     const e1 = validateStep1(form);
     if (e1) {
       showFieldError(e1);
-      setStep(1);
+      setStep(1); jumpToField(e1.field);
       return;
     }
     const e2 = validateStep2(form);
     if (e2) {
       showFieldError(e2);
-      setStep(2);
+      setStep(2); jumpToField(e2.field);
       return;
     }
     const e3 = validateStep3(form);
     if (e3) {
-      showFieldError(e3);
+      showFieldError(e3); jumpToField(e3.field);
       return;
     }
 
@@ -622,9 +679,10 @@ export default function FormPage() {
           Tell us about yourself
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          3 steps · free · no card
+          One question at a time · free · no card
         </p>
         <div className="mt-3"><ChecksRemaining /></div>
+        <button type="button" onClick={() => setGuided(!guided)} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300">{guided ? "Show all questions" : "One question at a time"}</button>
         
         {/* Sample profiles: compact link row once a country is chosen */}
         {selectedRegionLabel ? (
@@ -710,7 +768,7 @@ export default function FormPage() {
       <div className="mb-6">
         <div className="mb-3 flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
           <span>
-            Step {step} of {STEPS.length}
+            {guided ? `Question ${questionIdx + 1} of ${questionTotal}` : `Step ${step} of ${STEPS.length}`}
           </span>
           <span className="text-slate-700 dark:text-slate-300 font-semibold">{STEPS[step - 1]?.title}</span>
         </div>
@@ -720,7 +778,7 @@ export default function FormPage() {
             style={{ width: `${progressPct}%` }}
           />
         </div>
-        <div className="mt-4 flex gap-2">
+        {!guided && <div className="mt-4 flex gap-2">
           {STEPS.map((s) => (
             <div
               key={s.id}
@@ -735,7 +793,7 @@ export default function FormPage() {
               {s.short}
             </div>
           ))}
-        </div>
+        </div>}
       </div>
 
       <form
@@ -747,7 +805,7 @@ export default function FormPage() {
       >
         <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-card p-6 shadow-soft">
           {/* Keep all inputs mounted so final submit includes every field */}
-          <div className={step === 1 ? "space-y-5" : "hidden"} aria-hidden={step !== 1}>
+          <div data-step-section="1" className={step === 1 ? "space-y-5" : "hidden"} aria-hidden={step !== 1}>
             <div>
               <label htmlFor="nationality" className="text-sm font-medium text-slate-800 dark:text-slate-200">
                 Your nationality (passport country)
@@ -813,7 +871,7 @@ export default function FormPage() {
             </div>
           </div>
 
-          <div className={step === 2 ? "space-y-5" : "hidden"} aria-hidden={step !== 2}>
+          <div data-step-section="2" className={step === 2 ? "space-y-5" : "hidden"} aria-hidden={step !== 2}>
             <div>
               <label htmlFor="education" className="text-sm font-medium text-slate-800 dark:text-slate-200">
                 Highest education completed
@@ -1713,7 +1771,7 @@ export default function FormPage() {
 
           </div>
 
-          <div className={step === 3 ? "space-y-5" : "hidden"} aria-hidden={step !== 3}>
+          <div data-step-section="3" className={step === 3 ? "space-y-5" : "hidden"} aria-hidden={step !== 3}>
             <div>
               <label htmlFor="englishTest" className="text-sm font-medium text-slate-800 dark:text-slate-200">
                 English language test
@@ -1765,7 +1823,7 @@ export default function FormPage() {
               />
               {fieldError("savingsUsd")}
             </div>
-            <fieldset>
+            <fieldset id="goalGroup">
               <legend className="text-sm font-medium text-slate-800 dark:text-slate-200">What is your main goal?</legend>
               <div className="mt-3 flex flex-col gap-2">
                 {(
@@ -1826,7 +1884,7 @@ export default function FormPage() {
             ← Home
           </Link>
           <div className="order-1 flex w-full gap-2 sm:order-2 sm:w-auto sm:justify-end">
-            {step > 1 ? (
+            {(guided ? questionIdx > 0 : step > 1) ? (
               <button
                 type="button"
                 onClick={back}
@@ -1835,7 +1893,8 @@ export default function FormPage() {
                 Back
               </button>
             ) : null}
-            {step < 3 ? (
+            {guided ? (<button type="button" onClick={dontKnow} className="inline-flex h-11 flex-1 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 px-4 text-sm font-medium sm:flex-none">I don't know</button>) : null}
+            {(guided ? questionIdx < questionTotal - 1 : step < 3) ? (
               <button
                 type="button"
                 onClick={next}
