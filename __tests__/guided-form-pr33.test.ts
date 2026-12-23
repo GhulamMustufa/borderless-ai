@@ -1,0 +1,2 @@
+import {readFileSync} from "node:fs";import {describe,expect,it} from "vitest";const s=readFileSync("app/form/page.tsx","utf8");
+describe("PR33 guided form",()=>{it("one question, progress, back, dont know",()=>{expect(s).toContain("One question at a time");expect(s).toContain("I don't know");expect(s).toContain("Question ${questionIdx + 1} of");expect(s).toContain("Show all questions")});it("big taps + preserved",()=>{expect(s).toContain("min-h-11");expect(s).toContain("ChecksRemaining");expect(s).toContain("See sample result");expect(s).toContain("validateStep2")})});
