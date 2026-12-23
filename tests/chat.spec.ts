@@ -30,8 +30,8 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
 
     await page.goto('/chat');
 
-    await expect(page.locator('h1', { hasText: 'Borderless AI Visa Assistant' })).toBeVisible();
     await expect(page.getByTestId('chat-signin-gate')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Sign in to chat with the Visa Assistant')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign In to Start Chatting' })).toBeVisible();
 
     await expect(page.locator('text=Free Consultation Complete')).toHaveCount(0);
@@ -44,7 +44,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
 
   test('/explore -> /form?region=australia preselects Australia accurately', async ({ page }) => {
     await page.goto('/explore');
-    await expect(page.locator('h1', { hasText: 'Explore Visa Options by Region' })).toBeVisible();
+    await expect(page.locator('h1', { hasText: 'Explore countries' })).toBeVisible();
 
     const anzCard = page.locator('article').filter({ hasText: 'Australia' }).first();
     await expect(anzCard).toBeVisible();
@@ -175,14 +175,16 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
 
     await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible();
     await expect(page.locator('section', { hasText: 'Full check score' }).first()).toContainText('84 / 100');
-    await expect(page.getByText('not your chance of approval').first()).toBeVisible();
+    await expect(page.getByText('Not approval chance.').first()).toBeVisible();
+    await page.getByText('More detail', { exact: true }).click();
     await expect(page.getByText('Mocked assessment grounded in verified UK and Canadian guidance.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Skilled Worker Visa' })).toBeVisible();
-    await expect(page.getByText('Must hold a Certificate of Sponsorship from a licensed UK employer.')).toBeVisible();
+    await page.getByText('See route detail').first().click();
+    await expect(page.getByText('Must hold a Certificate of Sponsorship from a licensed UK employer.').first()).toBeVisible();
     await expect(page.getByText('No key strengths listed yet.')).toHaveCount(0);
 
     // Verify citation inspection drawer opens official GOV.UK link
-    await page.getByRole('button', { name: 'See official government links' }).click();
+    await page.getByRole('button', { name: 'Official links' }).click();
     await expect(page.getByRole('link', { name: /GOV\.UK Skilled Worker Visa/ })).toBeVisible();
   });
 
@@ -194,11 +196,11 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await page.getByRole('button', { name: /See Full Sample Report/ }).click();
     await expect(page).toHaveURL(/\/results\?sample=1$/, { timeout: 25_000 });
     await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible();
-    await expect(page.getByText('SAMPLE report')).toBeVisible();
+    await expect(page.getByText(/SAMPLE.*example only/)).toBeVisible();
     await expect(page.locator('section', { hasText: 'Full check score' }).first()).toContainText('84 / 100');
     await expect(page.getByText('Try changes')).toBeVisible();
 
-    const firstBreakdownValue = page.locator('section', { hasText: 'Score Breakdown' }).first();
+    const firstBreakdownValue = page.locator('section', { hasText: 'Breakdown' }).first();
     const initialText = await firstBreakdownValue.textContent();
 
     // Downgrade Education in Try changes to High School & clear English Test to verify reactive recalculation
@@ -268,7 +270,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(page).toHaveURL(/\/results\?sample=1$/, { timeout: 25_000 });
 
     const simulatorCard = page.locator('div', { has: page.locator('h2', { hasText: 'Try changes' }) }).first();
-    const firstBreakdownValue = page.locator('section', { hasText: 'Score Breakdown' }).first();
+    const firstBreakdownValue = page.locator('section', { hasText: 'Breakdown' }).first();
     const baselineText = await firstBreakdownValue.textContent();
 
     // Reset button should not be visible before edits
