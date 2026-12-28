@@ -106,7 +106,6 @@ const FAQS = [
 export default function Home() {
   const router = useRouter();
   const [recent, setRecent] = useState<RecentSubmission[]>([]);
-  const [showAllCountries, setShowAllCountries] = useState(false);
 
   useEffect(() => {
     setRecent(readRecentSubmissions());
@@ -239,15 +238,12 @@ export default function Home() {
           16 live · 7 soon
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {(showAllCountries ? HOME_LIVE_DESTINATIONS : HOME_LIVE_DESTINATIONS.slice(0, 8)).map((d) => (
-            <Link key={d.id} href={d.href} className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300">
+          {HOME_LIVE_DESTINATIONS.map((d) => (
+            <Link key={d.id} href={d.href} className="inline-flex min-h-11 items-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300">
               {d.label} guide →
             </Link>
           ))}
         </div>
-        <button type="button" onClick={() => setShowAllCountries(!showAllCountries)} aria-expanded={showAllCountries} className="mt-4 inline-flex h-11 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 px-5 text-sm font-semibold text-slate-800 dark:text-slate-200">
-          {showAllCountries ? "Show fewer countries" : "See all 16 countries"}
-        </button>
         <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Coming soon</p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           {HOME_COMING_SOON.map((label) => (

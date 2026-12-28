@@ -10,7 +10,7 @@ Checks a user's profile against verified government rules and returns scored vis
 
 - **Who can call it:** Anyone (guests and signed-in users).
 - **Rate limit:** `20` requests per minute per IP address (`429` if exceeded).
-- **Monthly free limit:** Signed-in Free users get `5` checks per month (`402 Payment Required` with `{ upgradeRequired: true }` when used up). Pro users have unlimited checks.
+- **Monthly free limit:** Signed-in Free users get `10` checks per month (`402 Payment Required` with `{ upgradeRequired: true }` when used up). Pro coming soon, no payment today.
 - **Request Body** (validated with Zod in `lib/validation.ts`):
   ```json
   {
@@ -30,7 +30,7 @@ Checks a user's profile against verified government rules and returns scored vis
 - **Responses:**
   - `200 OK`: Returns `{ overall_score, summary, pathways }`. Each pathway includes `pathwayId`, `name`, `country`, `status`, `baseScore`, `scoreBreakdown`, `satisfiedRequirements`, `missingRequirements`, `blockingRequirements`, `marginalImprovements`, `topWhatIfScenario`, `reason`, `weaknesses`, `documents`, `next_steps`, verified `citations`, `estimated_timeline`, `top_improvement`, and `source_freshness`.
   - `400 Bad Request`: Invalid or missing form input.
-  - `402 Payment Required`: Signed-in Free user hit the `5`/month limit.
+  - `402 Payment Required`: Signed-in Free user hit the `10`/month limit.
   - `429 Too Many Requests`: Too many requests from the same IP in one minute.
   - `503 Service Unavailable`: Returned when the chosen region/country has no human-checked official evidence yet (`UNSUPPORTED_COUNTRY` / `NO_VERIFIED_EVIDENCE`), or when OpenAI synthesis fails safely (`SYNTHESIS_FAILED`). The app stops instead of guessing.
   - `500 Internal Server Error`: Missing server setup (e.g., `OPENAI_API_KEY`) or unexpected failure.
@@ -55,7 +55,7 @@ Streams an answer using verified government rules for the country being discusse
 - **Request Limits:** `1–50` messages per request; latest message up to `2,000` characters (`400` otherwise).
 - **How it handles countries safely (`lib/countries.ts`):**
   1. Checks which country the user is asking about (including earlier messages in the same chat).
-  2. If it's a visa question about an **unsupported country** (outside the 10 certified countries), it returns a clear refusal explaining that official sources are not checked yet.
+  2. If it's a visa question about an **unsupported country** (outside the 16 live countries), it returns a clear refusal explaining that official sources are not checked yet.
   3. If it's a visa question with **no country named**, it politely asks which country the user means instead of mixing countries together.
   4. If it's a **certified country**, it searches `immigration_evidence` strictly for that country (`match_evidence_v2`). If no verified rows match, it declines instead of guessing.
   5. Otherwise, OpenAI (`gpt-4o-mini`) streams a plain-English reply with official links and saves both user and assistant messages to PostgreSQL, returning `X-Thread-Id`.
@@ -67,32 +67,32 @@ Streams an answer using verified government rules for the country being discusse
 Loads past visa checks for the signed-in user (`/history` page).
 
 - **Sign-in required:** Yes (`401 Unauthorized` for guests).
-- **Query Params:** `limit` (`1–100`, default `20`), optional `goal` (`work`, `study`, `pr`), optional `region` (one of the 14 region slugs).
+- **Query Params:** `limit` (`1–100`, default `20`), optional `goal` (`work`, `study`, `pr`), optional `region` (a region slug from `lib/regions.ts` — 16 live countries, 7 coming soon).
 - **Response:** `200 OK` with `{ items }` sourced from `visa_submissions` for that user.
 
 ---
 
-## 4. `POST /api/create-checkout` — Upgrade to Pro
+## 4. `POST /api/create-checkout` — Dormant (Pro coming soon)
 
-Starts a Stripe payment page for the `$9/month` Pro plan.
+> **Not live today.** Pro coming soon, no payment today — the Dashboard offers a waitlist, not checkout. This Stripe code is kept in the repo for a future launch and needs Stripe keys that are not set in production.
 
 - **Sign-in required:** Yes (`401` if guest).
-- **Behavior:** Finds or creates a Stripe customer for the signed-in user, stores `stripe_customer_id` in `user_subscriptions`, picks a safe return domain via `resolveTrustedOrigin(req)` (never trusting arbitrary `Origin` headers), and returns a `303` redirect to Stripe Checkout.
+- **Behavior (if ever enabled):** Would find or create a Stripe customer for the signed-in user, stores `stripe_customer_id` in `user_subscriptions`, picks a safe return domain via `resolveTrustedOrigin(req)` (never trusting arbitrary `Origin` headers), and would return a `303` redirect to Stripe Checkout.
 
 ---
 
-## 5. `POST /api/create-portal` — Manage Billing
+## 5. `POST /api/create-portal` — Dormant (Pro coming soon)
 
-Opens Stripe's self-serve billing portal so Pro users can update their card or cancel.
+> **Not live today** (no payment today). Kept with the dormant Stripe code above; it would open Stripe's self-serve billing portal if Pro billing launches.
 
 - **Sign-in required:** Yes (`401` if guest; `404` if the user has no Stripe customer record yet).
-- **Behavior:** Uses `resolveTrustedOrigin(req)` for the return URL and sends a `303` redirect to the Stripe Billing Portal.
+- **Behavior (if ever enabled):** Would use `resolveTrustedOrigin(req)` for the return URL and send a `303` redirect to the Stripe Billing Portal.
 
 ---
 
-## 6. `POST /api/webhooks/stripe` — Sync Billing Status
+## 6. `POST /api/webhooks/stripe` — Dormant (Pro coming soon)
 
-Listens for Stripe payment updates so plans stay accurate in PostgreSQL.
+> **Not live today** (no payment today). Kept with the dormant Stripe code above; it would listen for Stripe payment updates so plans stay accurate in PostgreSQL.
 
 - **Verification:** Checks `stripe-signature` against `STRIPE_WEBHOOK_SECRET` (`400` if missing or invalid).
 - **Events handled:**

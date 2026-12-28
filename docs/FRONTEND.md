@@ -11,9 +11,9 @@ The user interface is built with Next.js 14 App Router, React 18, and Tailwind C
 | `/` | Everyone | Landing page showing sample visa result cards, 1-click sample presets (which open `/results` immediately), and clear explanations of how Borderless AI works. |
 | `/form` | Everyone | 3-step **Visa Check** form (Basics -> Education & Work -> English, Savings & Goal). Supports `?region=` query pre-selection from `/explore`, includes a job-offer checkbox, and shows a clear notice if an uncertified preview region is picked. |
 | `/results` | Everyone | Displays **Your Visa Plan** loaded from `sessionStorage`: overall fit, individual `PathwayCard` scores, What Helps / Missing / Blockers, **View Official Sources** links, **Save / Print PDF** (`window.print()`), and the **What-If Simulator**. |
-| `/explore` | Everyone | Lets users compare **14 world regions** (`lib/regions.ts`) by goal (`Work`, `Study`, `Stay Long-Term`), moving budget, and difficulty, then jump straight into `/form?region=...`. |
+| `/explore` | Everyone | Lets users compare **16 live countries** (7 more coming soon, `lib/regions.ts`) by goal (`Work`, `Study`, `Stay Long-Term`), moving budget, and difficulty, then jump straight into `/form?region=...`. |
 | `/chat` | Signed-in only | **AI Visa Assistant**. Guests see a Sign-In gate (`chat-signin-gate`); signed-in users get real-time streamed replies (`useChat`) and a sidebar of saved past conversations. |
-| `/dashboard` | Signed-in only | Shows current plan (`Free` with `X / 5` monthly checks meter, or `Pro Active`), Stripe **Upgrade to Pro — $9/mo** / **Manage billing** buttons, and recent saved visa checks. |
+| `/dashboard` | Signed-in only | Shows current plan (`Free` with `X / 10` monthly checks meter), **Pro coming soon — join waitlist** (no payment today, no card), and recent saved visa checks. |
 | `/history` | Signed-in only | Lists saved past visa checks with Goal and Region filters, plus a checkbox mode to compare two past checks side by side. |
 | `/sign-in` & `/sign-up` | Everyone | Managed Clerk authentication screens. |
 

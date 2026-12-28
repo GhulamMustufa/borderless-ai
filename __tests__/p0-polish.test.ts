@@ -25,7 +25,10 @@ describe("P0 polish PR25", () => {
     const names = HOME_LIVE_DESTINATIONS.map((d) => d.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
     expect(HOME_COMING_SOON.length).toBeGreaterThan(0);
-    expect(read("app/page.tsx")).toContain("See all 16 countries");
+    // All 16 named country links show by default — none hidden behind a toggle.
+    const page = read("app/page.tsx");
+    expect(page).toContain("HOME_LIVE_DESTINATIONS.map");
+    expect(page).not.toContain("slice(0, 8)");
   });
   it("pricing stacks on phone", () => {
     expect(read("app/page.tsx")).toContain("hero-pill");
