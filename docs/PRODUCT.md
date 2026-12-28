@@ -41,26 +41,23 @@ Sign in to ask visa questions in everyday English:
 - Always asks which country you mean if it isn't clear, and clearly tells you when a country isn't covered yet instead of guessing
 
 ### 🌍 Explore Countries (`/explore`)
-Compare **14 world regions** by goal, moving budget, and difficulty, with honest pros and cons for each region before you start your visa check.
+Compare **16 live countries** (7 more coming soon) by goal, moving budget, and difficulty, with honest pros and cons for each region before you start your visa check.
 
 ### 📈 Personal Dashboard (`/dashboard`) & History (`/history`)
 Once signed in:
-- See your active plan (`Free` or `Pro`) and how many of your `5` monthly checks you have used
+- See your `Free` plan and how many of your `10` monthly checks you have used
+- Join the waitlist — **Pro coming soon, no payment today**
 - Re-open saved past checks or compare two past checks side by side on `/history`
 
 ---
 
 ## Certified Countries vs Preview Regions
 
-You can explore **14 world regions** on `/explore`. However, live Visa Checks and AI Visa Assistant answers only run for **5 certified regions (10 countries)** where official rules have been checked and approved by our team:
+You can explore **16 live countries** on `/explore` (7 more coming soon). Live Visa Checks and AI Visa Assistant answers run for these **16 countries**, where official rules have been checked:
 
-- **Canada**
-- **United Kingdom**
-- **United States**
-- **Germany & Northern Europe** (Germany, Sweden, Denmark, Norway, Finland)
-- **Australia & New Zealand**
+Australia, Canada, Germany, Ireland, Japan, Malaysia, Netherlands, New Zealand, Portugal, Singapore, South Korea, Spain, Sweden, UAE, United Kingdom, and United States.
 
-If you select an uncertified region in `/form`, you see a clear notice upfront, and the server refuses to score it (`503`) rather than making up numbers.
+If you select a coming-soon region in `/form`, you see a clear notice upfront, and the server refuses to score it (`503`) rather than making up numbers.
 
 ---
 
@@ -80,9 +77,9 @@ Every visa option is scored from **0 to 100**:
 
 ## Pricing
 
-- **Guests (no account):** Free Visa Check form, sample reports, What-If Simulator, and Explore Countries.
-- **Free Account:** Everything above + **5 signed-in Visa Checks per month**, saved History, Dashboard, and **AI Visa Assistant**.
-- **Pro ($9/month):** Everything in Free + **unlimited Visa Checks**.
+- **Guests (no account):** 3 free Visa Checks a day, sample reports, What-If Simulator, and Explore Countries.
+- **Free Account:** Everything above + **10 signed-in Visa Checks per month**, saved History, Dashboard, and **AI Visa Assistant**.
+- **Pro coming soon:** No payment today and no card needed. Join the waitlist on the Dashboard; price and details will be shared when Pro opens.
 
 ---
 

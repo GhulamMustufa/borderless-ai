@@ -16,7 +16,7 @@ Here is an honest summary of what protects Borderless AI in production today, wh
 
 ### 3. Account & Origin Protections
 - `/api/chat`, `/api/history`, `/api/create-checkout`, and `/api/create-portal` require a signed-in Clerk session (`401` otherwise).
-- Stripe Checkout and Billing Portal return URLs only allow trusted site origins (`resolveTrustedOrigin` in `lib/stripe.ts`), stopping open-redirect spoofing.
+- Dormant Stripe code (not live, no payment today): checkout and billing portal return URLs only allow trusted site origins (`resolveTrustedOrigin` in `lib/stripe.ts`), stopping open-redirect spoofing.
 - Scraping scripts use `lib/safe-fetch.ts` to block private/local network addresses.
 
 ---
@@ -36,7 +36,7 @@ Here is an honest summary of what protects Borderless AI in production today, wh
 - Typical OpenAI cost is very low:
   - **One Visa Check:** roughly `$0.0006 – $0.003` depending on evidence length
   - **One AI Chat message:** roughly `$0.001`
-- The Free plan (`10` checks/month when signed in) keeps AI spend predictable, with Pro (`$9/month`) covering heavy users.
+- The Free plan (`10` checks/month when signed in) keeps AI spend predictable. Pro coming soon, no payment today — there is no live paid plan yet.
 
 ---
 

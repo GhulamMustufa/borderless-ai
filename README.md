@@ -40,31 +40,25 @@ Ask follow-up visa questions in plain English (sign-in required). The assistant:
 - Clearly refuses to guess if your question is about a country our team has not checked yet
 
 ### 4. 🌐 Explore Countries (`/explore`)
-Compare **14 world regions** side by side by goal (`Work Visa`, `Study Abroad`, `Stay Long-Term (PR)`), moving budget, and visa difficulty — with simple pros and cons before you start your visa check.
+Compare **16 live countries** (7 more coming soon) side by side by goal (`Work Visa`, `Study Abroad`, `Stay Long-Term (PR)`), moving budget, and visa difficulty — with simple pros and cons before you start your visa check.
 
 ### 5. 📈 Personal Dashboard (`/dashboard`) & History (`/history`)
 Sign in with your account to:
 - Track how many free visa checks you have used this month (`10` free checks/month)
-- Upgrade to **Pro ($9/month)** or manage your billing
+- Join the waitlist — **Pro coming soon, no payment today**
 - View past visa checks and compare two past assessments side by side on `/history`
 
 ---
 
 ## 🌐 Country Coverage (Beta)
 
-You can browse **14 regions** on `/explore` and try sample previews on `/`.
+You can browse **16 live countries** on `/explore` (7 more coming soon) and try sample previews on `/`.
 
-For **live Visa Checks (`/form`) and AI Chat (`/chat`)**, we currently only score and answer for the **5 regions (10 countries)** where our team has checked and approved the official government rules:
+For **live Visa Checks (`/form`) and AI Chat (`/chat`)**, we score and answer for these **16 countries**, where official government rules have been checked:
 
-| Region | Certified Countries |
-|---|---|
-| **Canada** | Canada |
-| **UK** | United Kingdom |
-| **USA** | United States |
-| **Germany & Northern Europe** | Germany, Sweden, Denmark, Norway, Finland |
-| **Australia & New Zealand** | Australia, New Zealand |
+Australia, Canada, Germany, Ireland, Japan, Malaysia, Netherlands, New Zealand, Portugal, Singapore, South Korea, Spain, Sweden, UAE, United Kingdom, and United States.
 
-If you pick a region outside this list (like Southern Europe, Middle East, or Latin America), `/form` shows a clear preview notice and `/api/score` **stops safely instead of guessing** until those rules are verified.
+If you pick a coming-soon region outside this list (like Southern Europe, Middle East, or Latin America), `/form` shows a clear preview notice and `/api/score` **stops safely instead of guessing** until those rules are verified.
 
 ---
 
@@ -85,8 +79,8 @@ If you pick a region outside this list (like Southern Europe, Middle East, or La
 | Plan | Price | What You Get |
 |---|---|---|
 | **Guest** | $0 | Visa Check form, sample reports, What-If Simulator, Explore Countries |
-| **Free Account** | $0 | Everything above + **5 signed-in Visa Checks/month**, saved History, Dashboard, and **AI Visa Assistant** |
-| **Pro Account** | $9 / month | Everything in Free + **unlimited Visa Checks** |
+| **Free Account** | $0 | Everything above + **10 signed-in Visa Checks/month**, saved History, Dashboard, and **AI Visa Assistant** |
+| **Pro Account** | Coming soon | **Pro coming soon — no payment today.** Join the waitlist on the Dashboard; price and details will be shared when Pro opens |
 
 ---
 
@@ -118,9 +112,9 @@ OPENAI_API_KEY=                      # OpenAI API key for AI answers and search 
 DATABASE_URL=                        # PostgreSQL database URL (e.g. Neon)
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=   # Clerk login public key
 CLERK_SECRET_KEY=                    # Clerk login secret key
-STRIPE_SECRET_KEY=                   # Stripe key (needed only for Pro plan billing)
-STRIPE_PRO_PRICE_ID=                 # Stripe monthly price ID (needed only for Pro plan)
-STRIPE_WEBHOOK_SECRET=               # Stripe webhook secret (needed only for billing updates)
+STRIPE_SECRET_KEY=                   # Optional, dormant: Stripe code is kept in the repo but not live (Pro coming soon, no payment today)
+STRIPE_PRO_PRICE_ID=                 # Optional, dormant: not needed today
+STRIPE_WEBHOOK_SECRET=               # Optional, dormant: not needed today
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
@@ -156,7 +150,7 @@ flowchart TD
         Router["Next.js Pages & Layouts"]
         ScoreAPI["POST /api/score (Visa Scoring)"]
         ChatAPI["POST /api/chat (Streaming Assistant)"]
-        BillingAPI["POST /api/create-checkout (Stripe)"]
+        BillingAPI["POST /api/create-checkout (dormant — Pro coming soon)"]
         SafetyGate["🛡️ Safety Gate (lib/evidence.ts)"]
         MathEngine["🔢 Point Calculation Engine (lib/evaluator.ts)"]
         LinkSanitizer["🔍 Citation Reviewer (lib/critic.ts)"]
@@ -166,7 +160,7 @@ flowchart TD
         Clerk["🔐 Clerk (User Sign-In & Auth)"]
         NeonDB[("🗄️ Neon Serverless Postgres + pgvector\n(Official Government Rules & User History)")]
         OpenAI["🤖 OpenAI (gpt-4o-mini & Embeddings)"]
-        Stripe["💳 Stripe (Pro Subscriptions & Billing)"]
+        Stripe["💳 Stripe code kept, not live — no payment today"]
     end
 
     Browser --> Router
@@ -210,7 +204,7 @@ flowchart LR
 3. **We apply hard visa rules + AI explanations** — our rule checker locks in hard blockers (like needing a sponsored job offer) and removes any unverified links, while OpenAI (`gpt-4o-mini`) writes a plain-English summary, checklist, and next steps.
 4. **You get an honest plan** — ranked visa options, official government links, a printable PDF view, and a live What-If Simulator.
 
-**Tech stack:** Next.js 14, TypeScript, Tailwind CSS, Clerk Auth, PostgreSQL (Neon with vector search), OpenAI (`gpt-4o-mini` & `text-embedding-3-small`), Stripe, Vercel, Vitest, and Playwright.
+**Tech stack:** Next.js 14, TypeScript, Tailwind CSS, Clerk Auth, PostgreSQL (Neon with vector search), OpenAI (`gpt-4o-mini` & `text-embedding-3-small`), Vercel, Vitest, and Playwright. Stripe billing code is kept in the repo but is not live — Pro coming soon, no payment today.
 
 ---
 
