@@ -75,7 +75,7 @@ export function Header() {
         <Link
           href="/"
           aria-label="Borderless AI home"
-          className="flex shrink-0 items-center gap-2.5 group"
+          className="tap-target flex shrink-0 items-center gap-2.5 group"
         >
           {/* V2 Gradient Portal Icon */}
           <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -97,7 +97,7 @@ export function Header() {
         <nav aria-label="Main" className="hidden items-center gap-5 text-sm md:flex">
           <Link 
             href="/form" 
-            className={`transition-colors ${
+            className={`tap-target inline-flex items-center px-1 transition-colors ${
               pathname === "/form" 
                 ? "text-indigo-600 dark:text-indigo-400 font-semibold" 
                 : "text-muted hover:text-foreground"
@@ -107,7 +107,7 @@ export function Header() {
           </Link>
           <Link 
             href="/explore" 
-            className={`transition-colors ${
+            className={`tap-target inline-flex items-center px-1 transition-colors ${
               pathname === "/explore" 
                 ? "text-indigo-600 dark:text-indigo-400 font-semibold" 
                 : "text-muted hover:text-foreground"
@@ -117,7 +117,7 @@ export function Header() {
           </Link>
           <Link 
             href="/chat" 
-            className={`transition-colors ${
+            className={`tap-target inline-flex items-center px-1 transition-colors ${
               pathname === "/chat" 
                 ? "text-indigo-600 dark:text-indigo-400 font-semibold" 
                 : "text-muted hover:text-foreground"
@@ -132,7 +132,7 @@ export function Header() {
             <>
               <Link
                 href="/dashboard"
-                className={`transition-colors mr-2 ${
+                className={`tap-target inline-flex items-center px-1 transition-colors mr-2 ${
                   pathname === "/dashboard" 
                     ? "text-indigo-600 dark:text-indigo-400 font-semibold" 
                     : "text-muted hover:text-foreground"
@@ -145,12 +145,12 @@ export function Header() {
           ) : (
             <>
               <SignInButton mode="modal">
-                <button className="transition-colors hover:text-foreground">
+                <button className="tap-target inline-flex items-center px-2 transition-colors hover:text-foreground">
                   Sign in
                 </button>
               </SignInButton>
               <SignUpButton mode="modal">
-                <button className="inline-flex h-8 items-center justify-center rounded-md bg-accent px-3 text-xs font-medium text-white hover:bg-indigo-600">
+                <button className="tap-target inline-flex items-center justify-center rounded-md bg-accent px-3 text-xs font-medium text-white hover:bg-indigo-600">
                   Sign up
                 </button>
               </SignUpButton>
@@ -160,7 +160,7 @@ export function Header() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-300/80 dark:border-slate-700 bg-background text-foreground transition hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="tap-target inline-flex items-center justify-center rounded-md border border-slate-300/80 dark:border-slate-700 bg-background text-foreground transition hover:bg-slate-100 dark:hover:bg-slate-800"
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
           >
@@ -174,7 +174,7 @@ export function Header() {
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-300/80 dark:border-slate-700 bg-background text-foreground transition hover:bg-slate-100 dark:hover:bg-slate-800 md:hidden"
+          className="tap-target inline-flex items-center justify-center rounded-md border border-slate-300/80 dark:border-slate-700 bg-background text-foreground transition hover:bg-slate-100 dark:hover:bg-slate-800 md:hidden"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             {menuOpen ? (
@@ -205,7 +205,7 @@ export function Header() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className={`rounded-lg px-3 py-3 font-medium transition-colors ${
+                className={`tap-target flex items-center rounded-lg px-3 py-3 font-medium transition-colors ${
                   pathname === link.href
                     ? "bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400"
                     : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -224,7 +224,7 @@ export function Header() {
                   <SignInButton mode="modal">
                     <button
                       onClick={() => setMenuOpen(false)}
-                      className="inline-flex h-10 items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 px-4 text-sm font-medium text-slate-800 dark:text-slate-200"
+                      className="tap-target inline-flex items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 px-4 text-sm font-medium text-slate-800 dark:text-slate-200"
                     >
                       Sign in
                     </button>
@@ -232,7 +232,7 @@ export function Header() {
                   <SignUpButton mode="modal">
                     <button
                       onClick={() => setMenuOpen(false)}
-                      className="inline-flex h-10 items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-white hover:bg-indigo-600"
+                      className="tap-target inline-flex items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-white hover:bg-indigo-600"
                     >
                       Sign up
                     </button>
@@ -242,7 +242,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-300/80 dark:border-slate-700 bg-background text-foreground transition hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="tap-target ml-auto inline-flex items-center justify-center rounded-md border border-slate-300/80 dark:border-slate-700 bg-background text-foreground transition hover:bg-slate-100 dark:hover:bg-slate-800"
                 aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
                 title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               >

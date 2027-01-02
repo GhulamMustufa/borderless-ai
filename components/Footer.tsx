@@ -12,11 +12,11 @@ const LINKS = [
   { href: "/new-zealand-work-visa-eligibility-checker", label: "New Zealand Checker" },
   { href: "/ireland-work-visa-eligibility-checker", label: "Ireland Checker" },
   { href: "/sweden-work-visa-eligibility-checker", label: "Sweden Checker" },
-  { href: "/uae-work-visa-eligibility-checker", label: "UAE Checker (No PR)" },
+  { href: "/uae-work-visa-eligibility-checker", label: "UAE Checker (No PR — no permanent stay)" },
   { href: "/spain-work-visa-eligibility-checker", label: "Spain Checker" },
   { href: "/japan-work-visa-eligibility-checker", label: "Japan Checker" },
   { href: "/singapore-work-visa-eligibility-checker", label: "Singapore Checker" },
-  { href: "/malaysia-work-visa-eligibility-checker", label: "Malaysia Checker (No automatic PR)" },
+  { href: "/malaysia-work-visa-eligibility-checker", label: "Malaysia Checker (No automatic PR — permanent stay)" },
   { href: "/south-korea-work-visa-eligibility-checker", label: "South Korea Checker" },
   { href: "/portugal-work-visa-eligibility-checker", label: "Portugal Checker" },
   { href: "/chat", label: "AI Chat (free account)" },
@@ -39,7 +39,7 @@ export function Footer() {
               Contact:{" "}
               <a
                 href="mailto:ghulammustafa.mf@gmail.com"
-                className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                className="tap-target inline-flex items-center font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
               >
                 ghulammustafa.mf@gmail.com
               </a>
@@ -50,14 +50,14 @@ export function Footer() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400"
+                className="tap-target inline-flex items-center text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400"
               >
                 {link.label}
               </Link>
             ))}
             <a
               href="mailto:ghulammustafa.mf@gmail.com"
-              className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400"
+              className="tap-target inline-flex items-center text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400"
             >
               Contact
             </a>

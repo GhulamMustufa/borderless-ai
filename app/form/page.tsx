@@ -846,6 +846,10 @@ export default function FormPage() {
           <ChecksRemaining />
         </div>
         <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-400">One question at a time · free · no card</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+          Your answers are saved so we can make your result. Never type passport or bank numbers.{" "}
+          <Link href="/privacy" className="tap-target inline-flex items-center font-semibold text-indigo-700 dark:text-indigo-300 hover:underline">Privacy in plain words</Link>
+        </p>
         <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-400">
           Draft answers stay in this browser for up to 7 days, then they are deleted.{" "}
           <button type="button" className="inline-flex min-h-11 items-center font-semibold text-indigo-700 dark:text-indigo-300" onClick={() => { try { localStorage.removeItem(FORM_DRAFT_KEY); } catch { /* helper only */ } window.location.reload(); }}>Clear draft now</button>
@@ -863,7 +867,7 @@ export default function FormPage() {
                   type="button"
                   aria-pressed={pendingSample?.id === preset.id}
                   onClick={() => setPendingSample(preset)}
-                  className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                  className="tap-target inline-flex items-center font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                 >
                   {preset.flag} Sample: {preset.title.split(" to ")[0]}
                 </button>
@@ -872,10 +876,10 @@ export default function FormPage() {
           </p>
         ) : (
         <details className="mt-1 text-[13px] text-slate-600 dark:text-slate-300">
-          <summary className="cursor-pointer font-semibold text-indigo-600 dark:text-indigo-400">Try a sample instead</summary>
+          <summary className="tap-target flex cursor-pointer items-center font-semibold text-indigo-600 dark:text-indigo-400">Try a sample instead</summary>
           <p className="mt-2 flex flex-wrap gap-x-2 gap-y-1">
             {DEMO_PRESETS.map((preset) => (
-              <button key={preset.id} type="button" aria-pressed={pendingSample?.id === preset.id} onClick={() => setPendingSample(preset)} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+              <button key={preset.id} type="button" aria-pressed={pendingSample?.id === preset.id} onClick={() => setPendingSample(preset)} className="tap-target inline-flex items-center font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
                 {preset.flag} Sample: {preset.title.split(" to ")[0]}
               </button>
             ))}
@@ -901,14 +905,14 @@ export default function FormPage() {
               <button
                 type="button"
                 onClick={confirmSample}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-[var(--ring)]"
+                className="tap-target rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-[var(--ring)]"
               >
                 See sample result
               </button>
               <button
                 type="button"
                 onClick={() => setPendingSample(null)}
-                className="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-[var(--ring)]"
+                className="tap-target rounded-lg border border-slate-300 dark:border-slate-700 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-[var(--ring)]"
               >
                 Not now
               </button>
@@ -1367,7 +1371,7 @@ export default function FormPage() {
                       href="https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/employment-permit-eligibility/highly-skilled-eligible-occupations-list/critical%20skills%20occupations%20list.html"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                      className="tap-target inline-flex items-center font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                     >
                       official Critical Skills list ↗
                     </a>
@@ -1929,7 +1933,7 @@ export default function FormPage() {
                     Examples: some IT support, systems administrator, assistant nurse,
                     childcare, welder and electrician roles. Don&apos;t know means we
                     use the SEK 34,470 gate. Check{" "}
-                    <a href="https://www.migrationsverket.se/en/word-explanations/salary-requirements-for-a-work-permit.html" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">official salary rules ↗</a>.
+                    <a href="https://www.migrationsverket.se/en/word-explanations/salary-requirements-for-a-work-permit.html" target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">official salary rules ↗</a>.
                   </p>
                 </div>
                 <div>
@@ -1984,7 +1988,7 @@ export default function FormPage() {
                 className={inputClass}
               />
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Leave blank if you haven&apos;t taken a test yet. Enter your overall IELTS score (0–9) or TOEFL score (0–120).
+                Leave blank if you haven&apos;t taken a test yet. IELTS (English test, score 0–9) or TOEFL (English test, score 0–120). Enter your overall score.
               </p>
               {fieldError("testScore")}
             </div>
@@ -2062,7 +2066,7 @@ export default function FormPage() {
         <div data-testid="form-actions" className="sticky bottom-0 z-20 -mx-4 border-t border-slate-200 bg-white/95 px-4 pt-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95 sm:-mx-6 sm:px-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
           <Link
             href="/"
-            className="order-3 text-center text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 sm:order-1 sm:text-left transition-colors"
+            className="tap-target order-3 inline-flex items-center justify-center text-center text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 sm:order-1 sm:text-left transition-colors"
           >
             ← Home
           </Link>

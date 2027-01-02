@@ -110,7 +110,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
     lowersScore: [
       "No English test yet, or a low English score",
       "Less than 1 year of skilled work experience",
-      "Low savings for proof of funds",
+      "Low savings for proof of funds (money you must show in your bank)",
       "No degree, or a degree that is not verified yet",
     ],
     improve: [
@@ -628,7 +628,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
     description:
       "Free New Zealand work visa eligibility checker. See your Skilled Migrant Category points (6 needed), Green List and AEWV fit, what holds you back, and official INZ links. No account needed.",
     intro:
-      "New Zealand residence routes are clear, but almost every route needs a New Zealand job offer from an accredited employer first. This free check scores your profile in about 2 minutes — no account, no card.",
+      "New Zealand residence routes are clear, but almost every route needs a New Zealand job offer from an accredited employer (a company approved by Immigration NZ) first. This free check scores your profile in about 2 minutes — no account, no card.",
     whoFor:
       "Best for skilled workers who can get a New Zealand job offer from a company approved by Immigration NZ, paid at least NZD $35/hour (minimum pay from 9 March 2026), with IELTS 6.5+ English.",
     routes: [

@@ -196,7 +196,7 @@ export default function ChatPage() {
             <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <button
                 onClick={startNewChat}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+                className="tap-target w-full flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -219,7 +219,7 @@ export default function ChatPage() {
                   <button
                     key={thread.id}
                     onClick={() => selectThread(thread.id)}
-                    className={`w-full text-left rounded-lg px-3 py-2 text-xs transition flex items-center gap-2 ${
+                    className={`tap-target w-full text-left rounded-lg px-3 text-xs transition flex items-center gap-2 ${
                       activeThreadId === thread.id
                         ? "bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200 dark:border-indigo-800/60"
                         : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60"
@@ -250,19 +250,20 @@ export default function ChatPage() {
 
         {/* Top Chat Bar */}
         <div className="h-11 border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between bg-white dark:bg-[#111]">
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             {isSignedIn && (
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="md:hidden inline-flex p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
+                className="tap-target md:hidden inline-flex items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
                 title="Open Past Chats"
+                aria-label="Open past chats"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
             )}
-            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+            <span className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">
               {activeThreadId
                 ? threads.find((t) => t.id === activeThreadId)?.title || "Visa Chat"
                 : "New Visa Chat"}
@@ -271,7 +272,7 @@ export default function ChatPage() {
           {isSignedIn && (
             <button
               onClick={startNewChat}
-              className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
+              className="tap-target -mr-2 inline-flex shrink-0 items-center px-2 text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
             >
               + New Chat
             </button>
@@ -287,7 +288,7 @@ export default function ChatPage() {
               <button
                 type="button"
                 onClick={clearResultContext}
-                className="shrink-0 rounded-md border border-indigo-300 dark:border-indigo-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300 transition hover:bg-indigo-100 dark:hover:bg-indigo-950"
+                className="tap-target shrink-0 rounded-md border border-indigo-300 dark:border-indigo-800 bg-white dark:bg-slate-900 px-3 text-xs font-medium text-indigo-700 dark:text-indigo-300 transition hover:bg-indigo-100 dark:hover:bg-indigo-950"
               >
                 Clear context
               </button>
@@ -321,21 +322,21 @@ export default function ChatPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg mt-4">
                     <button
                       type="button"
-                      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl text-left text-sm text-slate-600 dark:text-slate-300 shadow-sm cursor-pointer hover:border-indigo-500 transition-colors"
+                      className="tap-target bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl text-left text-sm text-slate-600 dark:text-slate-300 shadow-sm cursor-pointer hover:border-indigo-500 transition-colors"
                       onClick={() => handleFormSubmit(undefined, "What do I need for Germany's Opportunity Card visa?")}
                     >
                       &ldquo;What do I need for Germany&apos;s Opportunity Card visa?&rdquo;
                     </button>
                     <button
                       type="button"
-                      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl text-left text-sm text-slate-600 dark:text-slate-300 shadow-sm cursor-pointer hover:border-indigo-500 transition-colors"
+                      className="tap-target bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl text-left text-sm text-slate-600 dark:text-slate-300 shadow-sm cursor-pointer hover:border-indigo-500 transition-colors"
                       onClick={() => handleFormSubmit(undefined, "Do I need a job offer for Canadian Express Entry?")}
                     >
                       &ldquo;Do I need a job offer for Canadian Express Entry?&rdquo;
                     </button>
                     <button
                       type="button"
-                      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl text-left text-sm text-slate-600 dark:text-slate-300 shadow-sm cursor-pointer hover:border-indigo-500 transition-colors sm:col-span-2"
+                      className="tap-target bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl text-left text-sm text-slate-600 dark:text-slate-300 shadow-sm cursor-pointer hover:border-indigo-500 transition-colors sm:col-span-2"
                       onClick={() => handleFormSubmit(undefined, "How much money must I show in my bank for a UK work visa?")}
                     >
                       &ldquo;How much money must I show in my bank for a UK work visa?&rdquo;
@@ -347,12 +348,24 @@ export default function ChatPage() {
                     data-testid="chat-signin-gate"
                     className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4 mt-2"
                   >
-                    <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    <p className="text-base font-bold text-slate-800 dark:text-slate-200">
                       Sign in to chat with the Visa Assistant
                     </p>
                     <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                      Free account, no card. Answers use official government pages,
+                      You need a free account to chat. No card.
+                      Answers use official government pages,
                       and your chats are saved to your account.
+                    </p>
+                    <SignInButton mode="modal">
+                      <button
+                        type="button"
+                        className="tap-target inline-flex items-center justify-center rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 text-sm transition-all shadow-sm"
+                      >
+                        Sign In to Start Chatting
+                      </button>
+                    </SignInButton>
+                    <p className="text-[13px] font-semibold text-slate-500 dark:text-slate-400">
+                      Sample questions you can ask after you sign in:
                     </p>
                     <div className="flex flex-wrap justify-center gap-2">
                       {["Do I need a job offer for Germany?", "What English score do I need for Canada?", "How much money must I show for the UK?"].map((q) => (
@@ -361,14 +374,6 @@ export default function ChatPage() {
                         </span>
                       ))}
                     </div>
-                    <SignInButton mode="modal">
-                      <button
-                        type="button"
-                        className="inline-flex items-center justify-center rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-6 text-sm transition-all shadow-sm"
-                      >
-                        Sign In to Start Chatting
-                      </button>
-                    </SignInButton>
                   </div>
                 )}
               </div>
@@ -424,7 +429,7 @@ export default function ChatPage() {
                 <button
                   type="button"
                   onClick={() => clearError?.()}
-                  className="font-semibold underline hover:no-underline shrink-0"
+                  className="tap-target -mr-2 inline-flex items-center justify-center px-2 font-semibold underline hover:no-underline shrink-0"
                 >
                   Dismiss
                 </button>
@@ -456,7 +461,7 @@ export default function ChatPage() {
                 <button
                   type="submit"
                   disabled={!isLoaded || !isSignedIn || isLoading || !inputValue.trim()}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:cursor-not-allowed rounded-full flex items-center justify-center text-white transition-colors"
+                  className="tap-target absolute right-2 top-1/2 -translate-y-1/2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:cursor-not-allowed rounded-full flex items-center justify-center text-white transition-colors"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-5 h-5 ml-0.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75" />
