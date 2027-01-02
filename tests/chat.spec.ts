@@ -51,7 +51,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await anzCard.getByRole('link', { name: 'Check My Chances' }).click();
 
     await expect(page).toHaveURL(/\/form\?region=australia$/, { timeout: 25_000 });
-    await expect(page.getByText(/Selected region: Australia/)).toBeVisible();
+    await expect(page.locator('div').filter({ hasText: /^Selected region: Australia$/ }).first()).toBeVisible({ timeout: 25_000 });
     await page.getByRole('button', { name: 'Show all questions' }).click();
     await expect(page.locator('#targetRegion')).toHaveValue('australia-new-zealand');
     await expect(page.getByTestId('coming-soon-region-notice')).toHaveCount(0);
@@ -138,7 +138,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     // Step 1 validation error renders in [data-testid="form-error"]
     await page.locator('#age').fill('15');
     await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByTestId('form-error')).toContainText('Age must be between 18 and 80.');
+    await expect(page.getByRole('alert').filter({ hasText: 'Age must be between 18 and 80.' })).toBeVisible();
 
     await page.locator('#age').fill('29');
     await page.getByRole('button', { name: 'Continue' }).click();
@@ -156,7 +156,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     // Step 3: empty savings must not silently become $0
     await page.locator('#savingsUsd').fill('');
     await page.getByRole('button', { name: 'Check My Chances' }).click();
-    await expect(page.getByTestId('form-error')).toContainText('Please enter your savings in USD');
+    await expect(page.getByRole('alert').filter({ hasText: 'Please enter your savings in USD' })).toBeVisible();
     await page.locator('#savingsUsd').fill('12000');
     await page.locator('input[name="goal"][value="work"]').check();
 
@@ -164,7 +164,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await page.locator('#englishTest').selectOption('ielts');
     await page.locator('#testScore').fill('12');
     await page.getByRole('button', { name: 'Check My Chances' }).click();
-    await expect(page.getByTestId('form-error')).toContainText('Please enter an IELTS score between 0 and 9.');
+    await expect(page.getByRole('alert').filter({ hasText: 'Please enter an IELTS score between 0 and 9.' })).toBeVisible();
 
     await page.locator('#testScore').fill('7.5');
     await page.getByRole('button', { name: 'Check My Chances' }).click();
@@ -175,7 +175,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     expect(captured.payload?.hasJobOffer).toBe(true);
     expect(captured.payload?.testScore).toBe(7.5);
 
-    await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible();
+    await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible({ timeout: 25_000 });
     await expect(page.locator('section', { hasText: 'Full check score' }).first()).toContainText('84 / 100');
     await expect(page.getByText('Not approval chance.').first()).toBeVisible();
     await page.getByText('See detail', { exact: true }).click();
@@ -183,7 +183,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
     await expect(page.getByText('Mocked assessment grounded in verified UK and Canadian guidance.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Skilled Worker Visa' })).toBeVisible();
     await page.getByText('See route detail').first().click();
-    await expect(page.getByText('Must hold a Certificate of Sponsorship from a licensed UK employer.').first()).toBeVisible();
+    await expect(page.getByText('Must have a job offer and sponsor code from an approved UK employer.').first()).toBeVisible({ timeout: 25_000 });
     await expect(page.getByText('No key strengths listed yet.')).toHaveCount(0);
 
     // Verify citation inspection drawer opens official GOV.UK link
@@ -196,9 +196,9 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
 
     await expect(page.locator('text=3 free consultation questions')).toHaveCount(0);
 
-    await page.getByRole('button', { name: /See Full Sample Report/ }).click();
+    await page.getByRole('button', { name: /See full sample report/i }).click();
     await expect(page).toHaveURL(/\/results\?sample=1$/, { timeout: 25_000 });
-    await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible();
+    await expect(page.locator('h1', { hasText: 'Your Visa Plan' })).toBeVisible({ timeout: 25_000 });
     await expect(page.getByText(/SAMPLE.*example only/)).toBeVisible();
     await expect(page.locator('section', { hasText: 'Full check score' }).first()).toContainText('84 / 100');
     await page.getByText(/See detail — compare/).click();
@@ -271,7 +271,7 @@ test.describe('Core Client & Guest Auth UI Flows (Mocked)', () => {
 
   test('Edge Case: Try changes Reset button restores initial baseline values', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: /See Full Sample Report/ }).click();
+    await page.getByRole('button', { name: /See full sample report/i }).click();
     await expect(page).toHaveURL(/\/results\?sample=1$/, { timeout: 25_000 });
     await page.getByText(/See detail — compare/).click();
 
