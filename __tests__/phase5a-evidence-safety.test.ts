@@ -444,10 +444,12 @@ describe("Phase 5A.2: Assessment Safety & Retrieval Fail-Closed", () => {
           claim_type: "eligibility",
           verification_status: "VERIFIED",
           authority_tier: 1,
-          human_reviewed_at: "2026-11-01T10:00:00Z",
+          // Synthetic row: dates relative to today so the fixture itself
+          // never expires and fakes a pass/fail at a year change.
+          human_reviewed_at: new Date(Date.now() - 86400000).toISOString(),
           human_reviewed_by: "auditor_01",
-          effective_from: "2026-01-01T00:00:00Z",
-          effective_until: "2027-01-01T00:00:00Z",
+          effective_from: new Date(Date.now() - 86400000).toISOString(),
+          effective_until: new Date(Date.now() + 365 * 86400000).toISOString(),
           content: "Valid Canada rule",
           source_title: "IRCC",
           source_url: "https://www.canada.ca/en.html",
@@ -467,6 +469,37 @@ describe("Phase 5A.2: Assessment Safety & Retrieval Fail-Closed", () => {
     );
     expect(results.length).toBe(1);
     expect(results[0].id).toBe("row-1");
+    querySpy.mockRestore();
+  });
+
+  it("retrieveEvidenceForQuery excludes an expired Canada row, never uses it as current", async () => {
+    const { db } = await import("@/lib/db");
+    const querySpy = vi.spyOn(db, "query").mockResolvedValue({
+      rows: [
+        {
+          id: "row-expired",
+          country: "Canada",
+          pathway: "express-entry",
+          claim_type: "eligibility",
+          verification_status: "VERIFIED",
+          authority_tier: 1,
+          human_reviewed_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+          human_reviewed_by: "auditor_01",
+          effective_from: new Date(Date.now() - 365 * 86400000).toISOString(),
+          // Expired yesterday (the real 2027-01-01 row shape): must be excluded.
+          effective_until: new Date(Date.now() - 86400000).toISOString(),
+          content: "Expired Canada rule",
+          source_title: "IRCC",
+          source_url: "https://www.canada.ca/en.html",
+        },
+      ],
+    } as any);
+    const fetchSpy = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ data: [{ embedding: new Array(1536).fill(0.01) }] }))
+    );
+    vi.stubGlobal("fetch", fetchSpy);
+    const results = await retrieveEvidenceForQuery("Canada rules", ["Canada"], undefined, 5);
+    expect(results).toEqual([]);
     querySpy.mockRestore();
   });
 

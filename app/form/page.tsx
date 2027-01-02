@@ -12,6 +12,10 @@ import { trackEvent } from "@/lib/analytics";
 import { submissionKey } from "@/lib/idempotency";
 import { ChecksRemaining, getOrCreateDeviceId } from "@/components/ChecksRemaining";
 import { PREFILL_PROFILE_KEY } from "@/lib/better-countries";
+import {
+  FORM_DRAFT_KEY, NO_DONT_KNOW_FIELDS, QUICK_START_HANDOFF_KEY, parseFormDraft, parseQuickStartHandoff,
+  serializeFormDraft, validateCurrentQuestion, type FormValues,
+} from "@/lib/form-draft";
 
 const REGIONS: { id: string; value: TargetRegion; label: string }[] = [
   { id: "canada", value: "canada", label: "Canada" },
@@ -93,7 +97,12 @@ export default function FormPage() {
   const [guided, setGuided] = useState(true);
   const [questionIdx, setQuestionIdx] = useState(0);
   const [questionTotal, setQuestionTotal] = useState(11);
+  const [currentQuestionId, setCurrentQuestionId] = useState("nationality");
   const submitByButtonRef = useRef(false);
+  // Draft values waiting for country fields to mount (region render), and a
+  // guard so restore never overwrites the saved draft with empty defaults.
+  const pendingValuesRef = useRef<FormValues | null>(null);
+  const draftReadyRef = useRef(false);
 
   // Sample click = preview first. Only the confirm tap opens the sample
   // result, so nobody loses their place in the form by accident.
@@ -106,35 +115,134 @@ export default function FormPage() {
 
   const progressPct = guided ? ((questionIdx + 1) / Math.max(questionTotal,1)) * 100 : (step / STEPS.length) * 100;
 
-  useEffect(() => {
-    const rawRegion = new URLSearchParams(window.location.search).get("region");
-    if (!rawRegion) return;
-    const mapped = REGION_QUERY_MAP[rawRegion];
-    if (!mapped) return;
-    if (!CERTIFIED_TARGET_REGIONS.has(mapped.targetRegion)) {
-      // Direct link to a region we cannot score yet: say so up front, do not prefill it.
-      setComingSoonRegionLabel(mapped.label);
-      return;
-    }
-    setSelectedRegionLabel(mapped.label);
-    setTargetRegionValue(mapped.targetRegion);
-    // Better-for-you tap: answers kept, only country changes.
-    try {
-      const raw = sessionStorage.getItem(PREFILL_PROFILE_KEY);
-      if (raw) {
-        const prof = JSON.parse(raw) as Record<string, unknown>;
-        sessionStorage.removeItem(PREFILL_PROFILE_KEY);
-        requestAnimationFrame(() => {
-          for (const id of ["nationality","age","education","yearsExperience","fieldOfWork","englishTest","testScore","savingsUsd"]) {
-            const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
-            if (el && prof[id] != null) el.value = String(prof[id]);
-          }
-          const goal = document.querySelector<HTMLInputElement>(`input[name="goal"][value="${String(prof.goal ?? "")}"]`);
-          if (goal) goal.checked = true;
-        });
+  function collectValues(form: HTMLFormElement): FormValues {
+    const values: FormValues = {};
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input[name], select[name]").forEach((el) => {
+      if (el instanceof HTMLInputElement && el.type === "radio") {
+        if (el.checked) values[el.name] = el.value;
+      } else if (el instanceof HTMLInputElement && el.type === "checkbox") {
+        values[el.name] = el.checked;
+      } else {
+        values[el.name] = el.value;
       }
-    } catch { /* prefill is a helper only */ }
+    });
+    return values;
+  }
+
+  function applyValues(values: FormValues) {
+    for (const [name, value] of Object.entries(values)) {
+      if (name === "goal") {
+        const radio = document.querySelector<HTMLInputElement>(
+          `input[name="goal"][value="${String(value)}"]`,
+        );
+        if (radio) radio.checked = true;
+        continue;
+      }
+      const el = document.getElementById(name) as HTMLInputElement | HTMLSelectElement | null;
+      if (!el) continue; // country field not mounted yet; pending ref retries
+      if (el instanceof HTMLInputElement && el.type === "checkbox") {
+        el.checked = value === true;
+      } else if (typeof value === "string") {
+        el.value = value;
+      }
+    }
+    if (typeof values.ieSalaryEurYearly === "string") setIeSalaryRaw(values.ieSalaryEurYearly);
+  }
+
+  function persistDraft(overrides?: { step?: number; questionIdx?: number; guided?: boolean }) {
+    if (!draftReadyRef.current) return;
+    const form = document.getElementById("visa-form") as HTMLFormElement | null;
+    if (!form) return;
+    try {
+      localStorage.setItem(FORM_DRAFT_KEY, serializeFormDraft({
+        values: collectValues(form),
+        step: overrides?.step ?? step,
+        questionIdx: overrides?.questionIdx ?? questionIdx,
+        guided: overrides?.guided ?? guided,
+      }));
+    } catch { /* draft is a helper; private mode may block storage */ }
+  }
+
+  function saveDraft(e: React.ChangeEvent<HTMLFormElement>) {
+    pendingValuesRef.current = null; // user is editing now; stop re-applying
+    const name = (e.target as HTMLElement & { name?: string }).name;
+    if (name && fieldErrors[name]) setFieldErrors({});
+    persistDraft();
+  }
+
+  // Restore draft after refresh; URL region + QuickStart + better-country
+  // prefill win over the draft for the fields they carry.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    let draft = null as ReturnType<typeof parseFormDraft>;
+    try {
+      const rawDraft = localStorage.getItem(FORM_DRAFT_KEY);
+      draft = parseFormDraft(rawDraft);
+      if (rawDraft && !draft) localStorage.removeItem(FORM_DRAFT_KEY); // expired/old draft: clear it
+    } catch { draft = null; }
+    // QuickStart answers come from session storage, never the URL.
+    let quick: FormValues = {};
+    try {
+      quick = parseQuickStartHandoff(sessionStorage.getItem(QUICK_START_HANDOFF_KEY));
+      sessionStorage.removeItem(QUICK_START_HANDOFF_KEY);
+    } catch { quick = {}; }
+    const merged: FormValues = { ...(draft?.values ?? {}), ...quick };
+    const rawRegion = params.get("region");
+    const mapped = rawRegion ? REGION_QUERY_MAP[rawRegion] : undefined;
+    if (mapped && !CERTIFIED_TARGET_REGIONS.has(mapped.targetRegion)) {
+      setComingSoonRegionLabel(mapped.label);
+    } else if (mapped) {
+      setSelectedRegionLabel(mapped.label);
+      merged.targetRegion = mapped.targetRegion;
+      try {
+        const raw = sessionStorage.getItem(PREFILL_PROFILE_KEY);
+        if (raw) {
+          const prof = JSON.parse(raw) as Record<string, unknown>;
+          sessionStorage.removeItem(PREFILL_PROFILE_KEY);
+          for (const id of ["nationality", "age", "education", "yearsExperience", "fieldOfWork", "englishTest", "testScore", "savingsUsd", "goal"]) {
+            if (prof[id] != null) merged[id] = String(prof[id]);
+          }
+          if (typeof prof.hasJobOffer === "boolean") merged.hasJobOffer = prof.hasJobOffer;
+        }
+      } catch { /* prefill is a helper only */ }
+    }
+    if (draft) {
+      setGuided(draft.guided);
+      setStep(draft.step);
+      setQuestionIdx(draft.questionIdx);
+    }
+    if (typeof merged.targetRegion === "string" && merged.targetRegion) {
+      setTargetRegionValue(merged.targetRegion as TargetRegion);
+      if (!mapped) {
+        const found = REGIONS.find((r) => r.value === merged.targetRegion);
+        if (found) setSelectedRegionLabel(found.label);
+      }
+    }
+    // Persist the merged answers now: QuickStart/prefill hand-offs are
+    // removed from session storage above, so without this a refresh
+    // before the first touch would lose them.
+    if (Object.keys(merged).length) {
+      try {
+        localStorage.setItem(FORM_DRAFT_KEY, serializeFormDraft({
+          values: merged,
+          step: draft?.step ?? 1,
+          questionIdx: draft?.questionIdx ?? 0,
+          guided: draft?.guided ?? true,
+        }));
+      } catch { /* draft is a helper; private mode may block storage */ }
+    }
+    pendingValuesRef.current = merged;
+    draftReadyRef.current = true;
+    requestAnimationFrame(() => applyValues(merged));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Country fields mount after the region renders: re-apply pending values
+  // (until the user edits, which clears the pending ref in saveDraft).
+  useEffect(() => {
+    if (pendingValuesRef.current) applyValues(pendingValuesRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetRegionValue]);
 
   // Guided mode: show one question wrapper at a time in the active section.
   useEffect(() => {
@@ -146,17 +254,39 @@ export default function FormPage() {
       sec.querySelectorAll<HTMLElement>("input[id],select[id],fieldset[id]").forEach((el) => { if (!allIds.includes(el.id)) allIds.push(el.id); });
     });
     setQuestionTotal(Math.max(allIds.length, 1));
+    // Clamp + step-sync: a restored index past the end (long Portugal
+    // form -> 11-question Canada), or an index whose question now lives
+    // in another step after a region switch, must land on a visible
+    // question in its own step — never a blank screen.
+    if (guided && allIds.length) {
+      const idx = Math.min(questionIdx, allIds.length - 1);
+      const curId = allIds[idx];
+      const curSec = document.getElementById(curId)?.closest("[data-step-section]") as HTMLElement | null;
+      const curStep = curSec ? Number(curSec.dataset.stepSection) : step;
+      if (idx !== questionIdx || curStep !== step) {
+        setQuestionIdx(idx);
+        setStep(curStep);
+        setCurrentQuestionId(curId);
+        return;
+      }
+    }
+    if (allIds[questionIdx]) setCurrentQuestionId(allIds[questionIdx]);
     sections.forEach((sec) => {
       const active = Number(sec.dataset.stepSection) === step;
+      // The section itself is shown/hidden by its step class only.
+      // Never put display:none on it here: a question whose wrapper IS
+      // the section (goalGroup fieldset) would blank the whole step.
+      sec.style.display = "";
       sec.querySelectorAll<HTMLElement>("input[id],select[id],fieldset[id]").forEach((el) => {
-        const wrap = el.parentElement as HTMLElement | null;
-        if (!wrap) return;
+        const parent = el.parentElement as HTMLElement | null;
+        const wrap = !parent || parent === sec || parent.hasAttribute("data-step-section") ? el : parent;
         const idx = allIds.indexOf(el.id);
         const show = !guided || idx === questionIdx;
         wrap.style.display = active && show ? "" : "none";
-        // Show country container ancestors of the current question.
-        let parent = wrap.parentElement;
-        while (parent && parent !== sec) { if (active && show) parent.style.display = ""; parent = parent.parentElement; }
+        // Show country container ancestors of the current question,
+        // stopping before the section (never hide/show it from here).
+        let ancestor = wrap.parentElement;
+        while (ancestor && ancestor !== sec) { if (active && show) ancestor.style.display = ""; ancestor = ancestor.parentElement; }
       });
     });
   }, [guided, questionIdx, step, targetRegionValue]);
@@ -173,7 +303,7 @@ export default function FormPage() {
       return { field: "targetRegion", message: "Live scoring for that region is coming soon. Please pick Canada, the UK, the USA, Germany, the Netherlands, Australia, New Zealand, Ireland, Sweden, UAE, Spain, Japan, Singapore, Malaysia, South Korea, or Portugal." };
     const ageRaw = String(fd.get("age") ?? "").trim();
     const age = Number(ageRaw);
-    if (!ageRaw || !Number.isFinite(age) || age < 18 || age > 80)
+    if (!ageRaw || !Number.isInteger(age) || age < 18 || age > 80)
       return { field: "age", message: "Age must be between 18 and 80." };
     return null;
   }
@@ -331,7 +461,9 @@ export default function FormPage() {
   }
 
   function showFieldError(e: FieldError) {
-    setError(e.message);
+    // One easy error, under the question. The banner is for submit/server
+    // problems only, so the same words never show twice.
+    setError(null);
     setFieldErrors({ [e.field]: e.message });
   }
 
@@ -355,8 +487,11 @@ export default function FormPage() {
     const id = ids[idx];
     const el = id ? document.getElementById(id) : null;
     const sec = el?.closest("[data-step-section]") as HTMLElement | null;
-    if (sec) setStep(Number(sec.dataset.stepSection));
+    const secNum = sec ? Number(sec.dataset.stepSection) : step;
+    if (sec) setStep(secNum);
     setQuestionIdx(idx);
+    if (id) setCurrentQuestionId(id);
+    persistDraft({ step: secNum, questionIdx: idx });
   }
   function jumpToField(field: string) {
     const ids = questionIds();
@@ -373,6 +508,16 @@ export default function FormPage() {
       setStep((v) => Math.min(3, v + 1)); return;
     }
     const ids = questionIds();
+    const currentId = ids[questionIdx] ?? "";
+    const currentError = validateCurrentQuestion(currentId, collectValues(form));
+    if (currentError) { showFieldError(currentError); return; }
+    // Country sanity rules (monthly vs yearly salary) for this question too.
+    const curSecForCheck = document.getElementById(currentId)?.closest("[data-step-section]") as HTMLElement | null;
+    const secCheckNum = Number(curSecForCheck?.dataset.stepSection ?? step);
+    const stepError = secCheckNum === 1 ? validateStep1(form) : secCheckNum === 2 ? validateStep2(form) : validateStep3(form);
+    if (stepError && (stepError.field === currentId || (currentId === "goalGroup" && stepError.field === "goal"))) {
+      showFieldError(stepError); return;
+    }
     const nextIdx = questionIdx + 1;
     const curSec = document.getElementById(ids[questionIdx])?.closest("[data-step-section]") as HTMLElement | null;
     const nextSec = nextIdx < ids.length ? document.getElementById(ids[nextIdx])?.closest("[data-step-section]") as HTMLElement | null : null;
@@ -390,12 +535,17 @@ export default function FormPage() {
   }
   function dontKnow() {
     const ids = questionIds();
-    const el = document.getElementById(ids[questionIdx]) as HTMLInputElement | HTMLSelectElement | null;
-    if (el && "value" in el) {
+    const currentId = ids[questionIdx] ?? "";
+    if ((NO_DONT_KNOW_FIELDS as readonly string[]).includes(currentId)) return;
+    const el = document.getElementById(currentId) as HTMLInputElement | HTMLSelectElement | null;
+    if (el instanceof HTMLInputElement && el.type === "checkbox") {
+      el.checked = false;
+    } else if (el && "value" in el) {
       const opts = el instanceof HTMLSelectElement ? Array.from(el.options).map((o) => o.value) : [];
       el.value = opts.includes("unknown") ? "unknown" : opts.includes("none") ? "none" : "";
       el.dispatchEvent(new Event("change", { bubbles: true }));
     }
+    persistDraft();
     next();
   }
 
@@ -677,6 +827,8 @@ export default function FormPage() {
         goal,
         fieldOfWork,
       };
+      try { localStorage.removeItem(FORM_DRAFT_KEY); } catch { /* helper only */ }
+      pendingValuesRef.current = null;
       pushRecentSubmission(logEntry);
       trackEvent("check_completed", targetRegion);
       router.push("/results");
@@ -694,7 +846,11 @@ export default function FormPage() {
           <ChecksRemaining />
         </div>
         <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-400">One question at a time · free · no card</p>
-        <button type="button" onClick={() => setGuided(!guided)} className="inline-flex min-h-11 items-center text-[13px] font-semibold text-indigo-700 dark:text-indigo-300">{guided ? "Show all questions" : "One question at a time"}</button>
+        <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-400">
+          Draft answers stay in this browser for up to 7 days, then they are deleted.{" "}
+          <button type="button" className="inline-flex min-h-11 items-center font-semibold text-indigo-700 dark:text-indigo-300" onClick={() => { try { localStorage.removeItem(FORM_DRAFT_KEY); } catch { /* helper only */ } window.location.reload(); }}>Clear draft now</button>
+        </p>
+        <button type="button" onClick={() => { setGuided(!guided); persistDraft({ guided: !guided }); }} className="inline-flex min-h-11 items-center text-[13px] font-semibold text-indigo-700 dark:text-indigo-300">{guided ? "Show all questions" : "One question at a time"}</button>
         
         {/* Sample profiles: compact link row once a country is chosen */}
         {selectedRegionLabel ? (
@@ -780,7 +936,7 @@ export default function FormPage() {
       <div className="mb-4">
         <div className="mb-3 flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
           <span>
-            {guided ? `Question ${questionIdx + 1} of ${questionTotal}` : `Step ${step} of ${STEPS.length}`}
+            {guided ? `Question ${Math.min(questionIdx + 1, questionTotal)} of ${questionTotal}` : `Step ${step} of ${STEPS.length}`}
           </span>
           <span className="text-slate-700 dark:text-slate-300 font-semibold">{STEPS[step - 1]?.title}</span>
         </div>
@@ -812,6 +968,7 @@ export default function FormPage() {
         id="visa-form"
         noValidate
         onSubmit={handleSubmit}
+        onChange={saveDraft}
         onKeyDown={handleFormKeyDown}
         className="space-y-6"
       >
@@ -954,9 +1111,9 @@ export default function FormPage() {
                   Netherlands questions
                 </p>
                 <p className="-mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  The Netherlands score depends mainly on salary. 2026 minimum needed (IND is the Dutch immigration office), gross per
-                  month <strong>without holiday allowance</strong>: €5,942 age 30+, €4,357 under
-                  30, €3,122 for qualifying recent graduates. Amounts change every 1 January.
+                  The Netherlands score depends mainly on salary. 2027 minimum needed (IND is the Dutch immigration office), gross per
+                  month <strong>without holiday allowance</strong>: €6,168 age 30+, €4,523 under
+                  30, €3,241 for qualifying recent graduates. Amounts change every 1 January.
                 </p>
                 <div>
                   <label htmlFor="nlSalaryEurMonthly" className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -1329,11 +1486,13 @@ export default function FormPage() {
                     <option value="6">6 to under 12 months</option>
                     <option value="12">1 year or more / permanent</option>
                   </select>
+                  {fieldError("esContractMonths")}
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Blue Card needs 6 months or more.</p>
                 </div>
                 <div>
                   <label htmlFor="esGraduationYear" className="text-sm font-medium text-slate-800 dark:text-slate-200">Year you finished your highest qualification</label>
                   <input id="esGraduationYear" name="esGraduationYear" type="number" min={1950} max={2026} placeholder="Example: 2024" className={inputClass} />
+                  {fieldError("esGraduationYear")}
                 </div>
                 <div>
                   <label htmlFor="esHardToFillListed" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is your job a manager/professional role on Spain&apos;s hard-to-fill list? Do not guess.</label>
@@ -1358,6 +1517,7 @@ export default function FormPage() {
                 <div>
                   <label htmlFor="esRemoteMonths" className="text-sm font-medium text-slate-800 dark:text-slate-200">Months with this foreign employer/clients</label>
                   <input id="esRemoteMonths" name="esRemoteMonths" type="number" min={0} max={600} placeholder="Example: 12" className={inputClass} />
+                  {fieldError("esRemoteMonths")}
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Teleworker needs 3 months or more.</p>
                 </div>
                 <div>
@@ -1376,6 +1536,7 @@ export default function FormPage() {
                     <option value="2">2 family members</option>
                     <option value="3">3 or more</option>
                   </select>
+                  {fieldError("esFamilyCount")}
                 </div>
               </div>
             ) : null}
@@ -1488,6 +1649,7 @@ export default function FormPage() {
                 <div>
                   <label htmlFor="myEpYears" className="text-sm font-medium text-slate-800 dark:text-slate-200">Years already on Malaysia Employment Pass (for RP-T, optional)</label>
                   <input id="myEpYears" name="myEpYears" type="number" min={0} step={1} placeholder="Example: 3 — leave blank if never" className={inputClass} />
+                  {fieldError("myEpYears")}
                 </div>
                 <div>
                   <label htmlFor="myTax2Years" className="text-sm font-medium text-slate-800 dark:text-slate-200">Paid Malaysia tax for the last 2 years? (for RP-T)</label>
@@ -1551,6 +1713,7 @@ export default function FormPage() {
                 <div>
                   <label htmlFor="krRelatedExpYears" className="text-sm font-medium text-slate-800 dark:text-slate-200">Years of experience in the same field as the job</label>
                   <input id="krRelatedExpYears" name="krRelatedExpYears" type="number" min={0} max={60} placeholder="Example: 5" className={inputClass} />
+                  {fieldError("krRelatedExpYears")}
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Rule: related master, or related bachelor + 1 year, or 5 years related experience.</p>
                 </div>
                 <div>
@@ -1575,6 +1738,7 @@ export default function FormPage() {
                 <div>
                   <label htmlFor="krYearsInKorea" className="text-sm font-medium text-slate-800 dark:text-slate-200">Years you have lived in Korea (if in Korea)</label>
                   <input id="krYearsInKorea" name="krYearsInKorea" type="number" min={0} max={60} placeholder="Example: 3 — leave blank if outside Korea" className={inputClass} />
+                  {fieldError("krYearsInKorea")}
                 </div>
                 <div>
                   <label htmlFor="krLastYearIncomeKrw" className="text-sm font-medium text-slate-800 dark:text-slate-200">Last-year income in Korea (KRW per YEAR, from tax paper)</label>
@@ -1588,9 +1752,9 @@ export default function FormPage() {
               <div className="space-y-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/40 p-4">
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">Portugal questions</p>
                 <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  D1 work from <strong>€920/month</strong>, D3 highly qualified from{" "}
-                  <strong>€1,611.39/month</strong> (amber, consulate check), D8 remote{" "}
-                  <strong>€3,680/month</strong> from outside Portugal (2026).
+                  D1 work from <strong>€970/month</strong>, D3 highly qualified from{" "}
+                  <strong>€1,666.17/month</strong> (amber, consulate check), D8 remote{" "}
+                  <strong>€3,880/month</strong> from outside Portugal (2027).
                   Job-seeker visa is <strong>suspended</strong> — you cannot apply today.
                   Spouse generally waits 2 years on D1/D8; D3 has no wait.
                 </p>
@@ -1602,6 +1766,7 @@ export default function FormPage() {
                 <div>
                   <label htmlFor="ptContractMonths" className="text-sm font-medium text-slate-800 dark:text-slate-200">Contract length (months)</label>
                   <input id="ptContractMonths" name="ptContractMonths" type="number" min={0} max={600} placeholder="Example: 12 — D3 needs 6+, Tech Visa 12+" className={inputClass} />
+                  {fieldError("ptContractMonths")}
                 </div>
                 <div>
                   <label htmlFor="ptTechVisaCertified" className="text-sm font-medium text-slate-800 dark:text-slate-200">Is the employer Tech-Visa certified? Do not guess.</label>
@@ -1620,7 +1785,7 @@ export default function FormPage() {
                 </div>
                 <div>
                   <label htmlFor="ptRemoteIncomeEurMonthly" className="text-sm font-medium text-slate-800 dark:text-slate-200">Remote income (euros € per MONTH, average last 3 months)</label>
-                  <input id="ptRemoteIncomeEurMonthly" name="ptRemoteIncomeEurMonthly" type="number" min={0} step={1} placeholder="Example: 4000 — D8 needs 3680 or more" className={inputClass} />
+                  <input id="ptRemoteIncomeEurMonthly" name="ptRemoteIncomeEurMonthly" type="number" min={0} step={1} placeholder="Example: 4000 — D8 needs 3880 or more" className={inputClass} />
                   {fieldError("ptRemoteIncomeEurMonthly")}
                 </div>
                 <div>
@@ -1634,6 +1799,7 @@ export default function FormPage() {
                 <div>
                   <label htmlFor="ptFamilyCount" className="text-sm font-medium text-slate-800 dark:text-slate-200">Family members coming with you (spouse + children)</label>
                   <input id="ptFamilyCount" name="ptFamilyCount" type="number" min={0} max={20} placeholder="Example: 0, 1 for spouse" className={inputClass} />
+                  {fieldError("ptFamilyCount")}
                 </div>
                 <div>
                   <label htmlFor="ptPortugueseLevel" className="text-sm font-medium text-slate-800 dark:text-slate-200">Portuguese level (PR needs A2 after 5 years)</label>
@@ -1683,6 +1849,7 @@ export default function FormPage() {
                 <div>
                   <label htmlFor="jpRelatedExpYears" className="text-sm font-medium text-slate-800 dark:text-slate-200">Years of experience related to this job</label>
                   <input id="jpRelatedExpYears" name="jpRelatedExpYears" type="number" min={0} max={60} placeholder="Example: 5" className={inputClass} />
+                  {fieldError("jpRelatedExpYears")}
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Related experience gives HSP points and can replace a related degree at 10 years.</p>
                 </div>
                 <div>
@@ -1746,6 +1913,7 @@ export default function FormPage() {
                     <option value="12">1 to under 2 years</option>
                     <option value="24">2 years or more / permanent</option>
                   </select>
+                  {fieldError("seContractMonths")}
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">EU Blue Card needs 6 months or more.</p>
                 </div>
                 <div>
@@ -1799,6 +1967,7 @@ export default function FormPage() {
                 <option value="ielts">IELTS</option>
                 <option value="toefl">TOEFL</option>
               </select>
+              {fieldError("englishTest")}
             </div>
             <div>
               <label htmlFor="testScore" className="text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -1835,6 +2004,7 @@ export default function FormPage() {
               />
               {fieldError("savingsUsd")}
             </div>
+            <div>
             <fieldset id="goalGroup">
               <legend className="text-sm font-medium text-slate-800 dark:text-slate-200">What is your main goal?</legend>
               <div className="mt-3 flex flex-col gap-2">
@@ -1863,6 +2033,7 @@ export default function FormPage() {
               </div>
               {fieldError("goal")}
             </fieldset>
+            </div>
           </div>
         </div>
 
@@ -1905,7 +2076,7 @@ export default function FormPage() {
                 Back
               </button>
             ) : null}
-            {guided ? (<button type="button" onClick={dontKnow} className="inline-flex h-11 flex-1 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 px-4 text-sm font-medium sm:flex-none">I don't know</button>) : null}
+            {guided && !(NO_DONT_KNOW_FIELDS as readonly string[]).includes(currentQuestionId) ? (<button type="button" onClick={dontKnow} className="inline-flex h-11 flex-1 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 px-4 text-sm font-medium sm:flex-none">I don't know</button>) : null}
             {(guided ? questionIdx < questionTotal - 1 : step < 3) ? (
               <button
                 type="button"

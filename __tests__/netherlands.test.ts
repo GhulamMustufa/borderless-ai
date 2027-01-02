@@ -18,18 +18,18 @@ const base: VisaProfile = {
   savingsUsd: 20000,
   goal: "work",
   hasJobOffer: true,
-  nlSalaryEurMonthly: 6000,
+  nlSalaryEurMonthly: 6300,
   nlRecognisedSponsor: "yes",
   graduationYear: 2018,
   graduationPlace: "other",
   degreeEnglishTaught: true,
 };
 
-describe("Netherlands salary thresholds 2026", () => {
+describe("Netherlands salary thresholds 2027 (IND, checked 2 January 2027)", () => {
   it("uses age bands", () => {
-    expect(netherlandsSalaryThreshold({ age: 29 }, false)).toBe(4357);
-    expect(netherlandsSalaryThreshold({ age: 30 }, false)).toBe(5942);
-    expect(netherlandsSalaryThreshold({ age: 45 }, false)).toBe(5942);
+    expect(netherlandsSalaryThreshold({ age: 29 }, false)).toBe(4523);
+    expect(netherlandsSalaryThreshold({ age: 30 }, false)).toBe(6168);
+    expect(netherlandsSalaryThreshold({ age: 45 }, false)).toBe(6168);
   });
 
   it("reduced threshold for qualifying recent graduate", () => {
@@ -38,11 +38,11 @@ describe("Netherlands salary thresholds 2026", () => {
       age: 28,
       graduationYear: 2025,
       graduationPlace: "foreign_top200",
-      nlSalaryEurMonthly: 3200,
+      nlSalaryEurMonthly: 3300,
     };
     const d = deriveNetherlands(p, 2026);
     expect(d.nlOrientationEligible).toBe(true);
-    expect(d.nlSalaryThreshold2026).toBe(3122);
+    expect(d.nlSalaryThreshold).toBe(3241);
     expect(d.nlSalaryMeetsThreshold).toBe(true);
   });
 

@@ -2,18 +2,19 @@ import type { VisaProfile } from "./types";
 
 /**
  * Netherlands fixed-rules helpers (IND official amounts).
- * Amounts are the 2026 amounts and change every 1 January — re-check
- * https://ind.nl/en/required-amounts-income-requirements before 2027 use.
+ * Amounts are the 2027 amounts, verified on the official IND page
+ * https://ind.nl/en/required-amounts-income-requirements on 2 January 2027.
+ * They change every 1 January — re-check before 2028 use.
  * Gross per month, EXCLUDING holiday allowance.
  */
-export const NL_AMOUNTS_YEAR = 2026;
-export const NL_SALARY_30_PLUS = 5942;
-export const NL_SALARY_UNDER_30 = 4357;
-export const NL_SALARY_REDUCED = 3122;
+export const NL_AMOUNTS_YEAR = 2027;
+export const NL_SALARY_30_PLUS = 6168;
+export const NL_SALARY_UNDER_30 = 4523;
+export const NL_SALARY_REDUCED = 3241;
 
 export type NetherlandsDerived = {
-  /** 2026 monthly threshold that applies to this profile. */
-  nlSalaryThreshold2026: number;
+  /** Current-year (2027) monthly threshold that applies to this profile. */
+  nlSalaryThreshold: number;
   nlSalaryKnown: boolean;
   nlSalaryMeetsThreshold: boolean;
   nlSponsorOk: boolean;
@@ -70,7 +71,7 @@ export function deriveNetherlands(
   const salaryKnown = typeof salary === "number" && Number.isFinite(salary);
 
   return {
-    nlSalaryThreshold2026: threshold,
+    nlSalaryThreshold: threshold,
     nlSalaryKnown: salaryKnown,
     nlSalaryMeetsThreshold: salaryKnown && (salary as number) >= threshold,
     nlSponsorOk: profile.nlRecognisedSponsor === "yes",

@@ -137,7 +137,7 @@ const SOURCES: RagSource[] = [
     title: "IND Netherlands — Highly Skilled Migrant & Orientation Year",
     url: "https://ind.nl/en/required-amounts-income-requirements",
     summary: "Official IND salary amounts and work residence permits for the Netherlands.",
-    criteria: `- Highly Skilled Migrant 2026 salary: EUR 5,942/month age 30+, EUR 4,357 under 30, EUR 3,122 reduced criterion (gross, excluding holiday allowance)
+    criteria: `- Highly Skilled Migrant 2027 salary (IND, checked 2 January 2027): EUR 6,168/month age 30+, EUR 4,523 under 30, EUR 3,241 reduced criterion (gross, excluding holiday allowance)
 - Employer must be an IND recognised sponsor; no degree or language test for this route
 - Orientation Year: qualifying Dutch or foreign top-200 master's/PhD within 3 years; foreign route needs IELTS 6.0 or English/Dutch-taught programme
 - Amounts change every 1 January — check IND for the current year`,
@@ -249,10 +249,10 @@ const SOURCES: RagSource[] = [
     title: "AIMA Portugal Work and Remote Residence",
     url: "https://aima.gov.pt/en/trabalhar",
     summary: "Official Portugal D1, D3, Tech Visa and D8 rules. Job-seeker suspended.",
-    criteria: `- D1 work: Portuguese offer, salary at least EUR 920/month in 2026
-- D3 highly qualified: offer 6+ months, degree or 5y experience, EUR 1,611.39/month (3x IAS) amber needs consulate check, EUR 2,157 AIMA reference is stale 2023 data
-- Tech Visa certified employer only: EUR 1,342.83/month, 12+ month contract
-- D8 remote: foreign income EUR 3,680/month average last 3 months plus family
+    criteria: `- D1 work: Portuguese offer, salary at least EUR 970/month in 2027
+- D3 highly qualified: offer 6+ months, degree or 5y experience, EUR 1,666.17/month (3x IAS) amber needs consulate check, EUR 2,157 AIMA reference is stale 2023 data
+- Tech Visa certified employer only: EUR 1,388.48/month, 12+ month contract
+- D8 remote: foreign income EUR 3,880/month average last 3 months plus family
 - Job-seeker visa suspended, cannot apply today. Spouse waits 2 years on D1/D8, D3/Blue Card no wait
 - PR 5 years + Portuguese A2; citizenship 10 years Pakistan/India since May 2026`,
   },

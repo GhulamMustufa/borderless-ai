@@ -42,6 +42,8 @@ const APPROVED_GOV_PATTERNS = [
   /(^|\.)bund\.de$/i,
   /(^|\.)bamf\.de$/i,
   /(^|\.)make-it-in-germany\.com$/i,
+  // Portugal official gazette (Diario da Republica) — Tier 1 legislation.
+  /(^|\.)diariodarepublica\.pt$/i,
 ];
 
 /**
@@ -137,6 +139,25 @@ export function isEvidenceEligible(
   }
 
   return true;
+}
+
+
+/**
+ * Warning helper: rows whose effective_until falls in the next `days`
+ * (already-expired rows are excluded by isEvidenceEligible, not warned here).
+ * Used by tests/ops so a yearly amount is refreshed before it expires.
+ */
+export function evidenceExpiringWithin<T extends { effective_until?: string | null }>(
+  rows: T[],
+  days: number = 30,
+  now: Date = new Date(),
+): T[] {
+  const horizon = now.getTime() + days * 24 * 60 * 60 * 1000;
+  return rows.filter((r) => {
+    if (!r.effective_until) return false;
+    const until = new Date(r.effective_until).getTime();
+    return Number.isFinite(until) && until > now.getTime() && until <= horizon;
+  });
 }
 
 /**

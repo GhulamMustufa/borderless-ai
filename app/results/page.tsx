@@ -8,8 +8,7 @@ import type { StoredResult } from "@/lib/storage";
 import type { VisaProfile, RankedPathway } from "@/lib/types";
 import { PathwayCard } from "@/components/PathwayCard";
 import { WhatIfSimulator } from "@/components/WhatIfSimulator";
-import { normalizeProfile } from "@/lib/profile";
-import { PATHWAY_REGISTRY } from "@/lib/domain";
+import { simulatePathway } from "@/lib/simulate-pathway";
 import { useRouter } from "next/navigation";
 import { buildResultContext, CHAT_CONTEXT_STORAGE_KEY } from "@/lib/result-context";
 import { trackEvent } from "@/lib/analytics";
@@ -18,140 +17,6 @@ import { bestPathway, doThisFirst, scoreBand } from "@/lib/score-labels";
 import { ChecksRemaining } from "@/components/ChecksRemaining";
 import { betterCountries, plainVerdict, PREFILL_PROFILE_KEY } from "@/lib/better-countries";
 import { COUNTRY_PAGES } from "@/lib/country-pages";
-
-function getProfileHeuristicScore(p: VisaProfile) {
-  // Education points (0 - 28)
-  let educationPts = 5;
-  if (p.education === "bachelor") educationPts = 16;
-  else if (p.education === "master") educationPts = 24;
-  else if (p.education === "phd") educationPts = 28;
-
-  // Work experience points (0 - 24)
-  const exp = Number(p.yearsExperience) || 0;
-  let expPts = 0;
-  if (exp >= 8) expPts = 24;
-  else if (exp >= 5) expPts = 20;
-  else if (exp >= 3) expPts = 15;
-  else if (exp >= 1) expPts = 8;
-
-  // Savings points (0 - 24)
-  const savings = Number(p.savingsUsd) || 0;
-  let savingsPts = 0;
-  if (savings >= 50000) savingsPts = 24;
-  else if (savings >= 25000) savingsPts = 18;
-  else if (savings >= 10000) savingsPts = 12;
-  else if (savings >= 5000) savingsPts = 6;
-
-  // Language points (0 - 24)
-  let langPts = 0;
-  if (p.englishTest === "ielts") {
-    const score = Number(p.testScore) || 0;
-    if (score >= 8) langPts = 24;
-    else if (score >= 7) langPts = 18;
-    else if (score >= 6) langPts = 12;
-    else if (score >= 5) langPts = 6;
-  } else if (p.englishTest === "toefl") {
-    const score = Number(p.testScore) || 0;
-    if (score >= 100) langPts = 24;
-    else if (score >= 85) langPts = 18;
-    else if (score >= 70) langPts = 12;
-    else if (score >= 50) langPts = 6;
-  }
-
-  return {
-    total: educationPts + expPts + savingsPts + langPts,
-    educationPts,
-    expPts,
-    savingsPts,
-    langPts,
-  };
-}
-
-function simulatePathway(
-  pathway: RankedPathway,
-  initialProfile: VisaProfile,
-  simProfile: VisaProfile
-): RankedPathway {
-  const isChanged =
-    initialProfile.education !== simProfile.education ||
-    initialProfile.yearsExperience !== simProfile.yearsExperience ||
-    initialProfile.savingsUsd !== simProfile.savingsUsd ||
-    initialProfile.englishTest !== simProfile.englishTest ||
-    initialProfile.testScore !== simProfile.testScore;
-
-  const hasOriginalScore =
-    (typeof pathway.baseScore === "number" && Number.isFinite(pathway.baseScore)) ||
-    (typeof (pathway as any).score === "number" && Number.isFinite((pathway as any).score));
-
-  const originalScore =
-    typeof pathway.baseScore === "number" && Number.isFinite(pathway.baseScore)
-      ? pathway.baseScore
-      : typeof (pathway as any).score === "number" && Number.isFinite((pathway as any).score)
-        ? (pathway as any).score
-        : 0;
-
-  const initialH = getProfileHeuristicScore(initialProfile);
-  const simH = getProfileHeuristicScore(simProfile);
-  const delta = simH.total - initialH.total;
-
-  const baselineProfileStrength = Math.min(
-    100,
-    Math.max(0, Math.round(((initialH.educationPts + initialH.expPts) / 52) * 100))
-  );
-  const baselineCompetitiveness = Math.min(
-    100,
-    Math.max(0, Math.round(((initialH.langPts + initialH.expPts + initialH.savingsPts) / 72) * 100))
-  );
-  const baselineScore = hasOriginalScore ? originalScore : initialH.total;
-
-  if (!isChanged) {
-    return {
-      ...pathway,
-      baseScore: baselineScore,
-      scoreBreakdown: {
-        eligibilityFit: pathway.scoreBreakdown?.eligibilityFit ?? baselineScore,
-        profileStrength: pathway.scoreBreakdown?.profileStrength ?? baselineProfileStrength,
-        competitiveness: pathway.scoreBreakdown?.competitiveness ?? baselineCompetitiveness,
-        evidenceQuality: pathway.scoreBreakdown?.evidenceQuality ?? 100,
-      },
-    };
-  }
-
-  const rawScore = !hasOriginalScore ? simH.total : originalScore + delta;
-
-  const newBaseScore = Math.min(100, Math.max(0, Math.round(rawScore)));
-
-  let newStatus = pathway.status;
-  if (newBaseScore >= 70) {
-    newStatus = "ELIGIBLE";
-  } else if (newBaseScore >= 45) {
-    newStatus = "CONDITIONALLY_ELIGIBLE";
-  } else {
-    newStatus = "BLOCKED";
-  }
-
-  const profileStrength = Math.min(
-    100,
-    Math.max(0, Math.round(((simH.educationPts + simH.expPts) / 52) * 100))
-  );
-  const competitiveness = Math.min(
-    100,
-    Math.max(0, Math.round(((simH.langPts + simH.expPts + simH.savingsPts) / 72) * 100))
-  );
-  const eligibilityFit = newBaseScore;
-
-  return {
-    ...pathway,
-    baseScore: newBaseScore,
-    status: newStatus as any,
-    scoreBreakdown: {
-      eligibilityFit,
-      profileStrength,
-      competitiveness,
-      evidenceQuality: pathway.scoreBreakdown?.evidenceQuality || 100,
-    },
-  };
-}
 
 export default function ResultsPage() {
   const router = useRouter();
@@ -329,7 +194,6 @@ export default function ResultsPage() {
             <p className="mt-5 text-sm text-slate-600 dark:text-slate-300">Good match. You can also compare other countries in See detail below.</p>
           )}
           <details className="mt-4"><summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300">See detail</summary>
-          {simulatedPathways.length > 1 ? <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Average: {Math.round(data.overall_score)} / 100</p> : null}
           {data.summary ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{data.summary}</p> : null}
           <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">Help only, not legal advice. Check official links before you pay.</p></details>
           <div className="mt-5 flex flex-wrap items-center gap-2 print:hidden">

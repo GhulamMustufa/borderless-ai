@@ -10,6 +10,7 @@ import { TraceContext } from "./trace";
 import { log } from "./logger";
 import { generateAiText, aiModelName, hasAiProvider, AI_UNAVAILABLE_MESSAGE } from "./ai-provider";
 import { evaluatePathwayForProfile, findMatchingDomainPathway, sanitizeCitationsForPathway } from "./evaluator";
+import { capBlockedScore } from "./score-labels";
 
 const eligibilityStatuses = [
   "ELIGIBLE", "LIKELY_ELIGIBLE", "CONDITIONALLY_ELIGIBLE", "BLOCKED", "INSUFFICIENT_EVIDENCE",
@@ -211,32 +212,29 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
       const effectiveBaseScore = Math.min(100, Math.max(0, Math.round(aiData.baseScore)));
       let resolvedStatus = aiData.eligibilityStatus;
 
+      // Trust rule: every failed hard rule means BLOCKED, with no
+      // sponsorship exception. A sponsor/job blocker capped at 44 in the
+      // compare view must not show 85 in the full check (one number).
       if (detEval.matchedDomain && detEval.blockingRequirements.length > 0) {
-        const onlySponsorshipBlocker = detEval.blockingRequirements.every((b) =>
-          b.id === "req-uk-sponsor" ||
-          b.id === "req-uk-salary" ||
-          b.id === "req-us-sponsor" ||
-          b.id === "req-de-job" ||
-          b.id === "req-nl-job" ||
-          b.id === "req-nl-sponsor" ||
-          b.id === "req-nl-salary"
-        );
-        if (!onlySponsorshipBlocker || effectiveBaseScore < 50) {
-          resolvedStatus = "BLOCKED";
-        } else if (resolvedStatus === "ELIGIBLE" || resolvedStatus === "LIKELY_ELIGIBLE") {
-          resolvedStatus = "CONDITIONALLY_ELIGIBLE";
-        }
+        resolvedStatus = "BLOCKED";
       }
+
+      // Trust rule: a blocked route never shows a strong-looking score,
+      // even if the AI gave it a high number.
+      const cappedBaseScore = capBlockedScore(
+        effectiveBaseScore,
+        resolvedStatus === "BLOCKED",
+      );
 
       return [{
         pathwayId: detEval.pathwayId,
         name: pathwayName,
         country,
         status: resolvedStatus,
-        baseScore: effectiveBaseScore,
+        baseScore: cappedBaseScore,
         maxScore: 100,
-        scoreBreakdown: { 
-          eligibilityFit: effectiveBaseScore, 
+        scoreBreakdown: {
+          eligibilityFit: cappedBaseScore,
           profileStrength, 
           evidenceQuality: detEval.scoreBreakdown.evidenceQuality || 95, 
           competitiveness 
@@ -265,7 +263,9 @@ export async function runVisaAssessment(profile: VisaProfile, requestId: string)
     }
 
     const finalResponse: ScoreResponse = {
-      overall_score: Math.round(finalPathways.reduce((sum, p) => sum + p.baseScore, 0) / finalPathways.length),
+      // One number everywhere: overall = best route score (the headline
+      // score), never a different average. Pathways are sorted best first.
+      overall_score: finalPathways[0].baseScore,
       summary: finalPathways.length === parsedAIResponse.pathways.length
         ? parsedAIResponse.summary
         : "This report includes the pathways that could be matched to reviewed sources.",

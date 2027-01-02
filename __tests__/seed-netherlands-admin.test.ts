@@ -31,7 +31,7 @@ describe("Netherlands evidence rows", () => {
     expect(NETHERLANDS_EVIDENCE).toHaveLength(5);
     const ids = NETHERLANDS_EVIDENCE.map((r) => r.source_id);
     expect(new Set(ids).size).toBe(5);
-    expect(ids).toContain("ind-nl-hsm-salary-2026");
+    expect(ids).toContain("ind-nl-hsm-salary-2027");
   });
 
   it("every row is official IND, tier 1, Netherlands, with content", () => {
@@ -43,15 +43,15 @@ describe("Netherlands evidence rows", () => {
     }
   });
 
-  it("2026 salary rows carry the year-bounded effective dates", () => {
+  it("2027 salary rows carry the year-bounded effective dates", () => {
     const salary = NETHERLANDS_EVIDENCE.find(
-      (r) => r.source_id === "ind-nl-hsm-salary-2026",
+      (r) => r.source_id === "ind-nl-hsm-salary-2027",
     );
-    expect(salary?.effective_from).toBe("2026-01-01T00:00:00Z");
-    expect(salary?.effective_until).toBe("2026-12-31T23:59:59Z");
-    expect(salary?.content).toContain("5,942");
-    expect(salary?.content).toContain("4,357");
-    expect(salary?.content).toContain("3,122");
+    expect(salary?.effective_from).toBe("2027-01-01T00:00:00Z");
+    expect(salary?.effective_until).toBe("2027-12-31T23:59:59Z");
+    expect(salary?.content).toContain("6,168");
+    expect(salary?.content).toContain("4,523");
+    expect(salary?.content).toContain("3,241");
   });
 });
 

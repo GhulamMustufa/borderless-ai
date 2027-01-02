@@ -277,7 +277,7 @@ describe("POST /api/score — evidence grounding, citation sanitization & determ
     const res = await POST(makeRequest(VALID_PROFILE, "test-pathway-grounding"));
     expect(res.status).toBe(200);
     const json = await res.json();
-    expect(json.overall_score).toBe(62);
+    expect(json.overall_score).toBe(84); // P1 one number: overall = best route score, not an average
     expect(json.summary).not.toBe("Strong skilled worker profile for Canada.");
     expect(json.pathways.map((p: { name: string }) => p.name)).toEqual(["Express Entry (FSW / CEC)", "Study Permit"]);
     expect(json.pathways[0].citations.map((c: { url: string }) => c.url)).toEqual([VERIFIED_IRCC_EVIDENCE[0].source_url]);

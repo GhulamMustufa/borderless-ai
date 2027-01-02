@@ -254,7 +254,7 @@ export const REGIONS: RegionMeta[] = [
     difficulty: "Medium",
     speed: "Fast",
     bestFor:
-      "Skilled workers with a Dutch job offer at or above the 2026 salary minimum, and recent graduates from Dutch or top-200 universities.",
+      "Skilled workers with a Dutch job offer at or above the 2027 salary minimum, and recent graduates from Dutch or top-200 universities.",
     pros: [
       "No degree or language test for the Highly Skilled Migrant route — salary and an approved company are the gate",
       "1-year graduate job-search visa (Orientation Year) lets qualifying recent graduates live and work freely for 1 year",
@@ -262,7 +262,7 @@ export const REGIONS: RegionMeta[] = [
     ],
     cons: [
       "Main route needs a Dutch job offer from an approved company (IND recognised sponsor)",
-      "2026 salary minimum is high: \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance",
+      "2027 salary minimum is high: \u20ac6,168/month age 30+, \u20ac4,523 under 30, without holiday allowance",
       "Salary amounts change every 1 January — always check IND",
     ],
   },
@@ -270,12 +270,12 @@ export const REGIONS: RegionMeta[] = [
     id: "portugal",
     name: "Portugal",
     countries: ["Portugal"],
-    shortDescription: "D1 work from \u20ac920/month, D3 highly qualified from \u20ac1,611.39/month (amber, consulate check), D8 remote \u20ac3,680/month. Job-seeker visa suspended.",
+    shortDescription: "D1 work from \u20ac970/month, D3 highly qualified from \u20ac1,666.17/month (amber, consulate check), D8 remote \u20ac3,880/month. Job-seeker visa suspended.",
     cost: "Medium",
     difficulty: "Medium",
     speed: "Slow",
     bestFor:
-      "Workers with a Portuguese job offer, or remote workers earning \u20ac3,680/month or more from outside Portugal (2026).",
+      "Workers with a Portuguese job offer, or remote workers earning \u20ac3,880/month or more from outside Portugal (2027).",
     pros: [
       "Three clear routes: D1 work, D3 highly qualified / Tech Visa, D8 remote",
       "Permanent residence after 5 years with basic Portuguese (A2)",

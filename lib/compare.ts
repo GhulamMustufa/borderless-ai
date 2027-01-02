@@ -35,6 +35,8 @@ export type CompareCard = {
   rulesMet: number;
   rulesTotal: number;
   blockerCount: number;
+  /** False when basic fit is below the route's own threshold (e.g. AU 65, Canada 67). */
+  meetsThreshold: boolean;
   /** Biggest blocker in plain words, or null when no basic blocker was found. */
   blocker: string | null;
   nextStep: string;
@@ -237,7 +239,7 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
       if (d1) best = d1;
     }
     const needsInfo = nlSalaryUnknown
-      ? "Salary needed: the Netherlands score depends on the offered salary (2026 minimum \u20ac5,942/month age 30+, \u20ac4,357 under 30, without holiday allowance). Run the Netherlands check with a salary to judge it fairly."
+      ? "Salary needed: the Netherlands score depends on the offered salary (2027 minimum \u20ac6,168/month age 30+, \u20ac4,523 under 30, without holiday allowance). Run the Netherlands check with a salary to judge it fairly."
       : nzOfferUnknown
         ? "Needs a New Zealand job offer and pay: every New Zealand route needs an offer from a company approved by Immigration NZ, paid at least NZD $35/hour (2026 minimum pay). Run the New Zealand check with your offer details to judge it fairly."
         : ieOfferUnknown
@@ -257,7 +259,7 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
                         : krUnknown
                           ? "South Korea needs a job offer in Korea and yearly pay in won (KRW) \u2014 no score yet. 2026 floor: E-7-1 KRW 31,120,000/year, E-7-2/E-7-3 KRW 25,890,000/year; floors expire 31 Dec 2026, review Jan 2027, some jobs have their own pay rule. Job must be on the E-7 list. F-2-7 is a step-up inside Korea only. Run the South Korea check with your offer details."
                           : ptUnknown
-                          ? "Portugal needs a Portugal job offer and salary, or remote income of \u20ac3,680/month \u2014 no score yet. D1 from \u20ac920/month, D3 from \u20ac1,611.39/month amber needs consulate check. Job-seeker visa is suspended. Run the Portugal check with your details."
+                          ? "Portugal needs a Portugal job offer and salary, or remote income of \u20ac3,880/month \u2014 no score yet. D1 from \u20ac970/month, D3 from \u20ac1,666.17/month amber needs consulate check. Job-seeker visa is suspended. Run the Portugal check with your details."
                           : myUnknown
                           ? "Malaysia needs a Malaysian job offer + basic salary in RM per month, or remote income in USD per year \u2014 no score yet. EP lowest band RM5,000/month basic (RM7,000 manufacturing) from 1 Jun 2026. DE Rantau from 1 Dec 2026: USD36,000/year tech, USD60,000/year non-tech, foreign employer/clients only. No automatic PR. RP-T 10-year pass is not PR. Run the Malaysia check with your details."
                           : undefined;
@@ -308,6 +310,12 @@ export function compareCountries(profile: VisaProfile): CompareCard[] {
         rulesMet: result.satisfiedRequirements.length,
         rulesTotal: best.pathway.requirements.length,
         blockerCount: result.blockingRequirements.length,
+        // A blocked or unknown-fit route never "meets threshold",
+        // even when the route has no threshold of its own.
+        meetsThreshold:
+          !needsInfo &&
+          result.blockingRequirements.length === 0 &&
+          result.deterministicScore >= (best.pathway.baseScoreThreshold ?? 0),
         blocker,
         nextStep,
         metRules: result.satisfiedRequirements.map((r) => r.description),
