@@ -59,11 +59,11 @@ const REGIONS: Record<string, string> = {
   "new-zealand": "🇳🇿 New Zealand",
   ireland: "🇮🇪 Ireland",
   sweden: "🇸🇪 Sweden",
-  uae: "🇦🇪 UAE (No PR)",
+  uae: "🇦🇪 UAE (No PR — no permanent stay)",
   spain: "🇪🇸 Spain",
   japan: "🇯🇵 Japan",
   singapore: "🇸🇬 Singapore",
-  malaysia: "🇲🇾 Malaysia (No automatic PR)",
+  malaysia: "🇲🇾 Malaysia (No automatic PR — permanent stay)",
   "south-korea": "🇰🇷 South Korea",
   portugal: "🇵🇹 Portugal",
   "germany-nordics": "🇩🇪 Germany (EU Blue Card)",
@@ -80,7 +80,7 @@ const REGIONS: Record<string, string> = {
 
 const STEPS = [
   { icon: "✎", title: "1 · Answer", text: "2 minutes. No account." },
-  { icon: "◎", title: "2 · See score", text: "Score /100 + blocker." },
+  { icon: "◎", title: "2 · See score", text: "Score /100 + blocker (the main thing stopping you)." },
   { icon: "✓", title: "3 · Follow plan", text: "Documents + official links." },
 ];
 
@@ -146,23 +146,29 @@ export default function Home() {
             </h1>
 
             <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-              <strong>16 countries.</strong> Official rules. Clear next step.
+              <strong>16 countries live now.</strong> Official rules. Clear next step.
               <span className="block">Before you pay an agent or fee.</span>
+              <span className="mt-2 block text-base">
+                Live now: {HOME_LIVE_DESTINATIONS.map((d) => d.name).join(", ")}.
+              </span>
+              <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">
+                PR (permanent stay — living there long term) is not offered by every country. We say so plainly.
+              </span>
             </p>
 
             <QuickStart />
             <button onClick={handleTryDemo} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300 hover:underline">See a sample report</button>
 
-            <div className="mt-5 flex flex-wrap gap-2 text-[13px] font-semibold text-slate-700 dark:text-slate-200">
-              <span className="hero-pill inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-center" title="Guest: 3 checks a day, no account"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />Guest 3/day</span>
-              <span className="hero-pill inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-center" title="Free account: 10 checks a month plus AI chat"><span className="h-1.5 w-1.5 rounded-full bg-indigo-500" aria-hidden="true" />Free 10/month + AI chat</span>
-              <span className="hero-pill inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-center" title="Pro coming soon"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />Pro soon</span>
-            </div>
+            <ul className="mt-5 space-y-1 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+              <li>Guest: 3 free checks a day. No account.</li>
+              <li>Free account: 10 free checks a month + AI chat.</li>
+              <li>Pro coming soon. Not for sale yet. No card needed today.</li>
+            </ul>
             <p className="mt-3 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
               Made by Ghulam Mustafa,{" "}
-              <a href="https://agency.ghulam-mustafa.com/" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">GM Labs</a>
+              <a href="https://agency.ghulam-mustafa.com/" className="tap-target inline-flex items-center font-medium text-indigo-600 dark:text-indigo-400 hover:underline">GM Labs</a>
 . Not a government site. {" "}
-              <Link href="/privacy" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Privacy page</Link>.
+              <Link href="/privacy" className="tap-target inline-flex items-center font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Privacy page</Link>.
             </p>
           </div>
 
@@ -185,7 +191,7 @@ export default function Home() {
               <div className="h-full rounded-full bg-emerald-500" style={{ width: `${DEMO_RESULT.overall_score}%` }} />
             </div>
 
-            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Age 29 · Master&apos;s · IELTS 8.0 · ~478 points. Not approval chance.</p>
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Age 29 · Master&apos;s · IELTS 8.0 (English test, score 0–9) · ~478 points. Not approval chance.</p>
 
             <div className="mt-4 space-y-2.5 text-xs">
               <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3.5">
@@ -204,9 +210,10 @@ export default function Home() {
 
             <button
               onClick={handleTryDemo}
-              className="mt-4 w-full rounded-xl bg-slate-900 dark:bg-slate-800 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800 dark:hover:bg-slate-700 shadow-sm"
+              data-testid="sample-report-quiet"
+              className="tap-target mt-4 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 transition hover:border-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
             >
-              See Full Sample Report →
+              See full sample report
             </button>
           </div>
         </div>
@@ -239,7 +246,7 @@ export default function Home() {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {HOME_LIVE_DESTINATIONS.map((d) => (
-            <Link key={d.id} href={d.href} className="inline-flex min-h-11 items-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300">
+            <Link key={d.id} href={d.href} className="tap-target inline-flex min-h-11 items-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300">
               {d.label} guide →
             </Link>
           ))}
@@ -251,7 +258,7 @@ export default function Home() {
           ))}
         </div>
         <div className="mt-6">
-          <Link href="/explore" className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+          <Link href="/explore" className="tap-target inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
             Browse all countries →
           </Link>
         </div>
@@ -263,7 +270,7 @@ export default function Home() {
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
             <div className="mb-1 flex items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Your Recent Checks</h2>
-              <Link href="/history" className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
+              <Link href="/history" className="tap-target -mr-2 inline-flex shrink-0 items-center px-2 text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
                 View all past checks →
               </Link>
             </div>
@@ -302,8 +309,8 @@ export default function Home() {
               name="home-faq"
               className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4"
             >
-              <summary className="cursor-pointer list-none text-sm font-bold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
-                <span className="flex items-center justify-between gap-3">
+              <summary className="tap-target flex cursor-pointer list-none items-center text-sm font-bold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
+                <span className="flex w-full items-center justify-between gap-3">
                   {item.q}
                   <span aria-hidden="true" className="shrink-0 text-indigo-600 dark:text-indigo-400 transition-transform group-open:rotate-180">⌄</span>
                 </span>
@@ -323,18 +330,20 @@ export default function Home() {
               See your options today.
             </h2>
             <p className="mx-auto mt-3 text-sm text-indigo-200">2 minutes · free · no card</p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col items-center justify-center gap-2">
               <Link
                 href="/form"
-                className="w-full sm:w-auto inline-flex h-12 items-center justify-center rounded-xl bg-white px-8 text-sm font-bold text-indigo-900 shadow-lg hover:bg-slate-100 transition active:scale-98"
+                data-testid="final-cta-primary"
+                className="tap-target w-full sm:w-auto inline-flex h-12 items-center justify-center rounded-xl bg-white px-8 text-sm font-bold text-indigo-900 shadow-lg hover:bg-slate-100 transition active:scale-98"
               >
                 Start Free Check
               </Link>
               <Link
                 href="/chat"
-                className="w-full sm:w-auto inline-flex h-12 items-center justify-center rounded-xl border border-indigo-400/40 bg-indigo-950/60 px-6 text-sm font-semibold text-white hover:bg-indigo-900/60 transition active:scale-98"
+                data-testid="final-cta-quiet"
+                className="tap-target inline-flex items-center px-3 text-sm font-medium text-indigo-200 underline-offset-4 hover:underline"
               >
-                Ask AI Assistant (free account)
+                Or ask the AI Assistant (free account)
               </Link>
             </div>
             <p className="mt-5 text-xs text-indigo-300/80">

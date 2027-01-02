@@ -31,7 +31,7 @@ describe("P0 polish PR25", () => {
     expect(page).not.toContain("slice(0, 8)");
   });
   it("pricing stacks on phone", () => {
-    expect(read("app/page.tsx")).toContain("hero-pill");
+    expect(read("app/page.tsx")).toContain("Guest: 3 free checks a day");
   });
   it("sticky CTA dedupe + form samples collapsed", () => {
     expect(read("components/CountryPage.tsx")).toContain("IntersectionObserver");

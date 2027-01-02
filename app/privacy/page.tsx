@@ -8,6 +8,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://borderless.ghulam-mustafa.com/privacy" },
 };
 
+// Short version first, in plain words. Detail stays below, unchanged.
+const SUMMARY: string[] = [
+  "Short version: your check answers and result are saved in our database, even without an account, so we can make and show your result.",
+  "AI chat needs a free account. Your chats are saved to your account.",
+  "We do not sell your data. We do not run advertising trackers.",
+  "No card payments today. Pro is coming soon and is not for sale yet.",
+  "Never type passport or bank numbers. We do not need them.",
+  "Want your data deleted? Email us and we will help.",
+];
+
 const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Visa check (no account needed)",
@@ -69,11 +79,20 @@ export default function PrivacyPage() {
       <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         Plain words about what Borderless AI (by Ghulam Mustafa / GM Labs) stores.
         Questions:{" "}
-        <a href="mailto:ghulammustafa.mf@gmail.com" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+        <a href="mailto:ghulammustafa.mf@gmail.com" className="tap-target inline-flex items-center font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
           ghulammustafa.mf@gmail.com
         </a>
-        . See also our <Link href="/terms" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Terms</Link>.
+        . See also our <Link href="/terms" className="tap-target inline-flex items-center font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Terms</Link>.
       </p>
+      <section data-testid="privacy-summary" className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">Short version</h2>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          {SUMMARY.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[13px] text-slate-500 dark:text-slate-400">Full detail below.</p>
+      </section>
       <div className="mt-8 space-y-8">
         {SECTIONS.map((section) => (
           <section key={section.title}>

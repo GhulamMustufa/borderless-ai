@@ -18,7 +18,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "No guarantee — rules change",
     body: [
-      "A strength score is profile strength, not your approval chance. We do not guarantee that any visa will be approved, or that scores, timelines, fees, or cut-offs are complete or current. Immigration rules change often. Always check the official government links in your result before you apply or pay any fees.",
+      "A strength score is profile strength, not your approval chance. We do not guarantee that any visa will be approved, or that scores, timelines, fees, or cut-offs (the lowest score or pay that can pass) are complete or current. Immigration rules change often. Always check the official government links in your result before you apply or pay any fees.",
     ],
   },
   {
@@ -54,10 +54,10 @@ export default function TermsPage() {
       <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Terms</h1>
       <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         Plain words about using Borderless AI. Questions:{" "}
-        <a href="mailto:ghulammustafa.mf@gmail.com" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+        <a href="mailto:ghulammustafa.mf@gmail.com" className="tap-target -mx-1 inline-flex items-center px-1 font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
           ghulammustafa.mf@gmail.com
         </a>
-        . See also our <Link href="/privacy" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Privacy</Link> page.
+        . See also our <Link href="/privacy" className="tap-target -mx-1 inline-flex items-center justify-center px-1 font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Privacy</Link> page.
       </p>
       <div className="mt-8 space-y-8">
         {SECTIONS.map((section) => (
