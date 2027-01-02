@@ -135,11 +135,13 @@ export type NormalizedProfile = {
   original: VisaProfile;
   canonicalOccupation: string;
   languageLevelCEFR: CEFRLevel;
+  // Raw-score gate: IELTS >= 6.0 or TOEFL >= 72 (CEFR B2 starts at IELTS 5.5).
+  englishMeetsIelts6Toefl72?: boolean;
   isSTEM: boolean;
   isHealthcare: boolean;
   hasJobOffer?: boolean;
   // Derived Netherlands fixed-rules flags (lib/netherlands.ts).
-  nlSalaryThreshold2026?: number;
+  nlSalaryThreshold?: number;
   nlSalaryKnown?: boolean;
   nlSalaryMeetsThreshold?: boolean;
   nlSponsorOk?: boolean;
@@ -249,6 +251,7 @@ export type NormalizedProfile = {
   ptRemoteOk?: boolean; ptRemoteForeignOk?: boolean; ptD8ThresholdEur?: number;
   ptD8IncomeOk?: boolean; ptD8GapEur?: number; ptD8Ok?: boolean;
   ptFamilyCount?: number; ptPrPortugueseOk?: boolean; ptEmployerChecked?: boolean; ptWording?: string;
+  ptAmountsYear?: 2026 | 2027; ptAmountsExpired?: boolean;
 };
 
 export type VisaOption = {

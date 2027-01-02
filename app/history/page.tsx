@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Goal, TargetRegion, VisaProfile } from "@/lib/types";
+import { bestPathway } from "@/lib/score-labels";
 
 type HistoryPathway = {
   name: string;
@@ -90,12 +91,10 @@ export default function HistoryPage() {
     [items, compareIds],
   );
 
-  function avgScore(item: HistoryItem): number {
-    if (!item.result.pathways.length) return 0;
-    return Math.round(
-      item.result.pathways.reduce((sum, p: any) => sum + Number(p.baseScore ?? p.score ?? 0), 0) /
-        item.result.pathways.length,
-    );
+  // One number only: the best route score, same as the result page.
+  function bestScore(item: HistoryItem): number {
+    const best = bestPathway(item.result.pathways);
+    return Math.min(100, Math.max(0, Math.round(best?.baseScore ?? best?.score ?? 0)));
   }
 
   function toggleCompare(id: number) {
@@ -153,17 +152,16 @@ export default function HistoryPage() {
                   {item.profile.targetRegion}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
-                  Average score: {avgScore(item)}%
+                  Best route score: {bestScore(item)}%
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                  Best visa option: {item.result.pathways[0]?.name ?? "N/A"} (
-                  {item.result.pathways[0]?.baseScore ?? item.result.pathways[0]?.score ?? 0}%)
+                  Best visa option: {bestPathway(item.result.pathways)?.name ?? "N/A"}
                 </p>
               </div>
             ))}
           </div>
           <p className="mt-3 text-sm font-medium text-slate-900 dark:text-white">
-            Score difference: {avgScore(compareItems[0]) - avgScore(compareItems[1])} points
+            Best route score difference: {bestScore(compareItems[0]) - bestScore(compareItems[1])} points
           </p>
         </div>
       ) : null}
@@ -186,7 +184,7 @@ export default function HistoryPage() {
                   {item.profile.targetRegion}
                 </p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                  Average score: {avgScore(item)}% · {item.result.pathways.length} visa options checked
+                  Best route score: {bestScore(item)}% · {item.result.pathways.length} visa options checked
                 </p>
               </div>
               <button

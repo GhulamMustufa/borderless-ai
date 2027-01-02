@@ -6,6 +6,18 @@
  * Score colour follows the band: green strong, amber mid, red low.
  */
 
+/**
+ * Trust rule (P1, 2 January 2027): a route with a failed hard rule is
+ * "not ready yet", so its score is capped in the low band (<45).
+ * A blocked route must never show a strong-looking number.
+ */
+export const BLOCKED_SCORE_CAP = 44;
+
+export function capBlockedScore(score: number, blocked: boolean): number {
+  const s = Number.isFinite(score) ? score : 0;
+  return blocked ? Math.min(s, BLOCKED_SCORE_CAP) : s;
+}
+
 export type ScoreBand = {
   name: "strong" | "mid" | "low";
   barClass: string;

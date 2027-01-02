@@ -497,7 +497,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
     h1: "Netherlands Work Visa Eligibility Checker for Skilled Workers",
     title: "Netherlands Work Visa Eligibility Checker — Free Highly Skilled Migrant Check",
     description:
-      "Free Netherlands work visa eligibility checker. See if you fit the Highly Skilled Migrant salary rules (2026 IND amounts) or the graduate Orientation Year, what holds you back, and official IND links. No account needed.",
+      "Free Netherlands work visa eligibility checker. See if you fit the Highly Skilled Migrant salary rules (2027 IND amounts) or the graduate Orientation Year, what holds you back, and official IND links. No account needed.",
     intro:
       "The Netherlands main work route is simple: a Dutch employer who is an IND recognised sponsor hires you and pays at least the salary minimum for your age. This free check scores your profile in about 2 minutes — no account, no card.",
     whoFor:
@@ -509,13 +509,13 @@ export const COUNTRY_PAGES: CountryPageData[] = [
           "Work residence permit where a recognised-sponsor Dutch employer hires you. Only the employer applies, not you.",
         requirements: [
           "A Dutch job offer from an employer (or payroll company) recognised by IND as a sponsor",
-          "2026 salary minimum, gross per month without holiday allowance: €5,942 age 30+, €4,357 under 30, €3,122 reduced for qualifying recent graduates",
+          "2027 salary minimum, gross per month without holiday allowance: €6,168 age 30+, €4,523 under 30, €3,241 reduced for qualifying recent graduates",
           "No university degree test and no Dutch/English test for this route",
           "Salary must also fit the normal pay for similar jobs",
         ],
         blockers: [
           "No Dutch job offer yet — this route cannot start without an employer",
-          "Offered salary below the 2026 minimum for your age, or quoted including holiday allowance (holiday allowance does not count)",
+          "Offered salary below the 2027 minimum for your age, or quoted including holiday allowance (holiday allowance does not count)",
           "Employer is not an IND recognised sponsor yet",
         ],
         documents: [
@@ -524,9 +524,9 @@ export const COUNTRY_PAGES: CountryPageData[] = [
           "Sponsor declaration from your employer",
           "Antecedents (criminal record) certificate, if IND asks",
         ],
-        waitNote: "Official IND aim: decision within 2 weeks for recognised sponsors; legal decision period 45 days. 2026 fee €423. Amounts and fees change every 1 January — check IND.",
+        waitNote: "Official IND aim: decision within 2 weeks for recognised sponsors; legal decision period 45 days. Amounts and fees change every 1 January — check IND.",
         official: {
-          title: "Required amounts 2026 — IND (ind.nl)",
+          title: "Required amounts 2027 — IND (ind.nl)",
           url: "https://ind.nl/en/required-amounts-income-requirements",
         },
       },
@@ -538,7 +538,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
           "Dutch bachelor's/master's/PhD, Erasmus Mundus master, or foreign top-200 master's/PhD — finished within the last 3 years",
           "Foreign degree route: IELTS 6.0+ or your programme was taught in English or Dutch",
           "Foreign diplomas are checked by Nuffic",
-          "After it, a job at the reduced 2026 salary of €3,122/month can move you to Highly Skilled Migrant",
+          "After it, a job at the reduced 2027 salary of €3,241/month can move you to Highly Skilled Migrant",
         ],
         blockers: [
           "Degree finished more than 3 years ago — the window has closed",
@@ -551,7 +551,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
           "IELTS 6.0 result, or proof your programme was taught in English/Dutch",
           "Valid passport",
         ],
-        waitNote: "1 year, cannot be extended. 2026 fee €254. Check the official IND page for current rules.",
+        waitNote: "1 year, cannot be extended. Check the official IND page for current rules.",
         official: {
           title: "Orientation Year — IND (ind.nl)",
           url: "https://ind.nl/en/residence-permits/work/residence-permit-for-orientation-year",
@@ -560,9 +560,9 @@ export const COUNTRY_PAGES: CountryPageData[] = [
       {
         name: "EU Blue Card (Netherlands) — information only",
         whoFits:
-          "For highly qualified jobs of at least 6 months. We explain it here but do not score it separately, because in 2026 its salary bar is not lower than Highly Skilled Migrant.",
+          "For highly qualified jobs of at least 6 months. We explain it here but do not score it separately, because in 2027 its salary bar is not lower than Highly Skilled Migrant.",
         requirements: [
-          "2026 salary minimum €5,942 gross/month without holiday allowance (€4,754 reduced for recent graduates)",
+          "2027 salary minimum €6,168 gross/month without holiday allowance (€4,935 reduced for recent graduates)",
           "Higher-education diploma of at least 3 years, or enough relevant work experience",
           "Employer does not need to be a recognised sponsor for Blue Card",
         ],
@@ -575,7 +575,7 @@ export const COUNTRY_PAGES: CountryPageData[] = [
           "Diploma plus Nuffic evaluation for foreign diplomas",
           "Valid passport",
         ],
-        waitNote: "2026 fee €423. Check the official IND page for current rules.",
+        waitNote: "Check the official IND page for current rules.",
         official: {
           title: "European Blue Card — IND (ind.nl)",
           url: "https://ind.nl/en/residence-permits/work/european-blue-card-residence-permit",
@@ -584,13 +584,13 @@ export const COUNTRY_PAGES: CountryPageData[] = [
     ],
     lowersScore: [
       "No Dutch job offer from a recognised sponsor yet",
-      "Offered salary below the 2026 minimum for your age",
+      "Offered salary below the 2027 minimum for your age",
       "Salary quoted including holiday allowance — IND does not count it",
       "Degree finished more than 3 years ago for the 1-year graduate visa",
     ],
     improve: [
       "Apply only to employers on the IND recognised sponsor register",
-      "Check every offer against the 2026 minimum without holiday allowance before you sign",
+      "Check every offer against the 2027 minimum without holiday allowance before you sign",
       "Recent graduate? Use the 1-year graduate visa before the 3-year window closes",
       "Plan early for permanent residence: 5 years in the Netherlands plus Dutch A2 civic integration",
     ],
@@ -600,8 +600,8 @@ export const COUNTRY_PAGES: CountryPageData[] = [
         a: "Yes. The Borderless AI check is free, takes about 2 minutes, and needs no account or card. For the Netherlands we also ask the offered salary, because salary is the main rule.",
       },
       {
-        q: "What salary do I need in 2026?",
-        a: "Gross per month without holiday allowance: €5,942 if you are 30 or over, €4,357 if you are under 30, and €3,122 reduced for qualifying recent graduates. These are 2026 IND amounts and change every 1 January, so check IND before you apply.",
+        q: "What salary do I need in 2027?",
+        a: "Gross per month without holiday allowance: €6,168 if you are 30 or over, €4,523 if you are under 30, and €3,241 reduced for qualifying recent graduates. These are 2027 IND amounts, checked 2 January 2027, and change every 1 January, so check IND before you apply.",
       },
       {
         q: "Do I need a degree or Dutch language for Highly Skilled Migrant?",
@@ -1522,22 +1522,22 @@ export const COUNTRY_PAGES: CountryPageData[] = [
     h1: "Portugal Work Visa Eligibility Checker for Skilled Workers",
     title: "Portugal Work Visa Eligibility Checker — Free D1, D3, Tech Visa + D8 Check",
     description:
-      "Free Portugal checker. D1 work from €920/month, D3 highly qualified from €1,611.39/month amber needs consulate check, Tech Visa €1,342.83/month, D8 remote €3,680/month in 2026. Job-seeker visa suspended. Official AIMA/MNE links.",
+      "Free Portugal checker. D1 work from €970/month, D3 highly qualified from €1,666.17/month amber needs consulate check, Tech Visa €1,388.48/month, D8 remote €3,880/month in 2027. Job-seeker visa suspended. Official AIMA/MNE links.",
     intro:
-      "Portugal has three clear routes in 2026: D1 work with a Portuguese offer from €920/month, D3 highly qualified from €1,611.39/month, and D8 remote work at €3,680/month from outside Portugal. The job-seeker visa is suspended — you cannot apply for it today. Free check, about 2 minutes, no account, no card.",
+      "Portugal has three clear routes in 2027: D1 work with a Portuguese offer from €970/month, D3 highly qualified from €1,666.17/month, and D8 remote work at €3,880/month from outside Portugal. The job-seeker visa is suspended — you cannot apply for it today. Free check, about 2 minutes, no account, no card.",
     whoFor:
-      "Best for skilled workers with a Portuguese job offer, or remote workers earning €3,680/month or more from foreign employers or clients. Large Pakistan and India communities already live in Portugal.",
+      "Best for skilled workers with a Portuguese job offer, or remote workers earning €3,880/month or more from foreign employers or clients. Large Pakistan and India communities already live in Portugal.",
     routes: [
       {
         name: "Portugal D1 Work Residence",
         whoFits: "Workers with a contract, promise, or employer expression of interest in Portugal.",
         requirements: [
-          "Portuguese job offer; salary at least €920/month in 2026 (mainland minimum wage)",
+          "Portuguese job offer; salary at least €970/month in 2027 (mainland minimum wage)",
           "No degree test, no Portuguese test, no age limit for D1",
           "Residence visa 4 months; apply to AIMA for the permit in that window; some visas are issued without an AIMA appointment",
           "Spouse generally waits 2 years before family reunification on D1 (15 months in some prior-cohabitation cases)",
         ],
-        blockers: ["No Portuguese offer yet", "Salary below €920/month", "Expecting spouse to join at once on D1"],
+        blockers: ["No Portuguese offer yet", "Salary below €970/month", "Expecting spouse to join at once on D1"],
         documents: ["Contract or promise showing monthly salary", "Passport, criminal record with apostille, insurance", "Proof of means and housing"],
         waitNote: "National visa fee €110 (MNE). AIMA permit fees change — check the AIMA fee table. Permit 2 years, renewable for 3-year periods.",
         official: { title: "MNE means of subsistence", url: "https://vistos.mne.gov.pt/en/national-visas/necessary-documentation/means-of-subsistence" },
@@ -1546,12 +1546,12 @@ export const COUNTRY_PAGES: CountryPageData[] = [
         name: "Portugal D3 Highly Qualified + EU Blue Card",
         whoFits: "Degree holders or workers with 5+ years comparable experience and a 6+ month Portuguese offer.",
         requirements: [
-          "Salary €1,611.39/month or more in 2026 (3x IAS €537.13) is amber — possible pass, needs consulate check",
+          "Salary €1,666.17/month or more in 2027 (3x IAS €555.39) is amber — possible pass, needs consulate check",
           "Salary €2,157/month or more is the clear band, but AIMA €2,157 reference uses stale 2023 data — verify current figure",
           "EU Blue Card needs 1.5x average salary with no IAS alternative; same stale reference problem",
           "D3 and EU Blue Card family has no 2-year wait",
         ],
-        blockers: ["Salary below €1,611.39/month", "Contract under 6 months", "No degree and under 5 years experience"],
+        blockers: ["Salary below €1,666.17/month", "Contract under 6 months", "No degree and under 5 years experience"],
         documents: ["Contract 6+ months showing monthly salary", "Degree or experience proof", "Regulated-profession proof if your job needs it"],
         waitNote: "National visa fee €110. AIMA delays are real; do not promise timelines.",
         official: { title: "AIMA highly qualified art. 90", url: "https://aima.gov.pt/en/trabalhar/autorizacao-de-residencia-para-atividade-altamente-qualificada-art-90-o" },
@@ -1560,34 +1560,34 @@ export const COUNTRY_PAGES: CountryPageData[] = [
         name: "Portugal Tech Visa + D8 Remote Work",
         whoFits: "Tech workers with a certified employer, or remote workers paid from outside Portugal.",
         requirements: [
-          "Tech Visa: IAPMEI-certified employer only, salary €1,342.83/month in 2026, contract 12+ months",
-          "D8 remote: foreign income at least €3,680/month average over last 3 months, +€460 spouse, +€276 per child",
+          "Tech Visa: IAPMEI-certified employer only, salary €1,388.48/month in 2027, contract 12+ months",
+          "D8 remote: foreign income at least €3,880/month average over last 3 months, +€485 spouse, +€291 per child",
           "D8 spouse generally waits 2 years for family reunification",
           "D2 entrepreneur is info-only here, never scored; job-seeker visa is suspended",
         ],
-        blockers: ["Employer not Tech-Visa certified", "Remote income below €3,680/month or from Portugal", "Paying anyone for a job-seeker visa — it is suspended"],
+        blockers: ["Employer not Tech-Visa certified", "Remote income below €3,880/month or from Portugal", "Paying anyone for a job-seeker visa — it is suspended"],
         documents: ["Certified employer term of responsibility, or foreign employer/client declaration", "Last 3 months income proof for D8", "Tax residence document for D8"],
         waitNote: "Scam warning: never pay for a job offer or a job-seeker visa. It is suspended and cannot be applied for today.",
         official: { title: "AIMA remote work", url: "https://aima.gov.pt/en/trabalhar/autorizacao-de-residencia-para-o-exercicio-de-atividade-profissional-prestada-de-forma-remota-com-visto-de-residencia-para-o-exe" },
       },
     ],
     lowersScore: [
-      "No Portugal job offer and no foreign remote income — Portugal needs an offer and salary, or remote income of €3,680/month",
-      "Salary below €920/month for D1, or below €1,611.39/month for D3",
-      "D3 salary €1,611.39–€2,156 is amber and needs a consulate check; AIMA €2,157 is stale 2023 data",
+      "No Portugal job offer and no foreign remote income — Portugal needs an offer and salary, or remote income of €3,880/month",
+      "Salary below €970/month for D1, or below €1,666.17/month for D3",
+      "D3 salary €1,666.17–€2,156 is amber and needs a consulate check; AIMA €2,157 is stale 2023 data",
       "Job-seeker visa is suspended — cannot apply today",
       "Spouse wait 2 years on D1/D8; citizenship 10 years for Pakistan/India",
       "Scam warning: never pay for a job offer or job-seeker visa",
     ],
     improve: [
-      "Get a Portuguese offer at €920/month or more for D1, higher for D3",
+      "Get a Portuguese offer at €970/month or more for D1, higher for D3",
       "Ask the consulate to confirm the current D3 average-salary figure if you are in the amber band",
-      "Raise foreign remote income to €3,680/month for D8",
+      "Raise foreign remote income to €3,880/month for D8",
       "Start Portuguese early: PR after 5 years needs basic Portuguese A2",
     ],
     faqs: [
       { q: "Can I apply for Portugal job-seeker visa?", a: "No. The job-seeker visa is suspended. The new skilled job-seeker visa cannot be applied for until the government ordinance is published. Anyone selling it today is selling something that does not exist right now. You need a Portuguese job offer for D1/D3, or foreign remote income for D8." },
-      { q: "What salary do I need for Portugal in 2026?", a: "D1 work: at least €920/month. D3 highly qualified: €1,611.39/month (3x IAS) is amber and needs a consulate check; €2,157/month is the clear band but that AIMA reference uses stale 2023 data. Tech Visa certified employer: €1,342.83/month. D8 remote: €3,680/month average over the last 3 months, plus €460 spouse and €276 per child." },
+      { q: "What salary do I need for Portugal in 2027?", a: "D1 work: at least €970/month. D3 highly qualified: €1,666.17/month (3x IAS) is amber and needs a consulate check; €2,157/month is the clear band but that AIMA reference uses stale 2023 data. Tech Visa certified employer: €1,388.48/month. D8 remote: €3,880/month average over the last 3 months, plus €485 spouse and €291 per child." },
       { q: "Can my spouse join me in Portugal?", a: "On D1 and D8, spouse generally waits 2 years before family reunification (15 months if you lived together at least 18 months before you entered Portugal). On D3 and EU Blue Card, family has no wait. Housing and means without social support are required." },
       { q: "Is there permanent residence and citizenship?", a: "Permanent residence after 5 years plus basic Portuguese at A2 level, means, housing, and tax/Social Security regular. Citizenship is 10 years for Pakistan and India since May 2026; old guides saying 5 years to a passport are out of date. No promise." },
       { q: "What are the fees?", a: "National residence visa fee is €110 on the MNE fees page. AIMA permit fees change and exact 2026 amounts must be checked on the AIMA fee table. D2 entrepreneur route is info-only here. Scam warning: never pay large sums for a job offer, D2 company package, or job-seeker visa." },

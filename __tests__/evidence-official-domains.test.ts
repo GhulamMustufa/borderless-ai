@@ -61,6 +61,12 @@ describe("official government domains in evidence gate", () => {
           isEligibleAuthority(row as never),
           `${country.id} ${row.source_id} ${row.source_url}`,
         ).toBe(true);
+        // Expired rows must be EXCLUDED by the gate, not faked eligible.
+        // (2027-01-02: KR E-7 + PT 2026 rows expired; official 2027 amounts
+        // not yet verified, so exclusion is the honest state.)
+        const expired =
+          row.effective_until != null &&
+          new Date(row.effective_until).getTime() <= now.getTime();
         expect(
           isEvidenceEligible(
             {
@@ -71,8 +77,8 @@ describe("official government domains in evidence gate", () => {
             } as never,
             now,
           ),
-          `${country.id} ${row.source_id} eligible`,
-        ).toBe(true);
+          `${country.id} ${row.source_id} eligible=${!expired}`,
+        ).toBe(!expired);
       }
     }
   });

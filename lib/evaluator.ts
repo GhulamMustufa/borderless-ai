@@ -12,6 +12,7 @@ import type {
 import type { PathwayDomain } from "./domain";
 import { calculateMarginalImprovements } from "./marginal";
 import { normalizeCountry } from "./countries";
+import { capBlockedScore } from "./score-labels";
 
 function resolveFieldValue(profile: NormalizedProfile, fieldPath: string): unknown {
   const parts = fieldPath.split(".");
@@ -278,17 +279,34 @@ export function evaluateDomainRequirements(
     deterministicStatus = "CONDITIONALLY_ELIGIBLE";
   }
 
-  const marginalImprovements = calculateMarginalImprovements(evaluatedReqs, normalizedPoints);
+  // Trust rule: a failed hard rule caps the score low, for every country.
+  // Age alone (or any points alone) can never make a blocked route look strong.
+  const deterministicScore = capBlockedScore(
+    normalizedPoints,
+    blockingRequirements.length > 0,
+  );
+
+  const marginalImprovements = calculateMarginalImprovements(evaluatedReqs, deterministicScore);
 
   let topWhatIfScenario: WhatIfScenario | undefined;
   if (marginalImprovements.length > 0) {
     const topAction = marginalImprovements[0];
-    const simulatedScore = Math.min(100, normalizedPoints + topAction.pointImpact);
     const remainingBlockers = blockingRequirements.filter((b) => b.id !== topAction.requirementId);
+    // What-if shows the honest score after that one fix: still capped
+    // while another hard rule is failed, uncapped once none are.
+    const simulatedScore = capBlockedScore(
+      Math.min(100, normalizedPoints + topAction.pointImpact),
+      remainingBlockers.length > 0,
+    );
+    const remainingConditional = missingRequirements.some(
+      (r) => r.type === "conditional" && r.id !== topAction.requirementId,
+    );
     const simulatedStatus: EligibilityStatus =
       remainingBlockers.length > 0
         ? "BLOCKED"
-        : simulatedScore >= 70
+        : simulatedScore >= 70 &&
+            simulatedScore >= (domain.baseScoreThreshold ?? 0) &&
+            !remainingConditional
           ? "ELIGIBLE"
           : "CONDITIONALLY_ELIGIBLE";
 
@@ -305,7 +323,7 @@ export function evaluateDomainRequirements(
     blockingRequirements,
     marginalImprovements,
     topWhatIfScenario,
-    deterministicScore: normalizedPoints,
+    deterministicScore,
     deterministicStatus,
     evidenceQuality: computeEvidenceQuality(evidenceList, domain.country, domain.name),
   };

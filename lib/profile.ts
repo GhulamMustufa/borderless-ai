@@ -47,12 +47,25 @@ function normalizeLanguageScore(test: EnglishTest, score: number | null): CEFRLe
   return "none";
 }
 
+// Word boundaries matter: "Retail" contains "ai" but is not skilled tech,
+// and "Sciences & Research" (a form option) is skilled science work.
 function checkSTEM(occupation: string): boolean {
-  return /(engineer|developer|software|data|cyber|ai|ml|architect|technician)/i.test(occupation);
+  return /\b(engineer\w*|developer\w*|software|data|cyber\w*|ai|ml|architect\w*|technician\w*|science\w*|scientific|research\w*|technology|tech)\b/i.test(occupation);
 }
 
 function checkHealthcare(occupation: string): boolean {
-  return /(nurse|doctor|physician|surgeon|pharmac|medical)/i.test(occupation);
+  return /\b(nurse\w*|doctor\w*|physician\w*|surgeon\w*|pharmac\w*|medical|healthcare)\b/i.test(occupation);
+}
+
+/**
+ * Raw-score English gate for "IELTS 6.0+ or TOEFL 72+" hard rules.
+ * CEFR B2 starts at IELTS 5.5, so a CEFR check would wrongly pass 5.5.
+ */
+function englishMeetsIelts6Toefl72(profile: VisaProfile): boolean {
+  if (profile.testScore === null) return false;
+  if (profile.englishTest === "ielts") return profile.testScore >= 6.0;
+  if (profile.englishTest === "toefl") return profile.testScore >= 72;
+  return false;
 }
 
 export function normalizeProfile(profile: VisaProfile): NormalizedProfile {
@@ -62,6 +75,7 @@ export function normalizeProfile(profile: VisaProfile): NormalizedProfile {
     original: profile,
     canonicalOccupation,
     languageLevelCEFR: normalizeLanguageScore(profile.englishTest, profile.testScore),
+    englishMeetsIelts6Toefl72: englishMeetsIelts6Toefl72(profile),
     isSTEM: checkSTEM(canonicalOccupation),
     isHealthcare: checkHealthcare(canonicalOccupation),
     hasJobOffer: Boolean(profile.hasJobOffer),

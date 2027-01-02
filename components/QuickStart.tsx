@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { quickBestCountries, type QuickAnswers } from "@/lib/quick-start";
+import { QUICK_START_HANDOFF_KEY, serializeQuickStartHandoff } from "@/lib/form-draft";
 import type { Education } from "@/lib/types";
 const btn="min-h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-left text-sm font-semibold text-slate-900 dark:text-white hover:border-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 export default function QuickStart(){
@@ -24,7 +25,7 @@ export default function QuickStart(){
   {done&&<div className="mt-4"><h2 className="font-bold">Your best 3 countries</h2><p className="text-[13px] text-slate-500">Quick guide only. Full check asks age + English.</p>
    <div className="mt-3 grid gap-3">{cards.map(c=><article key={c.region} className="rounded-xl border border-slate-200 dark:border-slate-800 p-4">
     <p className="font-bold">{c.flag} {c.country} — {c.verdict}</p><p className="mt-1 text-sm">Why: {c.why}</p><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Blocker: {c.blockerShort}</p>
-    <Link className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" href={`/form?region=${c.region}`}>Check {c.country} fully →</Link>
+    <Link className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" href={`/form?region=${c.region}`} onClick={()=>{try{sessionStorage.setItem(QUICK_START_HANDOFF_KEY,serializeQuickStartHandoff({education:a.education!,years:a.years!,hasJobOffer:a.hasJobOffer!}))}catch{}}}>Check {c.country} fully →</Link>
    </article>)}</div>
    <div className="mt-3 flex flex-wrap gap-3"><button className="min-h-11 text-sm font-semibold text-indigo-700 dark:text-indigo-300" onClick={()=>{setStep(0);setA({})}}>Start again</button>
    <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-indigo-700 dark:text-indigo-300" href="/explore">See all 16 countries</Link></div></div>}

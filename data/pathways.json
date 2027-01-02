@@ -23,7 +23,7 @@
         "pointsAwarded": 16,
         "resolutionActionName": "Score at least 6.0 on IELTS (or 72 on TOEFL)",
         "actionMetrics": { "cost": 2, "time": 2, "difficulty": 3, "certainty": 4 },
-        "condition": { "operator": "in", "field": "languageLevelCEFR", "value": ["B2", "C1", "C2"] }
+        "condition": { "operator": "===", "field": "englishMeetsIelts6Toefl72", "value": true }
       },
       {
         "id": "req-ca-lang-c1",
@@ -313,22 +313,50 @@
     "country": "Australia",
     "name": "Skilled Independent Visa (Subclass 189)",
     "shortDescription": "Points-based permanent visa for invited workers whose skills Australia needs.",
+    "baseScoreThreshold": 65,
     "requirements": [
       {
         "id": "req-au-lang",
         "type": "hard",
-        "description": "Strong English score (IELTS 6.0+ or TOEFL 72+).",
-        "pointsAwarded": 0,
+        "description": "English test score: IELTS 6.0+ or TOEFL 72+.",
+        "pointsAwarded": 25,
         "resolutionActionName": "Pass IELTS with 6.0+ (or TOEFL 72+)",
         "actionMetrics": { "cost": 2, "time": 2, "difficulty": 3, "certainty": 4 },
-        "condition": { "operator": "in", "field": "languageLevelCEFR", "value": ["B2", "C1", "C2"] }
+        "condition": { "operator": "===", "field": "englishMeetsIelts6Toefl72", "value": true }
       },
       {
         "id": "req-au-age",
-        "type": "points",
+        "type": "hard",
         "description": "Age under 45 years.",
-        "pointsAwarded": 25,
+        "pointsAwarded": 20,
         "condition": { "operator": "<", "field": "original.age", "value": 45 }
+      },
+      {
+        "id": "req-au-degree",
+        "type": "points",
+        "description": "Bachelor's degree or higher.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Complete a Bachelor's degree",
+        "actionMetrics": { "cost": 5, "time": 5, "difficulty": 5, "certainty": 5 },
+        "condition": { "operator": "in", "field": "original.education", "value": ["bachelor", "master", "phd"] }
+      },
+      {
+        "id": "req-au-experience",
+        "type": "points",
+        "description": "At least 3 years of skilled work experience.",
+        "pointsAwarded": 15,
+        "resolutionActionName": "Get 3 years of skilled work experience",
+        "actionMetrics": { "cost": 1, "time": 5, "difficulty": 4, "certainty": 5 },
+        "condition": { "operator": ">=", "field": "original.yearsExperience", "value": 3 }
+      },
+      {
+        "id": "req-au-skills",
+        "type": "points",
+        "description": "Skilled job in tech, engineering, science, or healthcare.",
+        "pointsAwarded": 20,
+        "resolutionActionName": "Work in a tech, engineering, science, or healthcare role",
+        "actionMetrics": { "cost": 1, "time": 5, "difficulty": 5, "certainty": 3 },
+        "condition": { "operator": "or", "conditions": [{ "operator": "===", "field": "isSTEM", "value": true }, { "operator": "===", "field": "isHealthcare", "value": true }] }
       }
     ]
   },
@@ -1798,7 +1826,7 @@
     "region": "portugal",
     "country": "Portugal",
     "name": "Portugal D1 Work Residence",
-    "shortDescription": "Portuguese job offer, salary at least €920/month in 2026. Spouse generally waits 2 years for family reunification.",
+    "shortDescription": "Portuguese job offer, salary at least €970/month in 2027. Spouse generally waits 2 years for family reunification.",
     "requirements": [
       {
         "id": "req-pt-d1-offer",
@@ -1821,9 +1849,9 @@
       {
         "id": "req-pt-d1-salary",
         "type": "hard",
-        "description": "Salary at least €920/month in 2026 (mainland minimum wage).",
+        "description": "Salary at least €970/month in 2027 (mainland minimum wage).",
         "pointsAwarded": 35,
-        "resolutionActionName": "Reach €920/month salary",
+        "resolutionActionName": "Reach €970/month salary",
         "actionMetrics": {
           "cost": 2,
           "time": 4,
@@ -1861,7 +1889,7 @@
     "region": "portugal",
     "country": "Portugal",
     "name": "Portugal D3 Highly Qualified",
-    "shortDescription": "Offer 6+ months, degree or 5 years experience, salary €1,611.39/month amber needs consulate check; €2,157 clear reference is stale 2023 AIMA data. No family wait.",
+    "shortDescription": "Offer 6+ months, degree or 5 years experience, salary €1,666.17/month amber needs consulate check; €2,157 clear reference is stale 2023 AIMA data. No family wait.",
     "requirements": [
       {
         "id": "req-pt-d3-offer",
@@ -1884,7 +1912,7 @@
       {
         "id": "req-pt-d3-salary",
         "type": "hard",
-        "description": "Salary at least €2,157/month clear band. €1,611.39–€2,156 is amber via 3x IAS and needs a consulate check because AIMA €2,157 uses stale 2023 data.",
+        "description": "Salary at least €2,157/month clear band. €1,666.17–€2,156 is amber via 3x IAS and needs a consulate check because AIMA €2,157 uses stale 2023 data.",
         "pointsAwarded": 30,
         "resolutionActionName": "Reach clear salary band or consulate check",
         "actionMetrics": {
@@ -1960,7 +1988,7 @@
     "region": "portugal",
     "country": "Portugal",
     "name": "Portugal Tech Visa (certified company)",
-    "shortDescription": "IAPMEI-certified employer only, salary €1,342.83/month in 2026, contract 12+ months, degree or experience.",
+    "shortDescription": "IAPMEI-certified employer only, salary €1,388.48/month in 2027, contract 12+ months, degree or experience.",
     "requirements": [
       {
         "id": "req-pt-tech-offer",
@@ -2001,9 +2029,9 @@
       {
         "id": "req-pt-tech-salary",
         "type": "hard",
-        "description": "Salary at least €1,342.83/month in 2026 (2.5x IAS).",
+        "description": "Salary at least €1,388.48/month in 2027 (2.5x IAS).",
         "pointsAwarded": 20,
-        "resolutionActionName": "Reach €1,342.83/month",
+        "resolutionActionName": "Reach €1,388.48/month",
         "actionMetrics": {
           "cost": 2,
           "time": 4,
@@ -2077,7 +2105,7 @@
     "region": "portugal",
     "country": "Portugal",
     "name": "Portugal D8 Remote Work",
-    "shortDescription": "Foreign remote income at least €3,680/month average over last 3 months in 2026, plus family money. Spouse generally waits 2 years.",
+    "shortDescription": "Foreign remote income at least €3,880/month average over last 3 months in 2027, plus family money. Spouse generally waits 2 years.",
     "requirements": [
       {
         "id": "req-pt-d8-remote",
@@ -2118,9 +2146,9 @@
       {
         "id": "req-pt-d8-income",
         "type": "hard",
-        "description": "Average income last 3 months at least €3,680/month in 2026, +€460 spouse, +€276 per child.",
+        "description": "Average income last 3 months at least €3,880/month in 2027, +€485 spouse, +€291 per child.",
         "pointsAwarded": 35,
-        "resolutionActionName": "Reach €3,680/month plus family",
+        "resolutionActionName": "Reach €3,880/month plus family",
         "actionMetrics": {
           "cost": 2,
           "time": 4,

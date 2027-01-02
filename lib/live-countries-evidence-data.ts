@@ -89,7 +89,7 @@ export const AUSTRALIA_EVIDENCE: EvidenceSeedRow[] = [
       "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-independent-189",
     source_title: "Australia Home Affairs Skilled Independent 189 (official)",
     content:
-      "Australia Skilled Independent Visa (Subclass 189) is a points-based permanent visa for invited workers whose skills Australia needs. Checker summary of the main requirements: strong English score (IELTS 6.0+ or TOEFL 72+ in checker data) and age under 45 years. This checker scores Australia only; it does not promise a separate New Zealand score. " +
+      "Australia Skilled Independent Visa (Subclass 189) is a points-based permanent visa for invited workers whose skills Australia needs. Checker summary of the main requirements: English test score IELTS 6.0+ or TOEFL 72+ in checker data (IELTS 5.5 does not pass this checker rule) and age under 45 years are hard rules; a bachelor's degree or higher, at least 3 years of skilled work experience, and a skilled job in tech, engineering, science, or healthcare earn the rest of the checker score, so English and age alone are not enough for a strong Australia score in this checker. This checker scores Australia only; it does not promise a separate New Zealand score. " +
       CHECK_OFFICIAL,
   },
 ];

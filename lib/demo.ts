@@ -87,7 +87,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
         savingsUsd: 25000,
         goal: "pr",
       },
-      overall_score: 88,
+      overall_score: 84, // One number: same as best route score below.
       summary: "Very strong match for staying permanently in Canada. Being under 30 with a Master's degree, 6 years of tech work, and an IELTS 8.0 English score puts you near the top of the points system. A provincial tech nomination or approved Canadian job offer would make an invitation very likely.",
       pathways: [
         createPathway({
@@ -173,7 +173,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
     title: "Senior Engineer to UK",
     badge: "Work Visa & Talent Route",
     flag: "🇬🇧",
-    description: "Age 32 • Bachelor's • 8 yrs exp • IELTS 7.5 • $18k USD",
+    description: "Age 32 • Bachelor's • 8 yrs exp • IELTS 7.5 • UK job offer",
     profile: {
       nationality: "Nigeria",
       targetRegion: "uk",
@@ -185,6 +185,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
       testScore: 7.5,
       savingsUsd: 18000,
       goal: "work",
+      hasJobOffer: true,
     },
     result: {
       profileSummary: {
@@ -198,9 +199,10 @@ export const DEMO_PRESETS: DemoPreset[] = [
         testScore: 7.5,
         savingsUsd: 18000,
         goal: "work",
+        hasJobOffer: true,
       },
-      overall_score: 82,
-      summary: "Strong match for working in the UK. Your English score (IELTS 7.5) easily meets the rule, and 8 years of software experience helps you qualify for tech jobs paying above the £38,700/year minimum salary.",
+      overall_score: 80, // One number: same as best route score below.
+      summary: "Strong match for working in the UK. You have a UK job offer, your English score (IELTS 7.5) easily meets the rule, and 8 years of software experience helps you qualify for tech jobs paying above the £38,700/year minimum salary.",
       pathways: [
         createPathway({
           name: "UK Skilled Worker Visa",
@@ -215,7 +217,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
             evidenceQuality: 92,
             competitiveness: 78,
           },
-          reason: "Meets the English rule and savings requirement. Next step is getting a job offer and sponsor code from a licensed UK employer paying at least £38,700/year.",
+          reason: "Has a UK job offer and meets the English rule. Next step is the sponsor code from the licensed UK employer, with pay at least £38,700/year.",
           weaknesses: [
             "You must earn at least £38,700/year (or your job's set minimum pay) to qualify.",
             "Upfront UK healthcare fee (£1,035 per year of the visa) must be paid when applying.",
@@ -227,7 +229,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
             "Bank statements showing at least £1,270 held for 28 days",
           ],
           next_steps: [
-            "Apply to UK companies listed on the official Registered Sponsors list.",
+            "Confirm your employer is on the official Registered Sponsors list.",
             "Confirm the job salary meets the minimum required pay for your role.",
           ],
           citations: [
@@ -237,7 +239,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
             },
           ],
           estimated_timeline: "3–8 weeks",
-          top_improvement: "Get a sponsored job offer paying £38,700/year or more",
+          top_improvement: "Get the sponsor code for your job offer paying £38,700/year or more",
         }),
         createPathway({
           name: "UK Global Talent Visa (Tech Route)",
@@ -309,7 +311,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
         savingsUsd: 15000,
         goal: "work",
       },
-      overall_score: 86,
+      overall_score: 88, // One number: same as best route score below.
       summary: "Strong match for Germany's Opportunity Card (a 1-year visa to look for work in Germany). You score 8 out of 6 needed points based on your recognized degree, age under 35, IT experience, and strong English.",
       pathways: [
         createPathway({

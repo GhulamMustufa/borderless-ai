@@ -42,7 +42,7 @@ ${JSON.stringify({
     ? {
         nlSalaryEurMonthlyExclHolidayAllowance: profile.original.nlSalaryEurMonthly ?? null,
         nlRecognisedSponsor: profile.original.nlRecognisedSponsor ?? "unknown",
-        nlSalaryThreshold2026: profile.nlSalaryThreshold2026,
+        nlSalaryThreshold2027: profile.nlSalaryThreshold,
         graduationYear: profile.original.graduationYear ?? null,
         graduationPlace: profile.original.graduationPlace ?? null,
         degreeEnglishTaught: profile.original.degreeEnglishTaught ?? null,
@@ -221,8 +221,8 @@ ${JSON.stringify({
         ptD3GapEur: profile.ptD3GapEur, ptD3Ok: profile.ptD3Ok,
         ptTechOk: profile.ptTechOk, ptTechGapEur: profile.ptTechGapEur,
         ptD8ThresholdEur: profile.ptD8ThresholdEur, ptD8GapEur: profile.ptD8GapEur, ptD8Ok: profile.ptD8Ok,
-        ptWording: profile.ptWording,
-        ptNote: "Portugal 2026: D1 offer + EUR 920/month. D3 offer 6+ months + degree/5y + EUR 1,611.39/month amber needs consulate check, EUR 2,157 clear reference is stale 2023 AIMA data, never present as confirmed 2026. Tech Visa certified employer only EUR 1,342.83 + 12 months, unknown never passes. D8 foreign remote EUR 3,680/month avg last 3 months + family. Job-seeker suspended cannot apply today, D2 info-only never score. Spouse waits 2 years D1/D8, D3/Blue Card no wait. PR 5 years + Portuguese A2, citizenship 10 years Pakistan/India. Fee EUR 110 visa, AIMA fees check table. State exact EUR gaps.",
+        ptWording: profile.ptWording, ptAmountsYear: profile.ptAmountsYear, ptAmountsExpired: profile.ptAmountsExpired,
+        ptNote: "Portugal 2027 (official Diario da Republica, checked 2 Jan 2027): D1 offer + EUR 970/month. D3 offer 6+ months + degree/5y + EUR 1,666.17/month amber needs consulate check, EUR 2,157 clear reference is stale 2023 AIMA data, never present as confirmed. Tech Visa certified employer only EUR 1,388.48 + 12 months, unknown never passes. D8 foreign remote EUR 3,880/month avg last 3 months + family (EUR 485 spouse, EUR 291 per child). Amounts expire 31 Dec 2027; if ptAmountsExpired is true no Portugal salary route can pass yet, say so plainly. Job-seeker suspended cannot apply today, D2 info-only never score. Spouse waits 2 years D1/D8, D3/Blue Card no wait. PR 5 years + Portuguese A2, citizenship 10 years Pakistan/India. Fee EUR 110 visa, AIMA fees check table. State exact EUR gaps.",
       }
     : {})
 }, null, 2)}

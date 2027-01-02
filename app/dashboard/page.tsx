@@ -8,6 +8,7 @@ import {
 } from "@/lib/persistence";
 import { FREE_MONTHLY_LIMIT, PLANS } from "@/lib/stripe";
 import { RecentAssessmentCard } from "./RecentAssessmentCard";
+import { bestPathway } from "@/lib/score-labels";
 
 function ScoreBadge({ score }: { score: number }) {
   const color =
@@ -144,30 +145,16 @@ export default async function DashboardPage({
         ) : (
           <ul className="space-y-3">
             {recentItems.map((item) => {
-              const firstPathway = item.result.pathways[0] as any;
+              // One number only: the best route score. No second score.
+              const best = bestPathway(item.result.pathways as any[]) as any;
               const rawTopScore =
-                typeof firstPathway?.baseScore === "number"
-                  ? firstPathway.baseScore
-                  : typeof firstPathway?.score === "number"
-                    ? firstPathway.score
+                typeof best?.baseScore === "number"
+                  ? best.baseScore
+                  : typeof best?.score === "number"
+                    ? best.score
                     : 0;
               const topScore = Math.min(100, Math.max(0, Math.round(rawTopScore)));
-              const topName = firstPathway?.name ?? "—";
-
-              const avgScore =
-                item.result.pathways.length > 0
-                  ? Math.round(
-                      item.result.pathways.reduce((s, p) => {
-                        const raw =
-                          typeof (p as any).baseScore === "number"
-                            ? (p as any).baseScore
-                            : typeof p.score === "number"
-                              ? p.score
-                              : 0;
-                        return s + Math.min(100, Math.max(0, raw));
-                      }, 0) / item.result.pathways.length,
-                    )
-                  : topScore;
+              const topName = best?.name ?? "—";
               return (
                 <RecentAssessmentCard key={item.id} item={item}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -187,14 +174,12 @@ export default async function DashboardPage({
                         {topName}
                       </p>
                       <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        Average across {item.result.pathways.length} visa options
+                        Best route of {item.result.pathways.length} visa options checked
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <ScoreBadge score={topScore} />
-                      <span className="text-xs text-slate-500 dark:text-slate-400">best</span>
-                      <ScoreBadge score={avgScore} />
-                      <span className="text-xs text-slate-500 dark:text-slate-400">avg</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">best route</span>
                     </div>
                   </div>
                 </RecentAssessmentCard>

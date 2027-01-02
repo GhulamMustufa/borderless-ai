@@ -33,13 +33,13 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Saved in your browser",
     body: [
-      "Your latest result and sample results are kept in your browser's session storage. A short list of recent checks (nationality, target region, goal, type of work, and time — up to 10) and your light/dark theme choice are kept in local storage on your device. Clearing your browser data removes them.",
+      "Your latest result and sample results are kept in your browser's session storage. While you fill in the form, a draft of all your answers so far is kept in local storage on your device so a refresh does not lose your place; the draft is deleted after 7 days, when you submit the check, or when you tap 'Clear draft now' on the form. If you use the 3-question quick start on the home page, those answers are handed to the form through session storage, removed from session storage as soon as the form reads them, and then kept in the form draft in local storage (the same 7-day draft above) so a refresh does not lose them — they are not put in the page address. A short list of recent checks (nationality, target region, goal, type of work, and time — up to 10) and your light/dark theme choice are also kept in local storage on your device. Clearing your browser data removes all of these.",
     ],
   },
   {
     title: "Analytics (Vercel Web Analytics)",
     body: [
-      "We use Vercel Web Analytics to count page views and a few simple actions (check started, check completed, sample viewed, chat opened, result saved/printed) so we can see where people get stuck. For check events we only send the target region (for example 'canada') — never your nationality, age, savings, score, or other answers. Vercel processes basic technical data such as page URL, referrer, browser/device type, and approximate location from IP address to produce these counts. We do not use advertising trackers and we do not sell your data.",
+      "We use Vercel Web Analytics to count page views and a few simple actions (check started, check completed, sample viewed, chat opened, result saved/printed, countries compared) so we can see where people get stuck. For check events we only send the target region (for example 'canada') — never your nationality, age, savings, score, or other answers, and your answers are never put in the page address, so page URLs sent to analytics cannot contain them (a form link may carry only the target region). Vercel processes basic technical data such as page URL, referrer, browser/device type, and approximate location from IP address to produce these counts. We do not use advertising trackers and we do not sell your data.",
     ],
   },
   {
@@ -57,7 +57,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "Changes to this page",
     body: [
-      "If what we store changes, we will update this page. Last updated: 19 December 2026.",
+      "If what we store changes, we will update this page. Last updated: 2 January 2027.",
     ],
   },
 ];

@@ -23,7 +23,10 @@ export function plainVerdict(country: string, score: number, mainProblem?: strin
  * and only countries clearly better: basic fit 15+ points above the
  * chosen country's basic fit, or fewer main problems with fit not lower.
  * Countries we cannot judge yet (needs salary/offer) are never suggested
- * with a fake score.
+ * with a fake score. A country with a failed hard rule (blocked) is
+ * never suggested as "better for you", for any country. A country below
+ * its own score threshold (e.g. Australia 45 of 65) is not suggested
+ * either: conditional is not "better".
  */
 export function betterCountries(
   profile: VisaProfile,
@@ -39,7 +42,7 @@ export function betterCountries(
   const currentProblems = current?.blockerCount ?? 99;
 
   const better = cards
-    .filter((c) => !c.isCurrent && c.basicFit != null)
+    .filter((c) => !c.isCurrent && c.basicFit != null && c.blockerCount === 0 && c.meetsThreshold)
     .filter(
       (c) =>
         (c.basicFit as number) >= currentFit + 15 ||

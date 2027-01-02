@@ -11,7 +11,7 @@ const SHORT_BEST_FOR: Record<string, string> = {
   singapore: "Singapore offer at EP salary floor for your age.",
   "germany-nordics": "Engineers, IT, healthcare. Salary or language rules.",
   netherlands: "Dutch offer at salary minimum, or recent graduate.",
-  portugal: "Portuguese offer, or remote €3,680/month+.",
+  portugal: "Portuguese offer, or remote €3,880/month+.",
   "southern-europe": "Remote workers, students, flexible job type.",
   "middle-east": "Hired workers. Fast visa, PR rare.",
   usa: "US employer sponsor or standout achievements.",
